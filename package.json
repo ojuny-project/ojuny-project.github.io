@@ -8,8 +8,10 @@
     "start": "astro dev",
     "build": "node scripts/check-variants.mjs && astro build && node scripts/prefix-base.mjs",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro check && npm run check:inventory",
     "check:variants": "node scripts/check-variants.mjs",
+    "check:inventory": "node --test tests/compiler-builder/*.test.js",
+    "test": "node --test tests/compiler-builder/*.test.js",
     "update:base16": "node scripts/update-base16.mjs",
     "og": "node scripts/make-og.mjs",
     "wallpaper:preview": "node scripts/make-wallpaper-preview.mjs"
