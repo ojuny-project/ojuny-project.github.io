@@ -77,7 +77,12 @@
 
       hydraJobs = {
         x86_64-linux = {
-          full = site;
+          full = pkgs.linkFarm "ojuny-site-full" (
+            map (name: {
+              name = "package-${name}";
+              path = self.packages.${system}.${name};
+            }) (builtins.attrNames (pkgs.lib.filterAttrs (_: pkgs.lib.isDerivation) self.packages.${system}))
+          );
           checks = self.checks.x86_64-linux;
         };
       };
