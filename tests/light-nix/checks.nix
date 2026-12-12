@@ -86,7 +86,7 @@ in
 
   # INVENTORY: build.3.2
   light-nix-build-3-2 =
-    assert builtins.attrNames self.formatter == [ "x86_64-linux" ];
+    assert builtins.attrNames self.formatter == [ "aarch64-linux" "x86_64-linux" ];
     pass "build-3-2";
 
   # INVENTORY: build.3.3

@@ -36,8 +36,10 @@ function assertVariantChecks(slug) {
 // INVENTORY: build.1.2
 test("build.1.2", () => {
   const flake = readFileSync(path.join(ROOT, "flake.nix"), "utf8");
-  assert.match(flake, /system = "x86_64-linux"/);
-  assert.match(flake, /devShells\.\$\{system\}\.default = pkgs\.mkShell/);
+  assert.match(flake, /"x86_64-linux"/);
+  assert.match(flake, /"aarch64-linux"/);
+  assert.match(flake, /devShells = nixpkgs\.lib\.mapAttrs/);
+  assert.match(flake, /default = pkgs\.mkShell/);
   assert.match(flake, /nix develop -c bash -c/);
 });
 
