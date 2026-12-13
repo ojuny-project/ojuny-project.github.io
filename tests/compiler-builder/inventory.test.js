@@ -27,6 +27,13 @@ function assertFailed(result) {
   assert.notEqual(result.status, 0, output(result));
 }
 
+function variantCheckLines(result) {
+  return result.stderr
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !/^npm (warn|notice)(\s|$)/.test(line));
+}
+
 function docsPage(extra = "") {
   return `---\ntitle: Inventory fixture\ndescription: Inventory fixture page.\n${extra}\n---\n\nBody.\n`;
 }
@@ -119,7 +126,7 @@ test("build.8.2", () => {
   const text = output(result);
   assert.equal(result.status, 1, text);
   assert.match(result.stderr, /missing base16 scheme/);
-  const lines = result.stderr.trim().split("\n").filter(Boolean);
+  const lines = variantCheckLines(result);
   assert.ok(lines.length > 0, text);
   for (const line of lines) assert.match(line, /^variant check: /);
 });
@@ -603,7 +610,7 @@ test("build.21.14", () => {
   writeJson(root, "src/data/variants.json", variants);
   const result = checkVariantsAt(root);
   assert.equal(result.status, 1, output(result));
-  const lines = result.stderr.trim().split("\n").filter(Boolean);
+  const lines = variantCheckLines(result);
   assert.ok(lines.length > 0, output(result));
   for (const line of lines) assert.match(line, /^variant check: /);
 });
