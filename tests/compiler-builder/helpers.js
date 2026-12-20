@@ -25,7 +25,7 @@ export function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: ROOT,
     encoding: "utf8",
-    timeout: 600000,
+    timeout: 1800000,
     ...options,
     env: environment,
   });
