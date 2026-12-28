@@ -1,0 +1,502 @@
+{
+  "patches": [
+    {
+      "id": "patch-advanced-hardware-tools",
+      "name": "Advanced hardware tools",
+      "version": 1,
+      "description": "Optionally sets the CPU frequency governor and energy performance preference, ASUS ProArt or Dell XPS touchpad haptics, or thermald/fancontrol thermal control. Option groups cover CPU, haptics, and fan.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-ai-apps",
+      "name": "AI desktop apps",
+      "version": 1,
+      "description": "Installs opt-in ChatGPT, T3 Code, OpenClaw and LM Studio desktop packages plus Chromium web-app presets for Claude, Perplexity, Grok and Hermes. Hosted apps and web-app table rows stay off until enabled; no local model server.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-audio-advanced",
+      "name": "Advanced audio",
+      "version": 2,
+      "description": "Adds opt-in EasyEffects with a user service, Carla, Ardour and LV2 plugin bundles, PipeWire JACK emulation with qjackctl and qpwgraph, WineASIO, a fixed-rate low-latency PipeWire profile, and a bass/treble speaker tuning filter-chain.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-aux-hardware",
+      "name": "Auxiliary hardware",
+      "version": 2,
+      "description": "Enables OpenTabletDriver and uinput through the hardware.opentabletdriver and hardware.uinput options. The single tablet toggle is off until the patch and tablet options are enabled.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-battlenet",
+      "name": "Battle.net",
+      "version": 1,
+      "description": "Installs battlenet-install, battlenet and battlenet-reset commands plus a desktop entry that run the Blizzard launcher through umu-launcher and pinned GE-Proton, with 32-bit graphics, an optional MangoHud overlay, and a configurable Wine prefix.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-cloud-storage",
+      "name": "Cloud Storage",
+      "version": 1,
+      "description": "Installs one FOSS desktop client for Nextcloud, ownCloud, OpenCloud or Seafile, starts it under graphical-session.target, optionally prefills the Nextcloud server URL and local folder, and enables GNOME Keyring as the Secret Service.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-corsair-rgb",
+      "name": "Corsair RGB",
+      "version": 1,
+      "description": "Enables ckb-next and the ojuny-rgb systemd user daemon, which colors the keyboard from Stylix palette roles, Mango keymode binds, tag and volume state, and DMS night, do-not-disturb, mute and playback probes. Groups cover palette, volume bar, tags, keymode, state binds and menu entries.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-cross-platform-build",
+      "name": "Cross-platform build",
+      "version": 1,
+      "description": "Enables x86_64 and aarch64 build compatibility on the opposite host by configuring binfmt emulation, Nix extra-platforms, and sandbox paths, using QEMU for aarch64 builds on x86_64 and FEX for x86_64 builds on aarch64.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-custom-fastfetch",
+      "name": "Custom Fastfetch",
+      "version": 1,
+      "description": "Replaces programs.fastfetch.settings through a Home Manager module when the raw settings attribute set is non-empty; an empty value keeps the template fastfetch layout, colors and logo.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-databases",
+      "name": "Databases",
+      "version": 1,
+      "description": "Runs PostgreSQL 17 by default, plus optional MariaDB 11.4 and Redis 7, as local Docker containers on loopback ports, generates and stages passwords under a root credential directory, and installs ojuny-pg, ojuny-mysql, ojuny-redis and ojuny-db-password connection presets.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-desktop-scratchpad",
+      "name": "Desktop Scratchpad",
+      "version": 1,
+      "description": "Installs Desktop Scratchpad from the desktop-scratchpad flake input and binds it as a Mango named scratchpad with configurable modifiers and keys defaulting to ALT+grave, remembering the window size and monitor-bound position across hide and summon.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-development",
+      "name": "Development",
+      "version": 11,
+      "description": "Installs VSCodium with per-language LSP servers and formatters, opt-in OpenCode, Claude Code, Codex and Gemini CLI agents, the projects picker bound to Super+Shift+Tab, ojuny-agent and ojuny-agent-usage, and ojuny-devshell-new project scaffolding; option groups cover Languages, Editor, AI, Projects and Aliases.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-dictation",
+      "name": "Dictation",
+      "version": 1,
+      "description": "Installs Voxtype speech-to-text with a user daemon and Whisper model download, or an external Superwhisper backend, plus wl-clipboard and ydotool, a Mango toggle hotkey, and the DMS bar privacy microphone indicator; option groups cover Backend, Voxtype, Superwhisper, Hotkey and Indicator.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-distrobox",
+      "name": "Distrobox",
+      "version": 1,
+      "description": "Enables Podman through virtualisation.podman with the dockerCompat switch providing a Docker-compatible socket, and installs the distrobox command for creating and entering container-based Linux distributions.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-docker",
+      "name": "Docker",
+      "version": 2,
+      "description": "Enables the Docker daemon in system or rootless mode with enableOnBoot, daemonSettings written to daemon.json, scheduled docker system prune with optional volume removal, and declarative containers through virtualisation.oci-containers; option groups cover Docker, Pruning, Containers and Advanced, and declarative containers are rejected in rootless mode.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-emacs",
+      "name": "Emacs",
+      "version": 1,
+      "description": "Installs the Emacs pgtk or gtk GUI package with Stylix theming, Eglot language server entries for twelve selectable languages, an optional defaultEditor setting for EDITOR and VISUAL, and extraPackages resolved from the nixpkgs emacsPackages set.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-fido2",
+      "name": "FIDO2 hardware",
+      "version": 2,
+      "description": "Wires FIDO2/U2F security keys into the login, greetd, sudo and polkit-1 PAM services and creates a dankshell-u2f service for the DMS lock screen, installs pam_u2f, libfido2, pamtester and the ojuny-fido2 enroll, verify, remove and backup helper; options cover PAM control and per-service switches.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-flatpak",
+      "name": "Flatpak",
+      "version": 1,
+      "description": "Enables services.flatpak with its xdg portal integration and installs the Bazaar application store; the patch adds no Flatpak remote, so Bazaar prompts to add Flathub on first launch.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-gaming-launchers",
+      "name": "Gaming Launchers",
+      "version": 1,
+      "description": "Installs Lutris and Heroic Games Launcher with a selectable Wine build, winetricks, optional protontricks, the umu-launcher runtime, hardware graphics, and Proton GE added to Steam Play when Steam is enabled; switches cover each launcher and the Wine tooling.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-geforce-now",
+      "name": "GeForce NOW",
+      "version": 1,
+      "description": "Enables the Flatpak service and adds the NVIDIA GeForceNOW remote with a oneshot systemd unit that installs com.nvidia.geforcenow when the app is absent; the only option is the enable switch.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-helix",
+      "name": "Helix",
+      "version": 1,
+      "description": "Installs Helix through Home Manager with an optional default editor setting, a raw config.toml editor, per-language selection among twelve languages, extra packages, and Stylix theming for the editor.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-home-snapshots",
+      "name": "Home snapshots",
+      "version": 1,
+      "description": "Adds the restic package and a systemd service and timer that back up /home paths to a restic repository, with configurable schedule, excludes, retention counts, repository path, and a password file generated with openssl when missing.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-hooks",
+      "name": "Hooks",
+      "version": 1,
+      "description": "Installs typed pre-rebuild, post-boot, and post-update lifecycle hooks with argv commands, run order, timeouts, retries, failure policy, and optional user switching, plus per-attempt logs with retention, a prune timer, and an ojuny-rebuild wrapper that records a degraded generation on failure.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-impermanence",
+      "name": "Impermanence",
+      "version": 1,
+      "description": "Imports the impermanence flake input module and enables hidden mounts for a configurable persist path under environment.persistence, with a switch and an assertion that the impermanence input is present in the host flake.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-kernel-config",
+      "name": "Kernel parameters",
+      "version": 1,
+      "description": "Validates extra kernel command-line parameters against an allowed character pattern, warns when init, root, or resume parameters are present, appends accepted parameters to boot.kernelParams, and exports the assembled command line through /etc/ojuny/kernel-params and system.build.ojunyKernelCommandLine.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-local-llm",
+      "name": "Local LLM",
+      "version": 1,
+      "description": "Runs a llama.cpp or Ollama model server with preset Gemma, local GGUF, or Ollama tag models, GPU acceleration detection, host and port settings; optionally adds Open WebUI or Jan, and writes an OpenCode provider, troubleshooting agent, instructions file, and optional language servers through Home Manager.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-logitech-g13",
+      "name": "Logitech G13",
+      "version": 1,
+      "description": "Builds the Linux G13 driver with udev rules and uinput, runs user services for the device, stick debounce, LCD render loop, and sixteen detector sources; configures four bind banks, Stylix bank colors, and writes G13 bindings, macros, Mango binds, and a DMS cheatsheet.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-moonlight-sunshine",
+      "name": "Moonlight and Sunshine",
+      "version": 1,
+      "description": "Enables the NixOS Moonlight Qt client module and optionally the Sunshine host service with autostart, firewall port opening, CAP_SYS_ADMIN for KMS/DRM capture, a configurable host name and base port, and uinput group membership for every normal user.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-multi-kernel",
+      "name": "Multi-kernel",
+      "version": 1,
+      "description": "Selects the default kernel from default, latest, lts, zen, or hardened package sets, optionally builds kernel specialisations for additional boot menu entries, and sets systemd-boot or GRUB generation limits with a configurable kernel list and generation count.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-nixshell",
+      "name": "Nix Shell Shortcuts",
+      "version": 1,
+      "description": "Exports shell aliases that launch nix shell with preset nixpkgs packages for Python, TypeScript, Rust, Go, C and C++, Java, Nix, shell, debugging, network debugging and Android debugging, with an alias list configurable under ojuny.apps.nixshell.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-nixvim",
+      "name": "Nixvim",
+      "version": 1,
+      "description": "Installs Neovim through Nixvim with LSP servers for twelve languages, treesitter, telescope, lualine, gitsigns and which-key, plus optional Stylix theming. Falls back to native Neovim when the nixvim flake input is absent, with engine, default editor, language and extra plugin options.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-ojuny-agent",
+      "name": "Ojuny agent",
+      "version": 2,
+      "description": "Installs the ojuny-agent maintenance agent and ojuny-assist read-only assistant in OpenCode, plus ojuny-agent-cli with python3, git, nixfmt, pciutils and procps, offering path-scoped edits, validation and flake-only git sync through runtime actions, assistant and model options.",
+      "dependencies": ["patch-development"]
+    },
+    {
+      "id": "patch-password-manager",
+      "name": "Password manager",
+      "version": 1,
+      "description": "Installs KeePassXC and keepassxc-cli for offline .kdbx vaults, sets the application/x-keepass2 MIME default, adds optional pass or gopass CLI stores, and registers optional Firefox and Chromium native-messaging manifests for browser integration.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-print-scan",
+      "name": "Printing and Scanning",
+      "version": 1,
+      "description": "Enables CUPS printing with gutenprint and hplip drivers, Avahi and nssmdns4 network discovery, optional cups-browsed legacy browsing, and optional SANE scanning with simple-scan and sane-airscan, grouped into printing, discovery and scanning options.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-prismlauncher",
+      "name": "Prism Launcher",
+      "version": 1,
+      "description": "Installs Prism Launcher for Minecraft with bundled JDK 8, 17, 21 and 25 runtimes and options for extra Java runtimes and a Microsoft client ID, while instances, modloaders and mods are created and managed inside the launcher.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-razer-rgb",
+      "name": "Razer RGB",
+      "version": 1,
+      "description": "Enables openRazer and the ojuny-rgb systemd user daemon, which colors Razer keyboards from Stylix palette roles, Mango keymode binds, tag and volume state, and DMS night, do-not-disturb, mute and playback probes through the openRazer matrix API. Groups cover palette, volume bar, tags, keymode, state binds and menu entries.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-remote-desktop",
+      "name": "Remote Desktop",
+      "version": 2,
+      "description": "Installs RustDesk, waypipe, WayVNC and TigerVNC or Remmina, optional AnyDesk and TeamViewer, plus a Dux bar session indicator watching VNC port 5900, RDP port 3389, extra ports, and active microphone, camera or screen sharing.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-retroarch",
+      "name": "RetroArch",
+      "version": 1,
+      "description": "Installs RetroArch with assets, core info, joypad autoconfiguration and libretro cores for Game Boy Advance, SNES, Game Boy, Genesis, NES, PlayStation, Nintendo 64, PlayStation Portable, GameCube, Dreamcast and arcade, configured for Vulkan and the XMB menu.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-screenrecord",
+      "name": "Screen recording",
+      "version": 1,
+      "description": "Installs the ojuny-screenrecord wrapper with gpu-screen-recorder and wf-recorder backends for region or fullscreen capture, desktop and microphone audio, webcam overlay, replay buffer, optional OBS, Mango keybinds and a Dux recording indicator.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-secondary-desktop",
+      "name": "Secondary desktop",
+      "version": 1,
+      "description": "Independent login session toggles for KDE Plasma 6, GNOME, XFCE, COSMIC and Cinnamon, plus GNOME AppIndicator, GNOME games, excluded gnome-tour and gnome-user-docs packages, and a shared GCR SSH agent, while the default session is forced to ojuny.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-secrets",
+      "name": "Secrets",
+      "version": 2,
+      "description": "Age or sops secret backends sharing one age identity file, either decrypting per-file .age sources into /run/secrets through a one-shot ojuny-secrets systemd service, or exposing named keys from a yaml, json, ini, dotenv or binary sops file with owner, group and mode control.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-shell-functions",
+      "name": "Shell functions",
+      "version": 1,
+      "description": "Opt-in zsh and bash functions for tar.gz compress and decompress, SSH port forwarding with fip, dip and lip plus an optional reconnect wrapper, git worktree helpers ga and gd, tmux layout commands tdl, tds, tdlm and tsl, and rsync watchers rsw, lsw and dsw.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-signal",
+      "name": "Signal",
+      "version": 1,
+      "description": "Signal Desktop installed from nixpkgs with optional extra launch flags, default handling for sgnl and signalcaptcha URI schemes, and registration in desktop.ojuny.defaultApps for launcher and default-app resolution.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-ssh-tools",
+      "name": "SSH tools",
+      "version": 1,
+      "description": "Optional OpenSSH server with port, firewall, password, root login, forwarding, SFTP and group settings, plus client host aliases, authorized keys, known hosts, keepalive defaults and the fip, dip and lip forwarding helpers backed by PID files.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-transcoding",
+      "name": "Transcoding",
+      "version": 1,
+      "description": "Installs the ojuny-transcode command for image conversion to jpg, png and webp, video conversion to mp4, webm and gif at 4k, 1080p or 720p, and image to ASCII or block text, with an fzf interactive picker and Transcode entries in the Ojuny menu.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-virtualization",
+      "name": "Virtualization",
+      "version": 1,
+      "description": "Enables the libvirt daemon with QEMU, guest start and suspend lifecycle defaults, optional swtpm TPM emulation and SPICE USB redirection, virtiofsd for shares, the SPICE guest agent, and virt-manager wrapped with an x11 GDK backend.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-zed",
+      "name": "Zed",
+      "version": 1,
+      "description": "Installs Zed through home-manager with Stylix theming, configurable settings.json containing telemetry and vim mode, startup extensions defaulting to nix with nixd, extra packages, and an optional default editor setting for EDITOR and VISUAL.",
+      "dependencies": []
+    },
+    {
+      "id": "patch-zen-browser",
+      "name": "Zen Browser",
+      "version": 1,
+      "description": "Installs Zen Browser from the zen-browser flake input, optionally registering it for text/html, http, https, PDF and mailto links, and forcing the Mango browser keybind with zen --new-window through ojuny.browser.command.",
+      "dependencies": []
+    }
+  ],
+  "serverModules": [
+    {
+      "id": "cve",
+      "name": "CVE scanner",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Vulnerability scans of registered flakes with a web panel.",
+      "dependencies": [],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "databases",
+      "name": "Databases",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Shared PostgreSQL and MariaDB instances for server modules.",
+      "dependencies": [],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "hydra",
+      "name": "Hydra",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Hydra build server with declarative jobsets.",
+      "dependencies": [],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "media",
+      "name": "Media stack bundle",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Bundle of every individual media service page.",
+      "dependencies": [],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "media-downloads",
+      "name": "Media downloads",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "qBittorrent download client for the media stack.",
+      "dependencies": ["media-stack"],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "media-jellyfin",
+      "name": "Media Jellyfin",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Jellyfin media server and the Seerr request manager.",
+      "dependencies": ["media-stack", "media-movies", "media-shows"],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "media-movies",
+      "name": "Media movies",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Radarr movie management for the media stack.",
+      "dependencies": ["media-stack"],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "media-music",
+      "name": "Media music",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lidarr music management for the media stack.",
+      "dependencies": ["media-stack"],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "media-rescan",
+      "name": "Media rescan",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Periodic re-search of monitored media that is missing on disk.",
+      "dependencies": ["media-stack", "media-movies", "media-shows", "media-music"],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "media-shows",
+      "name": "Media shows",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Sonarr television management for the media stack.",
+      "dependencies": ["media-stack"],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "media-stack",
+      "name": "Media stack",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Shared media paths, Prowlarr, Bazarr and stack provisioning.",
+      "dependencies": [],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "monitoring",
+      "name": "Monitoring",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Glances, Prometheus and Grafana monitoring stack.",
+      "dependencies": [],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "nextcloud",
+      "name": "Nextcloud",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Cloud storage, calendar, contacts and document service.",
+      "dependencies": ["databases"],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "nginx",
+      "name": "Nginx",
+      "kind": "reusable",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Reusable local web server for static sites and upstreams.",
+      "dependencies": [],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "office",
+      "name": "Office",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Collabora Online document editing for Nextcloud.",
+      "dependencies": ["nextcloud"],
+      "requiredRepositories": ["ojuny-server-modules"]
+    },
+    {
+      "id": "pihole",
+      "name": "Pi-hole",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Internal ad-blocking DNS service for the local network.",
+      "dependencies": [],
+      "requiredRepositories": ["ojuny-server-modules"]
+    }
+  ]
+}

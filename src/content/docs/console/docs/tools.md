@@ -5,83 +5,74 @@ sidebar:
   order: 9
 type: reference
 audience: user
-appliesTo: ojuny-console-template
-source: ~/repos/ojuny-future-repos/ojuny-console-desktop/README.md
+appliesTo: ojuny-console-template, ojuny-console-desktop
+source: ~/repos/console/ojuny-console-template/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Console is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Console includes a controller-first settings frontend, the desktop tools, the command-line tools, and an optional browser management surface.
+## Settings and management
 
-## Console tools
+### nix-web-gui
 
-### `ojuny-console-settings`
-
-The controller-first GTK4 frontend over `nix-settings-backend`. It exposes display, audio, controllers, power, and session settings from the couch.
+The browser settings panel for the console. It is enabled by default on
+`0.0.0.0:8787` with PAM authentication restricted to `wheel`.
 
 - [Configuration](/console/docs/configuration/)
-- [Controllers](/console/docs/controllers/)
+- [Requirements](/console/docs/requirements/)
 
-### Console session
+### nix-connect
 
-The `ojuny-console` session starts Steam Big Picture under gamescope. It leaves the standard Steam desktop entry untouched and keeps the desktop as a second target.
+LAN discovery, pairing, install, and update service. It is enabled by default
+with its info and control ports opened on the LAN.
+
+- [Nix settings options](/console/docs/configuration/)
+
+### ojuny
+
+The main command-line tool installed system-wide, with `ojuny-patches-cli` and
+`ojuny-manual`.
+
+- [ojuny CLI](/cli/ojuny/)
+- [ojuny-patches CLI](/cli/ojuny-patches/)
+
+## Session tools
+
+### ojuny-console-session
+
+The gamescope wrapper that launches Steam Big Picture. It is installed by the
+desktop layer and used by the `ojuny-console` session entry.
 
 - [Sessions](/console/docs/sessions/)
+- [Repository](https://github.com/ojuny-project/ojuny-console-desktop)
+
+### ojuny-console-shortcut
+
+Reconciles Big Picture shortcuts for web apps, non-Steam apps, Flatpaks, and the
+cast player in `shortcuts.vdf`.
+
 - [Steam](/console/docs/steam/)
 
-## Management tools
+### Capture and cast helpers
 
-### `nix-web-gui`
+`ojuny-console-save-replay` and `ojuny-console-screenshot` save captures.
+`ojuny-console-cast-manager`, `ojuny-console-uxplay`, `ojuny-console-yt-cast`,
+and `ojuny-console-miracast-check` drive the casting receivers.
 
-The browser settings surface. It can be offered as an optional management service so another device can edit the console flake. This tool is still in development.
+- [Steam](/console/docs/steam/)
 
-- [Console configuration](/console/docs/configuration/)
-- [Repository](https://github.com/ojuny-project/nix-web-gui)
+### Template apps
 
-## Desktop tools
-
-### `nix-settings-gui`
-
-Renders `@menu` and `@option` comments as an editable settings window for the desktop target.
-
-- [Site guide](/configuration/settings-gui/)
-- [Options reference](https://github.com/ojuny-project/nix-settings-gui/blob/main/OPTIONS.md)
-
-### `nix-shell-gui`
-
-Browses nixpkgs and launches a package with `nix run` or `nix shell` on the desktop target.
-
-- [Options reference](https://github.com/ojuny-project/nix-shell-gui/blob/main/OPTIONS.md)
-
-### `simple-nix-update-gui`
-
-Checks whether the running console flake matches its remote and starts a rebuild from the result.
-
-- [Site guide](/configuration/updates/)
-- [Options reference](https://github.com/ojuny-project/simple-nix-update-gui/blob/main/OPTIONS.md)
-
-## Command-line tools
-
-### `ojuny`
-
-Wraps the tools that already own a feature: display, network, audio, media, flakes, services, and diagnostics.
-
-- [Site guide](/cli/ojuny/)
-- [Options reference](https://github.com/ojuny-project/ojuny-cli/blob/main/docs/cli-reference.md)
-
-### `ojuny-patches`
-
-Manages git-backed patch repositories for the console template.
-
-- [Site guide](/cli/ojuny-patches/)
-- [Options reference](https://github.com/ojuny-project/ojuny-cli/blob/main/docs/patches.md)
-
-## Install tools
-
-### Console installer
-
-The attended ISO, the unattended ISO, the raw disk image, and the module path for an existing NixOS system.
+`setup`, `check`, `ci`, `generate-hw`, `generate-user`, `create-new-system`,
+`prepare-repo`, `regenerate-hardware`, and `ojuny-bootorder` are the template
+apps for provisioning and validation.
 
 - [Installation](/console/docs/installation/)
-- [Sessions](/console/docs/sessions/)
+- [Repository](https://github.com/ojuny-project/ojuny-console-template)
+
+## Not included
+
+There is no local GTK controller settings frontend, no `nix-settings-gui`,
+`nix-shell-gui`, or `simple-nix-update-gui` in the template, and no installer
+media yet.

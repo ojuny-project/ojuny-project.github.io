@@ -1,51 +1,58 @@
 ---
 title: Minimal troubleshooting
-description: Read a failed template check, a stopped installer, a refused disk, and a failed install.
+description: What to check when the check, preflight, or install fails.
 sidebar:
-  order: 5
+  order: 8
 type: how-to
-audience: operator
-appliesTo: ojuny-minimal-installer
-source: ~/repos/ojuny-future-repos/ojuny-minimal-installer/docs/testing.md
+audience: user
+appliesTo: ojuny-minimal-template, ojuny-minimal-installer
+source: ~/repos/minimal/ojuny-minimal-installer/docs/testing.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Minimal is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Most failures here come from the template check, the preflight, or the disk planner, and each one reports its reason on the screen that owns the value. The installer writes a timestamped line per phase to `/tmp/ojuny-install.log`, which becomes `~/ojuny-install.log` in the installed system.
+## The check fails
 
-## The template check fails
+`nix run .#check` requires `flake.nix`, `scripts/setup.sh`, `generate-hw.sh`,
+`generate-user.sh`, `create-new-system.sh`, and `flake_structure.py`. It also
+requires the declarations `host-imports`, `system-configuration`,
+`system-hardware`, `system-bootloader`, and `users`, and at least one host.
+Generated modules may live at other paths if the declarations are still found
+by the structure parser.
 
-Run `nix run .#check` before installing, because it fails when the required module names, the required scripts, or the `nixosConfigurations` host are missing. Add `-- --system` to catch evaluation errors after the hardware module exists, and `-- --static` to check only the file layout while skipping Nix evaluation.
+Use `--static` to skip Nix evaluation and `--system` to evaluate the first host
+to its toplevel derivation.
 
-The check app is part of the template, so it reads the fork it runs in rather than a fixed path. A fork that moved a generated module away from its documented path fails the check even when the system would build.
+## The installer cannot find a disk
 
-## The installer stops on the Welcome screen
+- The target must be at least 30 GiB or have a free region of that size.
+- The installer never shrinks an existing filesystem.
+- Check firmware mode and whether the disk is already mounted.
 
-The Welcome screen stops the installer when a required command is missing or the machine has less than 3.5 GiB of RAM. It also reports the network state, and a machine without a network is asked to retry instead of being looped. A wired connection is the reliable fix.
+## The install fails at the template step
 
-## The installer refuses the disk
+- For a URL template, confirm the repository URL, branch, and token. The token
+  is used through a temporary credential file that is removed after use.
+- For the embedded template, no network is needed for the template source, but
+  Nix still needs access to a binary cache.
+- A bad template URL fails before the disk is written.
 
-The target check refuses a disk that is missing, already mounted, not a block device, or smaller than 30 GiB, and in free mode the Disk screen shows the largest region that fits the minimum. An existing NTFS partition must be shrunk in Windows first, because the installer never resizes it.
+## The discovery ISO does not speed up the install
 
-## The username or hostname was ignored
+The discovery ISO looks for LAN cache peers with `nix-cache-discovery`. With no
+reachable peer it falls back to public caches and behaves like the online ISO.
 
-A prepared install keeps the repository's own user, hostname, and configuration modules, and the installer regenerates only the hardware and bootloader modules, writes the host imports, and installs. The account values on the System screen apply to bundled installs, so a prepared fork must carry the account it wants.
+## The machine does not boot
 
-## Reading a failed install
+- Confirm the firmware mode matches the installed bootloader: UEFI uses the
+  ESP; BIOS uses the BIOS boot partition and GRUB.
+- On UEFI, check the boot order. The installer restores the boot order when it
+  creates the entry.
+- If root is encrypted, confirm the passphrase is entered at the boot prompt.
 
-The Failure screen shows the error and the log path, offers a root shell, and leaves the target mounted for inspection. The report is also available as `~/install-report.json` inside the installed system, and the Progress screen cannot cancel an install that is already running.
+## Preparing a template with an existing /home drive fails
 
-## Serial console
-
-Boot the ISO with `console=ttyS0` on a headless machine, because the live image disables automatic getties and hands the console to the installer. The Serial console option adds `console=tty0 console=ttyS0` to the installed system, which starts a getty on ttyS0.
-
-## Reproduce a problem
-
-Run `nix run .#install -- --check` to print the model, firmware, memory, CPU count, network state, eligible disks, and every skipped disk with its reason, all without installing. The script `scripts/qemu-test.sh` installs into a 40 GiB qcow2 disk and waits for a login prompt, and it accepts `ISO`, `INSTALL_TIMEOUT`, and `BOOT_TIMEOUT` overrides.
-
-The QEMU procedure installs into a 40 GiB qcow2 disk with the fixture settings and waits for a login prompt, which gives a reproducible install without touching real hardware. A hardware-specific failure can be compared against that run, and the install log and report carry the detail a report needs.
-
-## Next
-
-For the next step, read [requirements](/minimal/docs/requirements/), then the [installer reference](/minimal/docs/installer/), or finish with [limits](/minimal/docs/limits/).
+The existing mount path rejects the target disk, the live medium, mounted
+devices, removable devices, ESP partitions, and unsupported filesystems. For a
+LUKS2 partition, confirm the passphrase opens it before the install.

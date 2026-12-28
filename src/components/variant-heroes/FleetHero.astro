@@ -1,6 +1,5 @@
 ---
 import { variantBySlug } from "../../data/variants";
-import { schemeById } from "../../scripts/theme";
 
 interface Props {
   slug: string;
@@ -11,67 +10,1158 @@ const variant = variantBySlug(slug);
 
 if (!variant) throw new Error(`Unknown Ojuny variant: ${slug}`);
 
-const scheme = schemeById(variant.defaultScheme);
 const base = import.meta.env.BASE_URL;
-const swatches = scheme
-  ? ["base08", "base0a", "base0b", "base0c", "base0d", "base0e"].map(
-      (key) => scheme.palette[key],
-    )
-  : [];
-
-const panels = [
-  { code: "OFC", name: "Controller", detail: "Host, deployment, cache" },
-  { code: "OFM", name: "Manager", detail: "Web interface and policy" },
-  { code: "EP", name: "Endpoint", detail: "Integrated managed template" },
-];
 ---
 
 <section
-  class="ojuny-variant-hero ojuny-hero-fleet"
+  class="ojuny-variant-hero ojuny-hero-fleet not-content"
   aria-labelledby={`ojuny-variant-${slug}-title`}
 >
-  <div class="fleet-shell">
-    <header class="fleet-top">
-      <span class="fleet-brand">Ojuny Fleet / Control plane</span>
-      <span class="fleet-state"><i aria-hidden="true"></i>Control plane</span>
+  <div class="fleet-brief">
+    <header class="fleet-masthead">
+      <span class="fleet-masthead-title">
+        Ojuny <span aria-hidden="true">/</span> Fleet
+      </span>
+      <span class="fleet-masthead-meta">Architecture brief — Enterprise control plane</span>
     </header>
 
-    <div class="fleet-body">
-      <div class="fleet-copy">
-        <p class="fleet-kicker">OFC / OFM / ENDPOINT</p>
+    <div class="fleet-layout">
+      <div class="fleet-copy-col">
+        <p class="fleet-kicker">OFC · OFM · ENDPOINT</p>
 
-        <h1 id={`ojuny-variant-${slug}-title`}>{variant.name}</h1>
+        <h1 id={`ojuny-variant-${slug}-title`} class="fleet-headline">
+          {variant.name}
+        </h1>
 
-        <p class="fleet-tagline">{variant.tagline}</p>
-        <p class="fleet-lead">{variant.description}</p>
+        <p class="fleet-deck">{variant.tagline}</p>
+        <p class="fleet-summary">{variant.description}</p>
 
-        <div class="fleet-actions">
-          <a class="fleet-button" href={`${base}${slug}/docs/overview/`}>
+        <div class="fleet-cta-row">
+          <a class="fleet-cta" href={`${base}${slug}/docs/overview/`}>
             Read the fleet docs
+            <span aria-hidden="true">→</span>
           </a>
-          <a class="fleet-link" href={base}>Ojuny</a>
+          <a class="fleet-secondary" href={base}>
+            <span aria-hidden="true">←</span>
+            Ojuny
+          </a>
         </div>
       </div>
 
-      <div class="fleet-panels">
-        {panels.map((panel) => (
-          <article class="fleet-panel">
-            <span class="fleet-panel-code">{panel.code}</span>
-            <strong>{panel.name}</strong>
-            <small>{panel.detail}</small>
-          </article>
-        ))}
-      </div>
+      <figure
+        class="fleet-figure"
+        aria-labelledby={`ojuny-variant-${slug}-figure`}
+      >
+        <div
+          class="fleet-figure-frame"
+          role="group"
+          aria-label="Fleet component flow: manager to controller to endpoint"
+        >
+          <div class="fleet-flow">
+            <div class="fleet-node">
+              <p class="fleet-node-code">OFM</p>
+              <strong class="fleet-node-name">Manager</strong>
+              <p class="fleet-node-role">Browser interface</p>
+              <ul class="fleet-node-list">
+                <li>Users and groups</li>
+                <li>Policies and templates</li>
+                <li>Diff preview, audit logs</li>
+              </ul>
+            </div>
+
+            <div class="fleet-conn" aria-hidden="true">
+              <span class="fleet-conn-label">Edits Nix files</span>
+              <span class="fleet-conn-rule"></span>
+            </div>
+
+            <div class="fleet-node fleet-node-hub">
+              <p class="fleet-node-code">OFC</p>
+              <strong class="fleet-node-name">Controller</strong>
+              <p class="fleet-node-role">Headless NixOS host</p>
+              <ul class="fleet-node-list">
+                <li>Deployment queue</li>
+                <li>VPN · DNS · cache</li>
+                <li>Storage and backup</li>
+              </ul>
+            </div>
+
+            <div class="fleet-conn" aria-hidden="true">
+              <span class="fleet-conn-label">Deploys and enrolls</span>
+              <span class="fleet-conn-rule"></span>
+            </div>
+
+            <div class="fleet-node">
+              <p class="fleet-node-code">EP</p>
+              <strong class="fleet-node-name">Endpoint</strong>
+              <p class="fleet-node-role">Managed machine</p>
+              <ul class="fleet-node-list">
+                <li>Integrated template</li>
+                <li>Device-bound policies</li>
+                <li>Enrollment and rollback</li>
+              </ul>
+            </div>
+
+            <p class="fleet-node-note">
+              <strong>Annotation</strong>
+              Entities are Nix files in Git; deployments are commits.
+            </p>
+          </div>
+        </div>
+
+        <figcaption
+          class="fleet-figcaption"
+          id={`ojuny-variant-${slug}-figure`}
+        >
+          <span class="fleet-fig-no">Fig. 01</span>
+          <span>Fleet topology — browser manager, headless controller, integrated endpoint</span>
+        </figcaption>
+      </figure>
     </div>
 
-    <footer class="fleet-foot">
-      <div class="fleet-scheme">
-        <span>Default scheme</span>
-        <strong>{scheme?.name ?? variant.defaultScheme}</strong>
-        <span class="ojuny-scheme-swatches" aria-hidden="true">
-          {swatches.map((color) => <span style={`--swatch: ${color}`}></span>)}
-        </span>
-      </div>
+    <footer class="fleet-band">
+      <ul class="fleet-facts" aria-label="Fleet at a glance">
+        {variant.facts.map((fact) => <li>{fact}</li>)}
+      </ul>
     </footer>
   </div>
 </section>
+
+<style is:global>
+  /* Fleet hero: enterprise architecture brief on a light, ruled surface. */
+
+  .ojuny-hero-fleet.ojuny-variant-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - var(--sl-nav-height));
+    padding: clamp(2rem, 4vw, 3.5rem) 1.5rem clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--base02);
+    background: var(--base00);
+    color: var(--base05);
+    font-family: var(--__sl-font);
+  }
+
+  .ojuny-hero-fleet .fleet-brief {
+    width: min(86rem, 100%);
+    margin-inline: auto;
+  }
+
+  .ojuny-hero-fleet .fleet-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1.25rem;
+    padding: 0.85rem 0 0.75rem;
+    border-top: 3px solid var(--base0d);
+    border-bottom: 1px solid var(--base02);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-fleet .fleet-masthead-title {
+    color: var(--base06);
+    font-weight: 700;
+  }
+
+  .ojuny-hero-fleet .fleet-masthead-title span {
+    margin-inline: 0.15em;
+    color: var(--base03);
+  }
+
+  .ojuny-hero-fleet .fleet-masthead-meta {
+    color: var(--base04);
+  }
+
+  .ojuny-hero-fleet .fleet-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(2rem, 4.5vw, 4.5rem);
+    padding: clamp(2.25rem, 5vw, 3.75rem) 0 clamp(2rem, 4vw, 3rem);
+  }
+
+  .ojuny-hero-fleet .fleet-copy-col {
+    min-width: 0;
+    max-width: 34rem;
+  }
+
+  .ojuny-hero-fleet .fleet-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-fleet .fleet-kicker::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    flex: none;
+    background: currentColor;
+  }
+
+  .ojuny-hero-fleet .fleet-headline {
+    margin: 0.7rem 0 0;
+    color: var(--ojuny-heading);
+    font-family: var(--__sl-font);
+    font-size: clamp(3.6rem, 7.5vw, 6.25rem);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 0.92;
+  }
+
+  .ojuny-hero-fleet .fleet-deck {
+    max-width: 27rem;
+    margin: 1.35rem 0 0;
+    color: var(--base05);
+    font-size: clamp(1.2rem, 1.9vw, 1.55rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .ojuny-hero-fleet .fleet-summary {
+    max-width: 34rem;
+    margin: 0.9rem 0 0;
+    color: var(--base04);
+    font-size: 0.96rem;
+    line-height: 1.72;
+  }
+
+  .ojuny-hero-fleet .fleet-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 2rem;
+  }
+
+  .ojuny-hero-fleet a.fleet-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.78rem 1.15rem;
+    border: 1px solid var(--base0d);
+    border-radius: 0;
+    background: var(--base0d);
+    color: var(--base00);
+    font-size: var(--sl-text-sm);
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .ojuny-hero-fleet a.fleet-cta:hover {
+    border-color: var(--base0c);
+    background: var(--base0c);
+    color: var(--base00);
+  }
+
+  .ojuny-hero-fleet a.fleet-cta span[aria-hidden="true"] {
+    transition: transform 150ms ease;
+  }
+
+  .ojuny-hero-fleet a.fleet-cta:hover span[aria-hidden="true"] {
+    transform: translateX(3px);
+  }
+
+  .ojuny-hero-fleet a.fleet-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.1rem;
+    border-bottom: 1px solid var(--base03);
+    color: var(--base05);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .ojuny-hero-fleet a.fleet-secondary:hover {
+    border-color: var(--base0d);
+    color: var(--base0d);
+  }
+
+  /* Flowchart figure */
+
+  .ojuny-hero-fleet .fleet-figure {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .ojuny-hero-fleet .fleet-figure-frame {
+    position: relative;
+    padding: clamp(1.15rem, 2.6vw, 2rem);
+    overflow: hidden;
+    border: 1px solid var(--base02);
+    border-top: 2px solid var(--base0d);
+    border-radius: 0;
+    background-color: var(--base01);
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--base02) 34%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--base02) 34%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 1.75rem 1.75rem;
+  }
+
+  .ojuny-hero-fleet .fleet-flow {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) 4.75rem minmax(0, 1fr) 4.75rem
+      minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: stretch;
+  }
+
+  .ojuny-hero-fleet .fleet-flow > :nth-child(1) {
+    grid-area: 1 / 1;
+  }
+
+  .ojuny-hero-fleet .fleet-flow > :nth-child(2) {
+    grid-area: 1 / 2;
+  }
+
+  .ojuny-hero-fleet .fleet-flow > :nth-child(3) {
+    grid-area: 1 / 3;
+  }
+
+  .ojuny-hero-fleet .fleet-flow > :nth-child(4) {
+    grid-area: 1 / 4;
+  }
+
+  .ojuny-hero-fleet .fleet-flow > :nth-child(5) {
+    grid-area: 1 / 5;
+  }
+
+  .ojuny-hero-fleet .fleet-node {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.95rem 0.95rem 0.85rem;
+    border: 1px solid var(--base02);
+    border-radius: 0;
+    background: var(--base00);
+    transition: border-color 150ms ease;
+  }
+
+  .ojuny-hero-fleet .fleet-node:hover {
+    border-color: color-mix(in srgb, var(--base0d) 55%, var(--base02));
+  }
+
+  .ojuny-hero-fleet .fleet-node-hub {
+    border-color: var(--base0d);
+    background: color-mix(in srgb, var(--base0d) 7%, var(--base00));
+    box-shadow: inset 0 3px 0 var(--base0d);
+  }
+
+  .ojuny-hero-fleet .fleet-node-code {
+    margin: 0;
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+  }
+
+  .ojuny-hero-fleet .fleet-node-name {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--base06);
+    font-size: 1.02rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .ojuny-hero-fleet .fleet-node-role {
+    margin: 0.2rem 0 0;
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.02em;
+    line-height: 1.45;
+  }
+
+  .ojuny-hero-fleet .fleet-node-list {
+    display: grid;
+    gap: 0.34rem;
+    margin: 0.75rem 0 0;
+    padding: 0.65rem 0 0;
+    border-top: 1px solid var(--base02);
+    list-style: none;
+  }
+
+  .ojuny-hero-fleet .fleet-node-list li {
+    position: relative;
+    padding-left: 0.7rem;
+    color: var(--base04);
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+
+  .ojuny-hero-fleet .fleet-node-list li::before {
+    content: "";
+    position: absolute;
+    top: 0.5em;
+    left: 0;
+    width: 0.28rem;
+    height: 0.28rem;
+    background: var(--base0d);
+  }
+
+  .ojuny-hero-fleet .fleet-conn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0 0.4rem;
+  }
+
+  .ojuny-hero-fleet .fleet-conn-label {
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.57rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    line-height: 1.35;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-fleet .fleet-conn-rule {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: var(--base0d);
+  }
+
+  .ojuny-hero-fleet .fleet-conn-rule::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 0.32rem;
+    height: 0.32rem;
+    background: var(--base0d);
+    transform: translateY(-50%);
+  }
+
+  .ojuny-hero-fleet .fleet-conn-rule::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    border-top: 0.26rem solid transparent;
+    border-bottom: 0.26rem solid transparent;
+    border-left: 0.42rem solid var(--base0d);
+    transform: translateY(-50%);
+  }
+
+  .ojuny-hero-fleet .fleet-node-note {
+    grid-area: 2 / 3;
+    position: relative;
+    margin: 1.35rem 0 0;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--base0d);
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.02em;
+    line-height: 1.55;
+  }
+
+  .ojuny-hero-fleet .fleet-node-note::before {
+    content: "";
+    position: absolute;
+    top: -1.35rem;
+    left: 0.85rem;
+    width: 1px;
+    height: 1.35rem;
+    background: var(--base0d);
+  }
+
+  .ojuny-hero-fleet .fleet-node-note strong {
+    display: block;
+    margin-bottom: 0.15rem;
+    color: var(--base0d);
+    font-size: 0.56rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-fleet .fleet-figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.7rem;
+    margin-top: 0.8rem;
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-fleet .fleet-fig-no {
+    color: var(--base0d);
+    font-weight: 700;
+  }
+
+  /* Facts band */
+
+  .ojuny-hero-fleet .fleet-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--base02);
+    list-style: none;
+  }
+
+  .ojuny-hero-fleet .fleet-facts li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 0.85rem 0 0;
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-fleet .fleet-facts li + li {
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--base02);
+  }
+
+  .ojuny-hero-fleet .fleet-facts li::before {
+    content: "—";
+    flex: none;
+    color: var(--base0d);
+  }
+
+  /* Fleet landing: datasheet sections. */
+
+  div.ojuny-landing[data-variant="fleet"] {
+    background: var(--base00);
+    color: var(--base05);
+    font-family: var(--__sl-font);
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-section,
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-section:nth-child(even) {
+    padding: clamp(3.25rem, 6.5vw, 5.5rem) 1.5rem;
+    border-bottom: 1px solid var(--base02);
+    background: var(--base00);
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-inner {
+    width: min(82rem, 100%);
+    margin-inline: auto;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-head {
+    display: grid;
+    grid-template-columns: minmax(7rem, 0.22fr) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 4vw, 3.5rem);
+    row-gap: 0.35rem;
+    max-width: none;
+    margin: 0 0 clamp(2rem, 4vw, 2.75rem);
+    padding: 0.85rem 0 0;
+    border-top: 2px solid var(--base05);
+    border-left: 0;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kicker {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    padding-top: 0.2rem;
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-head h2 {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    color: var(--ojuny-heading);
+    font-family: var(--__sl-font);
+    font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-lead {
+    grid-column: 2;
+    grid-row: 2;
+    max-width: 44rem;
+    margin: 0.55rem 0 0;
+    color: var(--base04);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  /* Prose: boxed note */
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-prose {
+    max-width: 58rem;
+    padding: clamp(1.4rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2.25rem);
+    border: 1px solid var(--base02);
+    border-left: 3px solid var(--base0d);
+    border-radius: 0;
+    background: var(--base01);
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-prose::before {
+    content: "Overview";
+    display: block;
+    margin-bottom: 0.75rem;
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-prose p {
+    margin: 0;
+    color: var(--base05);
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-prose p + p {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--base02);
+    color: var(--base04);
+    font-size: 0.9rem;
+  }
+
+  /* Split: role matrix */
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--base02);
+    background: var(--base02);
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(1.25rem, 2.4vw, 1.75rem);
+    background: var(--base00);
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-column::before {
+    content: "";
+    display: block;
+    width: 1.75rem;
+    height: 2px;
+    margin-bottom: 0.9rem;
+    background: var(--base0d);
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-column h3 {
+    margin: 0;
+    color: var(--base06);
+    font-family: var(--__sl-font);
+    font-size: 1.08rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-column-lead {
+    margin: 0.35rem 0 0;
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-column .ojuny-landing-list {
+    margin: 1.1rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--base02);
+    list-style: none;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-column .ojuny-landing-list li {
+    position: relative;
+    padding: 0.55rem 0 0.55rem 0.85rem;
+    border-top: 1px solid var(--base02);
+    color: var(--base04);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-column .ojuny-landing-list li:first-child {
+    border-top: 0;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-column .ojuny-landing-list li::before {
+    content: "";
+    position: absolute;
+    top: 1.02rem;
+    left: 0;
+    width: 0.32rem;
+    height: 0.32rem;
+    background: var(--base0d);
+  }
+
+  /* Cards: ruled feature blocks */
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--base02);
+    background: var(--base02);
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-card {
+    display: grid;
+    grid-template-columns: 3.1rem minmax(0, 1fr);
+    column-gap: 1.1rem;
+    align-items: start;
+    padding: 1.5rem 1.6rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--base00);
+    transition: background-color 150ms ease;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-card:hover {
+    background: color-mix(in srgb, var(--base01) 80%, var(--base00));
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-index {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    margin: 0;
+    padding: 0.15rem 1rem 0 0;
+    border: 0;
+    border-right: 1px solid var(--base02);
+    border-radius: 0;
+    background: none;
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-card h3 {
+    grid-column: 2;
+    margin: 0;
+    color: var(--base06);
+    font-family: var(--__sl-font);
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-card p {
+    grid-column: 2;
+    margin: 0.45rem 0 0;
+    color: var(--base04);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  /* List: numbered operations schedule */
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-feature-list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--base02);
+    list-style: none;
+    counter-reset: fleet-operation;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-feature-list li {
+    display: grid;
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+    align-items: baseline;
+    padding: 1.15rem 0.5rem 1.15rem 0;
+    border-bottom: 1px solid var(--base02);
+    counter-increment: fleet-operation;
+    transition: background-color 150ms ease;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-feature-list li:hover {
+    background: color-mix(in srgb, var(--base01) 65%, var(--base00));
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-feature-list li::before {
+    content: counter(fleet-operation, decimal-leading-zero);
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    padding-right: 1rem;
+    border-right: 1px solid var(--base02);
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-feature-list li h3 {
+    grid-column: 2;
+    margin: 0;
+    color: var(--base06);
+    font-family: var(--__sl-font);
+    font-size: 1.02rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-feature-list li p {
+    grid-column: 2;
+    margin: 0.35rem 0 0;
+    color: var(--base04);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  /* Links: annotated index */
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-docs-grid {
+    display: block;
+    border-top: 1px solid var(--base02);
+    border-bottom: 1px solid var(--base02);
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.32fr) minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: clamp(1rem, 3vw, 2.25rem);
+    row-gap: 0.25rem;
+    padding: 1.15rem 0.75rem;
+    border: 0;
+    border-top: 1px solid var(--base02);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc:first-child {
+    border-top: 0;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc:hover {
+    background: color-mix(in srgb, var(--base01) 75%, var(--base00));
+    transform: none;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc h3 {
+    grid-column: 1;
+    margin: 0;
+    color: var(--base06);
+    font-family: var(--__sl-font);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.35;
+    transition: color 150ms ease;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc:hover h3 {
+    color: var(--base0d);
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc p {
+    grid-column: 2;
+    margin: 0;
+    color: var(--base04);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc .ojuny-landing-card-link {
+    display: inline-flex;
+    grid-column: 3;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc .ojuny-landing-card-link > span {
+    transition: transform 150ms ease;
+  }
+
+  div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc:hover .ojuny-landing-card-link > span {
+    transform: translateX(3px);
+  }
+
+  .ojuny-hero-fleet a:focus-visible,
+  div.ojuny-landing[data-variant="fleet"] a:focus-visible {
+    outline: 2px solid var(--base0d);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 64rem) {
+    .ojuny-hero-fleet .fleet-layout {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+      align-items: start;
+    }
+
+    .ojuny-hero-fleet .fleet-copy-col {
+      max-width: 38rem;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .ojuny-hero-fleet .fleet-flow {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .ojuny-hero-fleet .fleet-flow > * {
+      grid-area: auto;
+    }
+
+    .ojuny-hero-fleet .fleet-flow > :nth-child(1) {
+      order: 1;
+    }
+
+    .ojuny-hero-fleet .fleet-flow > :nth-child(2) {
+      order: 2;
+    }
+
+    .ojuny-hero-fleet .fleet-flow > :nth-child(3) {
+      order: 3;
+    }
+
+    .ojuny-hero-fleet .fleet-flow > .fleet-node-note {
+      order: 4;
+      margin: 0.35rem 0 0.75rem;
+    }
+
+    .ojuny-hero-fleet .fleet-flow > :nth-child(4) {
+      order: 5;
+    }
+
+    .ojuny-hero-fleet .fleet-flow > :nth-child(5) {
+      order: 6;
+    }
+
+    .ojuny-hero-fleet .fleet-conn {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.75rem;
+      padding: 0.45rem 0 0.45rem 1.5rem;
+    }
+
+    .ojuny-hero-fleet .fleet-conn-rule {
+      order: 1;
+      width: 1px;
+      height: 2.25rem;
+      flex: none;
+    }
+
+    .ojuny-hero-fleet .fleet-conn-label {
+      order: 2;
+      text-align: left;
+    }
+
+    .ojuny-hero-fleet .fleet-conn-rule::before {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .ojuny-hero-fleet .fleet-conn-rule::after {
+      top: auto;
+      right: auto;
+      bottom: -0.05rem;
+      left: 50%;
+      border-top: 0.42rem solid var(--base0d);
+      border-right: 0.26rem solid transparent;
+      border-bottom: 0;
+      border-left: 0.26rem solid transparent;
+      transform: translateX(-50%);
+    }
+
+    .ojuny-hero-fleet .fleet-node-note::before {
+      display: none;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-head {
+      grid-template-columns: 1fr;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kicker,
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-head h2,
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-lead {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-head h2 {
+      margin-top: 0.35rem;
+    }
+  }
+
+  @media (max-width: 52rem) {
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-columns,
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 50rem) {
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-section,
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-section:nth-child(even) {
+      padding: 3rem 1rem;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc {
+      grid-template-columns: 1fr;
+      row-gap: 0.35rem;
+      padding: 1.1rem 0.5rem;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc h3,
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc p,
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc .ojuny-landing-card-link {
+      grid-column: 1;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-doc .ojuny-landing-card-link {
+      margin-top: 0.35rem;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-feature-list li {
+      grid-template-columns: 2.9rem minmax(0, 1fr);
+      column-gap: 0.9rem;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-feature-list li::before {
+      padding-right: 0.7rem;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .ojuny-hero-fleet.ojuny-variant-hero {
+      padding: 1.25rem 1rem 2.25rem;
+    }
+
+    .ojuny-hero-fleet .fleet-layout {
+      padding: 1.75rem 0 1.75rem;
+    }
+
+    .ojuny-hero-fleet .fleet-headline {
+      font-size: clamp(2.9rem, 14vw, 4.5rem);
+    }
+
+    .ojuny-hero-fleet .fleet-facts {
+      grid-template-columns: 1fr;
+    }
+
+    .ojuny-hero-fleet .fleet-facts li + li {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--base02);
+      margin-top: 0.65rem;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-card {
+      grid-template-columns: 2.6rem minmax(0, 1fr);
+      column-gap: 0.9rem;
+      padding: 1.2rem 1.1rem;
+    }
+
+    div.ojuny-landing[data-variant="fleet"] .ojuny-landing-kind-cards .ojuny-landing-index {
+      padding-right: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ojuny-hero-fleet *,
+    .ojuny-hero-fleet *::before,
+    .ojuny-hero-fleet *::after,
+    div.ojuny-landing[data-variant="fleet"] *,
+    div.ojuny-landing[data-variant="fleet"] *::before,
+    div.ojuny-landing[data-variant="fleet"] *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>

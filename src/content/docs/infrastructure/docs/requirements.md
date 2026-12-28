@@ -1,83 +1,50 @@
 ---
-title: CI server requirements
-description: Workstation tools, server sizing, KVM and network assumptions for the CI host.
+title: Infrastructure requirements
+description: Sizing, network, storage, and the draft pentest assumptions.
 sidebar:
-  order: 4
+  order: 7
 type: reference
-audience: operator
-appliesTo: ojuny-ci-server
-source: ~/repos/ojuny-ci-server/docs/sizing.md; ~/repos/ojuny-ci-server/README.md; ~/repos/ojuny-ci-server/docs/setup.md
+audience: user
+appliesTo: ojuny-ci-server, ojuny-ci-workflows, ojuny-pentest-server
+source: ~/repos/infra/ojuny-ci-server/docs/sizing.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Infrastructure is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The CI server is one NixOS host on a trusted LAN. The sizing figures below come
-from the sizing page, and they assume the fast and Nix checks as the baseline
-workload.
+## CI server
 
-## Workstation
+- `x86_64-linux` for the default host; an optional aarch64 builder VM is
+  available.
+- Nix with flakes enabled.
+- A trusted LAN for Hydra, the cache, nix-web-gui, and nix-connect.
+- PSI support at `/proc/pressure` for the dynamic builder scheduler.
+- KVM on the host for VM tests.
+- Disk for the store, artifacts, release staging, and install media. The
+  documented minimum is four CPU cores, 16 GiB RAM, and a 256 GiB SSD; eight or
+  more cores, 32 GiB RAM, and a 1 TiB NVMe are recommended.
+- A Git remote for the CI jobsets.
 
-- Nix with `nix-command` and `flakes` enabled.
-- `nix-settings-gui` for editing the flake.
-- SSH access to the target.
-- The target disk name for a fresh install.
+## CI workstation
 
-## Server minimum
+- Nix with flakes enabled.
+- nix-settings-gui is optional because nix-web-gui runs on the server.
+- SSH access to the target only when using a manual installation path.
 
-| Resource | Minimum |
-| --- | --- |
-| CPU | 4 cores |
-| Memory | 16 GiB |
-| Storage | 256 GiB local SSD |
-| Network | Wired LAN |
+## CI workflows
 
-This is enough for the fast and Nix checks and a small VM test set. The server
-also needs KVM for VM tests, and enough disk for the ISO jobs when those jobs are
-enabled.
+- A runner with Python 3 and Nix.
+- The manifest and `repos.json` for the repository set.
+- KVM for acceptance and VM heavy checks; without KVM, heavy flows are skipped.
+- Self-hosted runner label `ojuny-ci-server` for heavy workflows.
 
-## Recommended
+## Remote builders
 
-- 8 or more CPU cores.
-- 32 GiB RAM or more.
-- 1 TiB NVMe local storage.
-- Wired LAN with a local cache peer.
+A remote builder runs `services.hydra-builder` and connects to the queue
+runner's gRPC endpoint. It does not use SSH from the server.
 
-The ISO jobs are the disk-heavy part. Offline ISOs are several gigabytes each,
-and the build also needs store space for the closure. Keep at least 20 percent
-free on the local disk, because Hydra, PostgreSQL and the Nix store all grow; set
-`ci.hydra.maxOutputSize` and `nix.gc` to match the disk.
+## Pentest server, draft only
 
-## Memory by job type
-
-VM tests need KVM and enough RAM for the guest or guests. Acceptance runs a
-graphical VM and is the heaviest single job. The
-[CI workflows page](/infrastructure/docs/ci-workflows/) lists the acceptance
-flows and their VM requirements.
-
-## Network
-
-Hydra and the cache are LAN-only by default. A remote builder needs SSH from the
-server, and a public Hydra needs a reverse proxy and TLS, which are out of scope.
-The cache port is never opened to internet addresses, and the
-[security page](/infrastructure/docs/security/) covers the trust model.
-
-## Storage
-
-The server works on a single disk, and artifacts live under
-`ci.storage.artifactsPath`, default `/var/lib/ojuny-ci/artifacts`. The Nix store
-and PostgreSQL stay on local block storage. The storage module rejects network
-filesystems on `/nix`, `/var/lib/postgresql` and `/var/lib/hydra`.
-
-## Pentest server
-
-The pentest server runs on a dedicated NixOS host with KVM, enough RAM for its
-virtual machines, and an optional GPU for a larger local model. The model
-runtime, model, tools, seeds and target sources are pinned. See
-[Pentest server](/infrastructure/docs/pentest-server/) for the lab components.
-
-## Next
-
-- [Installation](/infrastructure/docs/installation/)
-- [Configuration](/infrastructure/docs/configuration/)
-- [Troubleshooting](/infrastructure/docs/troubleshooting/)
+The draft needs a dedicated host with KVM, enough RAM for the VMs, and an
+optional GPU for a larger local model. No requirements are implemented because
+the repository has no code yet.

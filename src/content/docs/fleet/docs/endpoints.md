@@ -1,46 +1,58 @@
 ---
-title: Endpoints
-description: The integrated endpoint template, its enrollment path, and what an enrolled machine receives.
+title: Fleet endpoints
+description: The planned integrated endpoint template and enrollment path.
 sidebar:
-  order: 8
+  order: 4
 type: explanation
-audience: operator
+audience: user
 appliesTo: ojuny-fleet-controller
-source: ~/repos/ojuny-future-repos/ojuny-fleet-controller/DRAFT.md, ~/repos/ojuny-future-repos/ojuny-fleet-manager/DRAFT.md
+source: ~/repos/fleet/ojuny-fleet-controller/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Fleet is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-An endpoint is a machine enrolled in a fleet. Fleet deploys its own integrated `ojuny-endpoint` template to those machines, and that template belongs to the controller repository's managed configuration. There is no separate endpoint repository or standalone endpoint flake.
+## Status
 
-## Endpoint configuration
+Draft scope only. No endpoint template, enrollment path, or endpoint image
+exists. The draft keeps the endpoint template inside the controller repository
+as part of the managed configuration.
 
-Endpoint configuration covers the NixOS system, hardware data and device-bound policies. A server uses the same model with a server-oriented default structure and container support, so the difference between an endpoint and a server sits in the default shape rather than in a second management system.
+## Planned endpoint model
 
-The [configuration page](/fleet/docs/configuration/) explains how those files are stored and edited. The manager exposes the endpoint declaration, its hardware data and its policies on one page, with deploy, live statistics and remote SSH actions next to them.
+An endpoint is declared with:
 
-## Enrollment
+- Its NixOS system configuration.
+- Generated hardware data.
+- Device-bound policies.
+- Its user and group policy bindings.
+- Its server or application assignments where applicable.
 
-An endpoint joins the fleet, trusts the controller CA and receives its first configuration. Endpoints connect out to the controller over the VPN, the controller deploys over the VPN address, and the endpoint does not need a public address.
+Policies are Nix modules bound at user, group, device, or application level.
+The draft requires policy precedence to be explicit and testable.
 
-The reverse proxy terminates TLS with a controller-generated CA that enrolled endpoints trust. Internal DNS resolves controller services for those endpoints, and the fleet cache is served over the same VPN. Accounts and roles declared in Nix govern fleet actions on the machine.
+## Planned enrollment
 
-## Deployment and recovery
+An endpoint is intended to connect out to the controller over the VPN, trust a
+controller-generated CA, resolve controller services through internal DNS, and
+receive its first configuration from the managed flake. The controller deploys
+over the VPN address, so the endpoint does not need a public address.
 
-Deploy-rs is used for an existing NixOS target, and nixos-anywhere is used for a machine that boots the prepared live ISO. A deployment builds from a commit, and the controller records what was built and pushed. A failed deployment leaves the endpoint on its previous generation, which keeps the prior system bootable.
+## Planned install media
 
-Pre-addressed live ISOs carry a unique identifier and a controller address, and one image can be retargeted instead of reflashing the USB device. The [installation page](/fleet/docs/installation/) covers that media model and the two deployment paths.
+The controller builds pre-addressed live ISOs for endpoints. One image targets
+one controller address; the USB device can be retargeted for another endpoint
+without reflashing. Fresh machines can also be installed with nixos-anywhere
+over SSH.
 
-## Fleet services at the endpoint
+## Planned tests
 
-Enrolled machines use the controller's shared services: internal DNS, the binary cache, NFS shares with device-level and user-level access, and centralized incremental backup. The backup scope covers endpoint home directories while excluding hidden state directories, with retention and scope policies set by the controller. Live statistics and remote SSH are available when the endpoint and the controller allow them.
+The draft lists VM checks for endpoint enrollment, receiving a configuration,
+applying a deployment, rollback on failure, and install image targeting. None
+exist.
 
-## Limits
+## Limits and open questions
 
-- No Windows endpoint management.
-- No guarantee that every network permits a port-free VPN.
-- No multi-controller high availability in the first scope.
-- No public multi-tenant service, since one controller manages one fleet.
-
-[Security](/fleet/docs/security/) covers the trust boundary between the controller and an endpoint. [Troubleshooting](/fleet/docs/troubleshooting/) records the failure behavior, and [the controller](/fleet/docs/controller/) lists the services an endpoint uses.
+There is no Windows endpoint management and no multi-controller high
+availability. Whether the managed configuration is one multi-system flake or
+one repository per endpoint is still open.

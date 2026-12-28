@@ -1,35 +1,67 @@
 ---
-title: Recovery
-description: Panel recovery, factory reset and restore.
+title: Home Server recovery
+description: Generation rollback, module recovery, and what is not implemented.
 sidebar:
-  order: 8
+  order: 5
 type: how-to
 audience: operator
-appliesTo: ojuny-home-server-installer
-source: ~/repos/ojuny-future-repos/ojuny-home-server-installer/DRAFT.md
+appliesTo: ojuny-home-server-template, ojuny-modular-server
+source: ~/repos/homeserver/ojuny-home-server-template/docs/recovery.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Home Server is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Ojuny Home Server has four recovery behaviors: a panel recovery mode, a factory reset, a disk replacement flow and a restore from the backup target.
+## Panel and SSH
 
-## Panel recovery mode
+The web panel and SSH are separate system services. If the panel fails to start,
+SSH on the trusted LAN can still inspect the host and switch to the previous
+generation. There is no separate "panel recovery mode" switch that starts only
+the panel and SSH.
 
-Recovery mode starts the panel and SSH only. The panel starts even when the rest of the service stack does not. That is the whole surface: the panel for service control and SSH for direct access, with no other service started. The checks for the panel and services sit in [troubleshooting](/home-server/docs/troubleshooting/).
+## Generation rollback
 
-## Factory reset
+Every rebuild creates a NixOS generation. If a change breaks a service:
 
-A factory reset reinstalls the system and leaves data disks untouched by default, and the first-run wizard rebuilds the pool and the first share, while [storage](/home-server/docs/storage/) states the confirmation rule for every destructive action.
+1. Sign in over SSH or the local console.
+2. List generations with `nixos-rebuild list-generations` or the boot menu.
+3. Switch back to the previous working generation.
 
-## Disk replacement
+The flake still holds the broken change, so fix the flake before the next
+rebuild.
 
-A disk replacement flow keeps the surviving data disks intact. It sits under the same safety rule as the reset path, and disk hot-plug is not supported.
+## Module recovery
 
-## Restore
+On the modular server, a module page that drifts from its locked repository is
+reported by `server-modules check`. If a page is broken:
 
-A restore from the configured backup target recovers a share, and the backup scope and retention belong to the backup service that [services](/home-server/docs/services/) lists.
+1. Disable the service on its page and rebuild.
+2. Remove or reinstall the page with `server-modules remove` or
+   `server-modules reinstall`.
+3. Rebuild again.
 
-## What recovery cannot do
+Removing a module repository input while pages from it remain fails evaluation.
+Remove the pages first, then delete the input and lock the flake.
 
-Data recovery from a failed disk is not part of the product. The configured backup target is the product's path for lost data, so recovery depends on that target staying reachable, and everything else here assumes the disks themselves are readable.
+## Backup restore
+
+In the template, restore from restic with:
+
+```sh
+restic -r /var/lib/ojuny/restic restore latest --target /
+```
+
+The backup covers the configured server paths and database dumps, not
+per-share snapshots. The modular server has no backup implementation.
+
+## Not implemented
+
+- No factory reset that reinstalls the system.
+- No disk replacement flow that preserves data disks.
+- No first-run wizard that rebuilds a pool or share.
+- No automatic recovery from a failed disk.
+
+## Next
+
+Read [storage](/home-server/docs/storage/) and
+[troubleshooting](/home-server/docs/troubleshooting/).

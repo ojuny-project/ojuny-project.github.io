@@ -1,124 +1,72 @@
 ---
 title: CI workflows
-description: Runner tiers, the repo manifest, the build matrix and the acceptance flows.
+description: The fast, Nix, and heavy tiers, the manifest, and the runner.
 sidebar:
-  order: 8
+  order: 3
 type: reference
 audience: contributor
 appliesTo: ojuny-ci-workflows
-source: ~/repos/ojuny-ci-workflows/README.md; ~/repos/ojuny-ci-workflows/docs/build-matrix.md; ~/repos/ojuny-ci-workflows/docs/acceptance-playbook.md; ~/repos/ojuny-ci-workflows/docs/coverage-matrix.md
+source: ~/repos/infra/ojuny-ci-workflows/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Infrastructure is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The workflows repository holds the runner and the shared workflows for Ojuny CI.
-It also records which checks exist and where they run.
+`ojuny-ci-workflows` holds the shared runner and workflows for the Ojuny
+repositories.
 
 ## Tiers
 
-- **Fast**: formatting, pure evaluation, static checks and generated-file drift.
-  Runs on every pull request and push.
-- **Nix**: package builds and unit tests. Runs on pull requests and push for the
-  touched repositories.
-- **Heavy**: system builds, VM tests, ISO builds and reproducibility. Runs on
-  Hydra, nightly and on tags. Advisory, not a required status.
+- **Fast**: formatting, pure evaluation, static checks, and generated-file
+  drift. Runs on every pull request and push.
+- **Nix**: package builds and unit tests. Runs on pull requests and push for
+  affected repositories.
+- **Heavy**: system builds, VM tests, ISO builds, and reproducibility. Runs on
+  Hydra, nightly, and tags, and stays advisory rather than required.
 
 ## Manifest
 
-`repos.json` lists every repository, its kind, its systems and its checks per
-tier. `schemas/repos.schema.json` describes the shape. A check is a flake
-attribute, a `script:` command or a `meta:` check, such as
-`checks.x86_64-linux.hardware-profile`, `hydraJobs`, `meta:check-inventory` or
-`script:npm run check`.
+`repos.json` lists the standard repositories, their systems, and their checks
+per tier. `schemas/repos.schema.json` describes the format. A check is a flake
+attribute, a `script:` command, a `meta:` check, or a build target. Most
+repositories are x86_64-linux; the manifest also gives `ojuny-ci-workflows` and
+`nix-web-gui` aarch64-linux entries.
 
-Every repository exposes `apps.ci` and runs its own fast and Nix checks. The
-aggregate runner uses the same flake attributes.
+## Runner
 
-## Running checks
-
-```console
-$ nix run .#ci -- list
-$ nix run .#ci -- run --tier fast --repo ojuny-template
-$ nix run .#ci -- run --tier nix --changed
-$ nix run .#ci -- run --tier all --json-file result.json --junit junit.xml
+```sh
+nix run .#ci -- list
+nix run .#ci -- run --tier fast --repo ojuny-template
+nix run .#ci -- run --tier nix --changed
+nix run .#ci -- run --tier all --json-file result.json --junit junit.xml
 ```
 
-Exit codes:
+Exit codes are 0 for pass, 1 for failure or error, 2 for usage or manifest
+errors, and 4 when every selected check was skipped.
 
-| Code | Meaning |
-| --- | --- |
-| `0` | All selected checks passed |
-| `1` | At least one check failed |
-| `2` | Usage or manifest error |
-| `3` | Missing dependency |
-| `4` | Every selected check was skipped |
+## Workflows
 
-## Workflows and branch protection
+`ci.yml` runs the runner for this repository through `reusable-ci.yml`. Heavy,
+desktop, VM, and server-heavy workflows target the self-hosted
+`ojuny-ci-server` runner. Branch protection requires the fast and Nix jobs;
+Hydra remains advisory.
 
-`.github/workflows/reusable-ci.yml` is the reusable caller, and
-`.github/workflows/ci.yml` runs the runner on this repository. Require the fast
-and Nix jobs in every product repository, and leave Hydra advisory. Fork pull
-requests use a read-only token, no secrets and no self-hosted runners.
+## Acceptance and heavy work
 
-## Build matrix
+The acceptance playbook covers unattended install, setup install, session,
+rollback, chained install, and manual Calamares flows. They require KVM and are
+skipped when it is unavailable. Heavy testing and ISO/reproducibility work are
+largely pending and not all flows have been executed.
 
-`x86_64-linux` is the primary release platform, and the one ARM target for
-generic `aarch64-linux`. Specialized targets such as T2, Apple Silicon,
-Snapdragon, Raspberry Pi and NVIDIA are outside this matrix.
+## Docs
 
-| Surface | x86_64-linux | aarch64-linux | Tier |
-| --- | --- | --- | --- |
-| Fast checks | all repositories | evaluation only | Fast |
-| Package builds | all repositories | supported packages | Nix |
-| System builds | fixture host | fixture host when supported | Heavy |
-| ISO builds | all variants | generic ISO when supported | Heavy |
-| VM tests | yes | when a runner is available | Heavy |
-| Acceptance | yes | no | Heavy |
-| Install report | yes | no | Nix |
-| Install time | yes | no | Manual |
+- `docs/heavy-testing.md` lists the heavy work.
+- `docs/acceptance-playbook.md` covers acceptance flows and OCR checks.
+- `docs/install-time-playbook.md` covers install reports.
+- `docs/coverage-matrix.md` records implemented, partial, and pending checks.
+- `docs/build-matrix.md` records the x86_64 and aarch64 matrix.
 
-The manifest records `x86_64-linux` for every repository, including
-`ojuny-welcome`, and both systems for `ojuny-ci-workflows`. The generic aarch64
-target needs a runner and a measured list of supported attributes.
+## Limits
 
-## Acceptance flows
-
-The acceptance flows run as heavy-tier jobs when KVM and ISO artifacts are
-available.
-
-| Flow | Job | Install path | Manual |
-| --- | --- | --- | --- |
-| Unattended install | `acceptance.install` | Offline unattended ISO | no |
-| Template setup install | `acceptance.setup` | Template setup on a minimal NixOS VM | no |
-| Session | `acceptance.session` | Installed target | no |
-| Rollback | `acceptance.rollback` | Installed target with two generations | no |
-| Chained install to session | `acceptance.chained` | Installed target | no |
-| Attended Calamares | manual | ISO | yes |
-
-KVM is required, and without it the job is skipped with exit code 4. The session
-uses a graphical VM with `virtualisation.graphics = true`, and the Wayland
-session uses `virtio-vga-gl`. Resolution and font size are pinned for OCR.
-
-The session assertions cover the display manager, a fixture user login, the bar,
-the launcher with a known application, the Ojuny menu, the settings GUI with a
-known page, one notification, failed systemd units below the agreed threshold,
-and a clean shutdown. Each OCR assertion repeats five times across separate
-session runs, and the failure rate decides whether it is a flake, an
-inconsistent issue or a deterministic problem.
-
-Artifacts are the serial log, screenshots, OCR text, journal and failed unit
-list, generation list, install report and first-boot log. Attended Calamares,
-real hardware sessions, vendor hardware reports, the physical install-time track
-and unreleased-marker review stay manual.
-
-## Coverage matrix
-
-The coverage matrix pairs each surface with the fast, Nix and heavy tiers and
-records the checks that belong to each tier. A check that needs KVM, ISO
-artifacts, a fixture host or physical hardware is listed with that requirement.
-
-## Related pages
-
-- [CI server](/infrastructure/docs/ci-server/)
-- [Infrastructure overview](/infrastructure/docs/overview/)
+The runner needs `nix` and a manifest; missing repositories or missing `nix`
+mark checks as skipped. Heavy checks do not block a pull request.

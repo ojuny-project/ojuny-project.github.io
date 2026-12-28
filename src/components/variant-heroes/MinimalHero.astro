@@ -1,6 +1,5 @@
 ---
 import { variantBySlug } from "../../data/variants";
-import { schemeById } from "../../scripts/theme";
 
 interface Props {
   slug: string;
@@ -11,41 +10,871 @@ const variant = variantBySlug(slug);
 
 if (!variant) throw new Error(`Unknown Ojuny variant: ${slug}`);
 
-const scheme = schemeById(variant.defaultScheme);
 const base = import.meta.env.BASE_URL;
-const swatches = scheme
-  ? ["base08", "base0a", "base0b", "base0c", "base0d", "base0e"].map(
-      (key) => scheme.palette[key],
-    )
-  : [];
 ---
 
 <section
-  class="ojuny-variant-hero ojuny-hero-minimal"
+  class="ojuny-variant-hero ojuny-hero-minimal not-content"
   aria-labelledby={`ojuny-variant-${slug}-title`}
 >
-  <div class="minimal-terminal">
-    <p class="minimal-prompt">ojuny@minimal:~$</p>
-
-    <h1 id={`ojuny-variant-${slug}-title`}>{variant.name}</h1>
-
-    <p class="minimal-line">&gt; {variant.tagline}</p>
-    <p class="minimal-lead">{variant.description}</p>
-
-    <ul class="minimal-list">
-      {variant.facts.map((fact) => <li>{fact}</li>)}
-    </ul>
-
-    <div class="minimal-actions">
-      <a href={`${base}${slug}/docs/overview/`}>[ read the docs ]</a>
-      <a href={base}>[ ojuny ]</a>
-    </div>
-
-    <p class="minimal-scheme">
-      default scheme: {scheme?.name ?? variant.defaultScheme}
-      <span class="ojuny-scheme-swatches" aria-hidden="true">
-        {swatches.map((color) => <span style={`--swatch: ${color}`}></span>)}
-      </span>
+  <div class="minimal-doc">
+    <p class="minimal-masthead" aria-hidden="true">
+      <span class="minimal-masthead-name">ojuny</span>
+      <span class="minimal-masthead-rule"></span>
+      <span class="minimal-masthead-name">minimal</span>
     </p>
+
+    <div class="minimal-hero-grid">
+      <div class="minimal-main">
+        <h1 id={`ojuny-variant-${slug}-title`} class="minimal-title">
+          <span class="minimal-prompt-mark" aria-hidden="true">$</span>
+          <span class="minimal-title-text">{variant.name}</span>
+          <span class="minimal-cursor" aria-hidden="true"></span>
+        </h1>
+
+        <p class="minimal-tagline">
+          <span class="minimal-tagline-mark" aria-hidden="true">&gt;</span>
+          {variant.tagline}
+        </p>
+
+        <p class="minimal-description">{variant.description}</p>
+
+        <div class="minimal-links">
+          <a href={`${base}${slug}/docs/overview/`}>[read the docs]</a>
+          <a href={base}>[ojuny]</a>
+        </div>
+      </div>
+
+      <div class="minimal-facts">
+        <p class="minimal-label" aria-hidden="true"># facts</p>
+        <ul class="minimal-fact-list">
+          {variant.facts.map((fact) => <li>{fact}</li>)}
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
+
+<style is:global>
+  /* Minimal: a monospace man-page for the smallest Ojuny template. */
+
+  :root .ojuny-hero-minimal {
+    --minimal-font: var(
+      --__sl-font-mono,
+      ui-monospace,
+      SFMono-Regular,
+      "SF Mono",
+      Menlo,
+      Consolas,
+      monospace
+    );
+    --minimal-accent: var(--base0d);
+    --minimal-heading: var(--base06);
+    --minimal-strong: var(--base05);
+    --minimal-text: var(--base04);
+    --minimal-muted: var(--base03);
+    --minimal-rule: var(--base02);
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - var(--sl-nav-height));
+    padding: clamp(2.5rem, 7vw, 5rem) 1.5rem;
+    border-bottom: 1px dashed var(--minimal-rule);
+    background: var(--base00);
+    color: var(--minimal-strong);
+    font-family: var(--minimal-font);
+  }
+
+  :root .ojuny-hero-minimal .minimal-doc {
+    width: min(68rem, 100%);
+    margin-inline: auto;
+  }
+
+  :root .ojuny-hero-minimal .minimal-masthead {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    margin: 0 0 clamp(2rem, 4.5vw, 3.25rem);
+    padding-bottom: 0.85rem;
+    border-bottom: 1px dashed var(--minimal-rule);
+    color: var(--minimal-muted);
+    font-family: var(--minimal-font);
+    font-size: var(--sl-text-xs);
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+
+  :root .ojuny-hero-minimal .minimal-masthead-name {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  :root .ojuny-hero-minimal .minimal-masthead-rule {
+    flex: 1;
+    min-width: 1rem;
+    overflow: hidden;
+    color: var(--minimal-rule);
+    font-family: var(--minimal-font);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  :root .ojuny-hero-minimal .minimal-masthead-rule::before {
+    content: "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────";
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  :root .ojuny-hero-minimal .minimal-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(14rem, 0.85fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  :root .ojuny-hero-minimal .minimal-main {
+    min-width: 0;
+  }
+
+  :root .ojuny-hero-minimal .minimal-title {
+    margin: 0;
+    color: var(--minimal-heading);
+    font-family: var(--minimal-font);
+    font-size: clamp(3rem, 8.5vw, 6rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  :root .ojuny-hero-minimal .minimal-prompt-mark {
+    margin-right: 0.4ch;
+    color: var(--minimal-accent);
+    font-weight: 400;
+  }
+
+  :root .ojuny-hero-minimal .minimal-title-text {
+    vertical-align: baseline;
+  }
+
+  :root .ojuny-hero-minimal .minimal-cursor {
+    display: inline-block;
+    width: 0.52ch;
+    height: 0.8em;
+    margin-left: 0.2ch;
+    background: var(--minimal-strong);
+    vertical-align: -0.04em;
+    animation: ojuny-minimal-blink 1.1s steps(1, end) infinite;
+  }
+
+  :root .ojuny-hero-minimal .minimal-tagline {
+    margin: clamp(1.35rem, 3vw, 2rem) 0 0;
+    color: var(--minimal-strong);
+    font-family: var(--minimal-font);
+    font-size: clamp(1.05rem, 2vw, 1.4rem);
+    line-height: 1.5;
+  }
+
+  :root .ojuny-hero-minimal .minimal-tagline-mark {
+    margin-right: 0.75ch;
+    color: var(--minimal-accent);
+  }
+
+  :root .ojuny-hero-minimal .minimal-description {
+    max-width: 64ch;
+    margin: 1rem 0 0;
+    color: var(--minimal-text);
+    font-family: var(--minimal-font);
+    font-size: clamp(0.9rem, 1.2vw, 1rem);
+    line-height: 1.85;
+  }
+
+  :root .ojuny-hero-minimal .minimal-facts {
+    min-width: 0;
+    padding-left: clamp(1.25rem, 3vw, 2.5rem);
+    border-left: 1px dashed var(--minimal-rule);
+  }
+
+  :root .ojuny-hero-minimal .minimal-label {
+    margin: 0 0 0.65rem;
+    color: var(--minimal-muted);
+    font-family: var(--minimal-font);
+    font-size: var(--sl-text-xs);
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+
+  :root .ojuny-hero-minimal .minimal-fact-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--minimal-strong);
+    font-family: var(--minimal-font);
+    font-size: var(--sl-text-sm);
+    list-style: none;
+  }
+
+  :root .ojuny-hero-minimal .minimal-fact-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 1ch;
+    margin: 0;
+    padding: 0.55rem 0;
+    border-top: 1px dashed var(--minimal-rule);
+    line-height: 1.5;
+  }
+
+  :root .ojuny-hero-minimal .minimal-fact-list li::before {
+    content: "-";
+    flex: none;
+    color: var(--minimal-muted);
+  }
+
+  :root .ojuny-hero-minimal .minimal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: clamp(1.75rem, 4vw, 2.25rem);
+  }
+
+  :root .ojuny-hero-minimal .minimal-links a,
+  :root .sl-markdown-content .ojuny-hero-minimal .minimal-links a {
+    display: inline-block;
+    padding: 0.15rem 0.35ch;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--minimal-accent);
+    font-family: var(--minimal-font);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  :root .ojuny-hero-minimal .minimal-links a:hover,
+  :root .ojuny-hero-minimal .minimal-links a:focus-visible,
+  :root .sl-markdown-content .ojuny-hero-minimal .minimal-links a:hover,
+  :root .sl-markdown-content .ojuny-hero-minimal .minimal-links a:focus-visible {
+    background: var(--minimal-strong);
+    color: var(--base00);
+  }
+
+  :root .ojuny-hero-minimal .minimal-links a:focus-visible,
+  :root .sl-markdown-content .ojuny-hero-minimal .minimal-links a:focus-visible {
+    outline: 2px solid var(--minimal-accent);
+    outline-offset: 3px;
+  }
+
+  @keyframes ojuny-minimal-blink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Minimal landing: terminal document sections. */
+
+  :root .ojuny-landing[data-variant="minimal"] {
+    --minimal-font: var(
+      --__sl-font-mono,
+      ui-monospace,
+      SFMono-Regular,
+      "SF Mono",
+      Menlo,
+      Consolas,
+      monospace
+    );
+    --minimal-accent: var(--base0d);
+    --minimal-heading: var(--base06);
+    --minimal-strong: var(--base05);
+    --minimal-text: var(--base04);
+    --minimal-muted: var(--base03);
+    --minimal-rule: var(--base02);
+    --landing-radius: 0;
+    --landing-card-bg: transparent;
+    --landing-section-alt: var(--base00);
+    --landing-border: var(--minimal-rule);
+    background: var(--base00);
+    color: var(--minimal-strong);
+    font-family: var(--minimal-font);
+    font-size: var(--sl-text-sm);
+    line-height: 1.7;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-section,
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-section:nth-child(even) {
+    padding: clamp(2.75rem, 6vw, 4.5rem) 1.5rem;
+    border-bottom: 1px dashed var(--minimal-rule);
+    background: var(--base00);
+    scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-inner {
+    width: min(68rem, 100%);
+    margin-inline: auto;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-head {
+    max-width: 64rem;
+    margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-kicker {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    margin: 0;
+    color: var(--minimal-muted);
+    font-family: inherit;
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-kicker::before {
+    content: "$";
+    flex: none;
+    color: var(--minimal-accent);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-kicker::after {
+    content: "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────";
+    flex: 1;
+    min-width: 1rem;
+    overflow: hidden;
+    color: var(--minimal-rule);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-head h2 {
+    margin: 0.45rem 0 0;
+    color: var(--minimal-heading);
+    font-family: inherit;
+    font-size: clamp(1.4rem, 2.8vw, 2.15rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    text-transform: none;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-head h2::before {
+    content: "# ";
+    color: var(--minimal-muted);
+    font-weight: 400;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-lead {
+    max-width: 74ch;
+    margin: 0.8rem 0 0;
+    color: var(--minimal-text);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.8;
+  }
+
+  /* list: flat spec rows. */
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-feature-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px dashed var(--minimal-rule);
+    list-style: none;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-feature-list li {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.75fr) minmax(0, 1.25fr);
+    gap: 0.35rem 1.5rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0.85rem 0;
+    border-top: 1px dashed var(--minimal-rule);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-feature-list h3 {
+    margin: 0;
+    color: var(--minimal-heading);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-feature-list h3::before {
+    content: "- ";
+    color: var(--minimal-muted);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-feature-list p {
+    margin: 0;
+    color: var(--minimal-text);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.7;
+  }
+
+  /* cards: indented option list. */
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
+    padding: 0 0 0 2ch;
+    border: 0;
+    background: transparent;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-card {
+    display: grid;
+    grid-template-columns: 5ch minmax(0, 1fr);
+    grid-template-areas:
+      "index title"
+      "index body";
+    column-gap: 1.5ch;
+    row-gap: 0.15rem;
+    min-width: 0;
+    padding: 0.85rem 0;
+    border: 0;
+    border-top: 1px dashed var(--minimal-rule);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-card:last-child {
+    border-bottom: 1px dashed var(--minimal-rule);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-index {
+    grid-area: index;
+    color: var(--minimal-muted);
+    font-family: inherit;
+    font-size: var(--sl-text-xs);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.9;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-index::before {
+    content: "[";
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-index::after {
+    content: "]";
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-card h3 {
+    grid-area: title;
+    margin: 0;
+    color: var(--minimal-heading);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-card p {
+    grid-area: body;
+    margin: 0;
+    color: var(--minimal-text);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.7;
+  }
+
+  /* split: side-by-side plain columns with a vertical ASCII rule. */
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px dashed var(--minimal-rule);
+    border-bottom: 1px dashed var(--minimal-rule);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column {
+    position: relative;
+    min-width: 0;
+    padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 1.25rem 0;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column + .ojuny-landing-column {
+    padding-left: clamp(1.75rem, 4vw, 3.25rem);
+  }
+
+  :root
+    .ojuny-landing[data-variant="minimal"]
+    .ojuny-landing-column
+    + .ojuny-landing-column::before {
+    content: "│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A";
+    position: absolute;
+    top: 1.15rem;
+    bottom: 1.15rem;
+    left: 0.25ch;
+    overflow: hidden;
+    color: var(--minimal-muted);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1;
+    pointer-events: none;
+    white-space: pre;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column h3 {
+    margin: 0;
+    color: var(--minimal-heading);
+    font-family: inherit;
+    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column h3::before {
+    content: "> ";
+    color: var(--minimal-accent);
+    font-weight: 400;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column-lead {
+    margin: 0.35rem 0 0;
+    color: var(--minimal-text);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.7;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column .ojuny-landing-list {
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column .ojuny-landing-list li {
+    position: relative;
+    margin: 0;
+    padding: 0.2rem 0 0.2rem 2ch;
+    border: 0;
+    color: var(--minimal-text);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.7;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column .ojuny-landing-list li::before {
+    content: "-";
+    position: absolute;
+    left: 0;
+    color: var(--minimal-muted);
+    font-weight: 400;
+  }
+
+  /* prose: plain transcript paragraphs with a prompt gutter. */
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-prose {
+    max-width: 78ch;
+    padding: 1.35rem 0 0 2.5ch;
+    border-top: 1px dashed var(--minimal-rule);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-prose p {
+    position: relative;
+    margin: 0;
+    color: var(--minimal-text);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.85;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-prose p::before {
+    content: ">";
+    position: absolute;
+    top: 0;
+    left: -2.5ch;
+    color: var(--minimal-accent);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-prose p + p {
+    margin-top: 1rem;
+  }
+
+  /* links: plain index list. */
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-docs-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-bottom: 1px dashed var(--minimal-rule);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title link"
+      "body link";
+    align-items: baseline;
+    column-gap: 2ch;
+    row-gap: 0.15rem;
+    min-width: 0;
+    padding: 0.85rem 0;
+    border: 0;
+    border-top: 1px dashed var(--minimal-rule);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-decoration: none;
+    transform: none;
+    transition: border-color 120ms ease;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc h3 {
+    grid-area: title;
+    margin: 0;
+    color: var(--minimal-heading);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    line-height: 1.5;
+    transition: color 120ms ease;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc h3::before {
+    content: "> ";
+    color: var(--minimal-muted);
+    font-weight: 400;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc p {
+    grid-area: body;
+    margin: 0;
+    color: var(--minimal-text);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.65;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc .ojuny-landing-card-link {
+    grid-area: link;
+    align-self: start;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6ch;
+    margin: 0;
+    padding: 0.15rem 0;
+    color: var(--minimal-accent);
+    font-family: inherit;
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.5;
+    text-transform: none;
+    white-space: nowrap;
+    transition: color 120ms ease;
+  }
+
+  :root
+    .ojuny-landing[data-variant="minimal"]
+    .ojuny-landing-doc
+    .ojuny-landing-card-link::before {
+    content: "[";
+    color: var(--minimal-muted);
+  }
+
+  :root
+    .ojuny-landing[data-variant="minimal"]
+    .ojuny-landing-doc
+    .ojuny-landing-card-link::after {
+    content: "]";
+    color: var(--minimal-muted);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc:hover h3,
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc:focus-visible h3 {
+    color: var(--base07);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  :root
+    .ojuny-landing[data-variant="minimal"]
+    .ojuny-landing-doc:hover
+    .ojuny-landing-card-link,
+  :root
+    .ojuny-landing[data-variant="minimal"]
+    .ojuny-landing-doc:focus-visible
+    .ojuny-landing-card-link {
+    color: var(--minimal-heading);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc:focus-visible {
+    outline: 2px solid var(--minimal-accent);
+    outline-offset: 3px;
+  }
+
+  /* steps: numbered terminal transcript rows. */
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-steps {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px dashed var(--minimal-rule);
+    list-style: none;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-steps li {
+    display: grid;
+    grid-template-columns: 5ch minmax(0, 1fr);
+    gap: 0.15rem 1.5ch;
+    min-width: 0;
+    margin: 0;
+    padding: 0.85rem 0;
+    border-top: 1px dashed var(--minimal-rule);
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-steps h3 {
+    margin: 0;
+    color: var(--minimal-heading);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-steps h3::before {
+    content: "$ ";
+    color: var(--minimal-muted);
+    font-weight: 400;
+  }
+
+  :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-steps p {
+    margin: 0.2rem 0 0;
+    color: var(--minimal-text);
+    font-family: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 52rem) {
+    :root .ojuny-hero-minimal .minimal-hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    :root .ojuny-hero-minimal .minimal-facts {
+      padding-top: 1.25rem;
+      padding-left: 0;
+      border-top: 1px dashed var(--minimal-rule);
+      border-left: 0;
+    }
+
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column {
+      padding: 1.15rem 0;
+    }
+
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-column + .ojuny-landing-column {
+      padding-top: 1.25rem;
+      padding-left: 0;
+      border-top: 1px dashed var(--minimal-rule);
+    }
+
+    :root
+      .ojuny-landing[data-variant="minimal"]
+      .ojuny-landing-column
+      + .ojuny-landing-column::before {
+      content: none;
+      display: none;
+    }
+  }
+
+  @media (max-width: 46rem) {
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-feature-list li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "title"
+        "body"
+        "link";
+      row-gap: 0.3rem;
+    }
+
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc .ojuny-landing-card-link {
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    :root .ojuny-hero-minimal {
+      padding: 2.5rem 1rem 3rem;
+    }
+
+    :root .ojuny-hero-minimal .minimal-title {
+      font-size: clamp(2.5rem, 13vw, 3.25rem);
+    }
+
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-section,
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-section:nth-child(even) {
+      padding: 2.5rem 1rem;
+    }
+
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-cards {
+      padding-left: 0;
+    }
+
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-card {
+      grid-template-columns: 4.5ch minmax(0, 1fr);
+      column-gap: 1ch;
+    }
+
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-prose {
+      padding-left: 2ch;
+    }
+
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-prose p::before {
+      left: -2ch;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root .ojuny-hero-minimal .minimal-cursor {
+      animation: none;
+      opacity: 1;
+    }
+
+    :root .ojuny-hero-minimal .minimal-links a,
+    :root .sl-markdown-content .ojuny-hero-minimal .minimal-links a,
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc,
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc h3,
+    :root .ojuny-landing[data-variant="minimal"] .ojuny-landing-doc .ojuny-landing-card-link {
+      transition: none;
+    }
+  }
+</style>

@@ -1,23 +1,70 @@
 ---
 import HomeSection from "./HomeSection.astro";
 import SectionHeading from "./SectionHeading.astro";
+import shotDesktop from "../content/assets/desktops/ojuny-desktop/screenshot_2026-12-27_17-55-45.png";
+import shotSpotlight from "../content/assets/desktops/ojuny-desktop/screenshot_2026-12-27_22-32-31.png";
+import shotLight from "../content/assets/desktops/ojuny-desktop/screenshot_2026-12-27_22-53-24.png";
+import shotControl from "../content/assets/desktops/ojuny-desktop/screenshot_2026-12-27_23-05-11.png";
+import shotStatus from "../content/assets/desktops/ojuny-desktop/screenshot_2026-12-27_23-55-21.png";
+import shotMonitor from "../content/assets/desktops/ojuny-desktop/screenshot_2026-12-28_00-05-00.png";
+import shotNvtop from "../content/assets/desktops/ojuny-desktop/screenshot_2026-12-28_00-09-11.png";
 
 const base = import.meta.env.BASE_URL;
-const layouts = [
+
+const shots = [
   {
-    id: "master",
-    label: "Master",
-    caption: "One big window, a stack beside it.",
+    id: "desktop",
+    label: "Desktop",
+    src: shotDesktop.src,
+    alt: "Ojuny desktop with Fastfetch and three tiled windows in Everforest Dark Hard",
+    caption:
+      "MangoWM and Dux Modular Shell in Everforest Dark Hard, with Fastfetch and three tiled windows.",
+  },
+  {
+    id: "spotlight",
+    label: "Spotlight",
+    src: shotSpotlight.src,
+    alt: "Spotlight search overlay over a floating terminal window on the night city wallpaper",
+    caption: "Spotlight search over a floating terminal on the night city wallpaper.",
+  },
+  {
+    id: "light",
+    label: "Light palette",
+    src: shotLight.src,
+    alt: "Ojuny desktop in a light palette with system monitor, editor, file manager, and spotlight",
+    caption:
+      "A light base16 palette across the system monitor, editor, files, and spotlight.",
+  },
+  {
+    id: "control",
+    label: "Control center",
+    src: shotControl.src,
+    alt: "Dux control center showing audio, network, Bluetooth, VPN, device, and power controls",
+    caption:
+      "The Dux control center for audio, network, Bluetooth, VPN, devices, and power.",
   },
   {
     id: "dwindle",
     label: "Dwindle",
-    caption: "Every new window splits the active one. Good for deep work.",
+    src: shotStatus.src,
+    alt: "ojuny flake status and ojuny status in a dwindle tiling layout",
+    caption: "Dwindle layout with ojuni flake status and ojuny status.",
   },
   {
-    id: "scroller",
-    label: "Scroller",
-    caption: "A horizontal ribbon of windows. Good for wide monitors.",
+    id: "quake",
+    label: "Quake",
+    src: shotMonitor.src,
+    alt: "btop monitoring CPU, memory, disk, network, and processes in a quake layout",
+    caption:
+      "Quake layout with btop monitoring CPU, memory, disk, network, and processes.",
+  },
+  {
+    id: "taskbar",
+    label: "Taskbar",
+    src: shotNvtop.src,
+    alt: "nvtop showing GPU and per-process usage beside a terminal window in a taskbar layout",
+    caption:
+      "Taskbar layout with nvtop showing GPU and per-process usage beside a terminal.",
   },
 ];
 ---
@@ -26,138 +73,50 @@ const layouts = [
   <SectionHeading
     eyebrow="Preview"
     title="A look at the base desktop"
-    description="Drawings of the MangoWM and Dux Modular Shell desktop, window layouts, and settings menu. They are not screenshots."
+    description="Screenshots of the MangoWM and Dux Modular Shell desktop, the spotlight launcher, the control center, and the system monitors."
     action={{ label: "Read the base desktop docs", href: `${base}desktop/overview/` }}
   />
 
   <div class="ojuny-gallery" data-gallery>
     <div class="ojuny-gallery-stage">
-      <div class="ojuny-gallery-panel is-active" data-gallery-panel="desktop" role="tabpanel">
-        <div class="ojuny-gallery-desktop">
-          <div class="ojuny-gallery-desktop-bg" aria-hidden="true"></div>
-          <div class="ojuny-gallery-topbar">
-            <span class="ojuny-gallery-brand">Ojuny</span>
-            <span>09:41</span>
+      {
+        shots.map((shot, index) => (
+          <div
+            class:list={["ojuny-gallery-panel", { "is-active": index === 0 }]}
+            data-gallery-panel={shot.id}
+            role="tabpanel"
+          >
+            <img
+              class="ojuny-gallery-image"
+              src={shot.src}
+              alt={shot.alt}
+              width="1920"
+              height="1080"
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
+            />
           </div>
-          <div class="ojuny-gallery-window is-a"><span>terminal</span></div>
-          <div class="ojuny-gallery-window is-b"><span>browser</span></div>
-          <div class="ojuny-gallery-dock" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="ojuny-gallery-panel" data-gallery-panel="layouts" role="tabpanel">
-        <div class="ojuny-gallery-layouts">
-          <div class="ojuny-tour-tabs" role="tablist" aria-label="Window layouts">
-            {
-              layouts.map((layout, index) => (
-                <button
-                  type="button"
-                  class:list={["ojuny-tour-tab", { "is-active": index === 0 }]}
-                  data-tour-tab={layout.id}
-                  role="tab"
-                  aria-selected={index === 0 ? "true" : "false"}
-                >
-                  {layout.label}
-                </button>
-              ))
-            }
-          </div>
-
-          <div class="ojuny-tour-screen">
-            <div class="ojuny-tour-bar" aria-hidden="true">
-              <span class="ojuny-tour-bar-brand">Ojuny</span>
-              <span class="ojuny-tour-bar-workspaces"><span></span><span></span><span></span></span>
-              <span class="ojuny-tour-bar-clock">09:41</span>
-            </div>
-            <div class="ojuny-tour-workspace" data-tour-workspace data-layout="master">
-              <div class="ojuny-tour-window is-a"><span>terminal</span></div>
-              <div class="ojuny-tour-window is-b"><span>browser</span></div>
-              <div class="ojuny-tour-window is-c"><span>editor</span></div>
-            </div>
-            <div class="ojuny-tour-dock" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-            </div>
-          </div>
-
-          <div class="ojuny-tour-caption" data-tour-caption>{layouts[0].caption}</div>
-        </div>
-      </div>
-
-      <div class="ojuny-gallery-panel" data-gallery-panel="settings" role="tabpanel">
-        <div class="ojuny-gallery-settings">
-          <div class="ojuny-settings-head">
-            <span>Settings</span>
-            <span>Ojuny</span>
-          </div>
-          <div class="ojuny-settings-row">
-            <span>Theme</span>
-            <span class="ojuny-settings-value">Everforest Dark Hard</span>
-          </div>
-          <div class="ojuny-settings-row">
-            <span>Bar</span>
-            <span class="ojuny-settings-toggle is-on" aria-hidden="true"></span>
-          </div>
-          <div class="ojuny-settings-row">
-            <span>Notifications</span>
-            <span class="ojuny-settings-toggle is-on" aria-hidden="true"></span>
-          </div>
-          <div class="ojuny-settings-row">
-            <span>Network</span>
-            <span class="ojuny-settings-value">Connected</span>
-          </div>
-          <div class="ojuny-settings-row">
-            <span>Bluetooth</span>
-            <span class="ojuny-settings-value">On</span>
-          </div>
-          <div class="ojuny-settings-row">
-            <span>Display</span>
-            <span class="ojuny-settings-value">2560x1440</span>
-          </div>
-          <div class="ojuny-settings-row">
-            <span>Gaming</span>
-            <span class="ojuny-settings-value">SteamOS mode</span>
-          </div>
-          <div class="ojuny-settings-row">
-            <span>Patches</span>
-            <span class="ojuny-settings-value">Open</span>
-          </div>
-        </div>
-      </div>
+        ))
+      }
     </div>
 
+    <p class="ojuny-gallery-caption" data-gallery-caption>{shots[0].caption}</p>
+
     <div class="ojuny-gallery-thumbs" role="tablist" aria-label="Preview panels">
-      <button
-        type="button"
-        class="ojuny-gallery-thumb is-active"
-        data-gallery-tab="desktop"
-        role="tab"
-        aria-selected="true"
-      >
-        <span class="ojuny-gallery-thumb-mark" style="--thumb-a: var(--base0d); --thumb-b: var(--base0e)"></span>
-        Desktop
-      </button>
-      <button
-        type="button"
-        class="ojuny-gallery-thumb"
-        data-gallery-tab="layouts"
-        role="tab"
-        aria-selected="false"
-      >
-        <span class="ojuny-gallery-thumb-mark" style="--thumb-a: var(--base0b); --thumb-b: var(--base0c)"></span>
-        Layouts
-      </button>
-      <button
-        type="button"
-        class="ojuny-gallery-thumb"
-        data-gallery-tab="settings"
-        role="tab"
-        aria-selected="false"
-      >
-        <span class="ojuny-gallery-thumb-mark" style="--thumb-a: var(--base0a); --thumb-b: var(--base08)"></span>
-        Settings
-      </button>
+      {
+        shots.map((shot, index) => (
+          <button
+            type="button"
+            class:list={["ojuny-gallery-thumb", { "is-active": index === 0 }]}
+            data-gallery-tab={shot.id}
+            role="tab"
+            aria-selected={index === 0 ? "true" : "false"}
+          >
+            <span class="ojuny-gallery-thumb-mark" aria-hidden="true"></span>
+            {shot.label}
+          </button>
+        ))
+      }
     </div>
   </div>
 </HomeSection>
@@ -167,13 +126,17 @@ const layouts = [
   if (gallery) {
     const tabs = Array.from(gallery.querySelectorAll<HTMLButtonElement>("[data-gallery-tab]"));
     const panels = Array.from(gallery.querySelectorAll<HTMLElement>("[data-gallery-panel]"));
-    const layoutTabs = Array.from(gallery.querySelectorAll<HTMLButtonElement>("[data-tour-tab]"));
-    const workspace = gallery.querySelector<HTMLElement>("[data-tour-workspace]");
-    const caption = gallery.querySelector<HTMLElement>("[data-tour-caption]");
-    const layoutCopy: Record<string, string> = {
-      master: "One big window, a stack beside it.",
-      dwindle: "Every new window splits the active one. Good for deep work.",
-      scroller: "A horizontal ribbon of windows. Good for wide monitors.",
+    const caption = gallery.querySelector<HTMLElement>("[data-gallery-caption]");
+    const captions: Record<string, string> = {
+      desktop:
+        "MangoWM and Dux Modular Shell in Everforest Dark Hard, with Fastfetch and three tiled windows.",
+      spotlight: "Spotlight search over a floating terminal on the night city wallpaper.",
+      light: "A light base16 palette across the system monitor, editor, files, and spotlight.",
+      control: "The Dux control center for audio, network, Bluetooth, VPN, devices, and power.",
+      dwindle: "Dwindle layout with ojuni flake status and ojuny status.",
+      quake: "Quake layout with btop monitoring CPU, memory, disk, network, and processes.",
+      taskbar:
+        "Taskbar layout with nvtop showing GPU and per-process usage beside a terminal.",
     };
 
     for (const tab of tabs) {
@@ -187,23 +150,7 @@ const layouts = [
         for (const panel of panels) {
           panel.classList.toggle("is-active", panel.dataset.galleryPanel === id);
         }
-      });
-    }
-
-    for (const tab of layoutTabs) {
-      tab.addEventListener("click", () => {
-        const layout = tab.dataset.tourTab ?? "master";
-        if (!workspace) return;
-        workspace.dataset.layout = layout;
-        workspace.classList.remove("is-switching");
-        void workspace.offsetWidth;
-        workspace.classList.add("is-switching");
-        for (const other of layoutTabs) {
-          const active = other === tab;
-          other.classList.toggle("is-active", active);
-          other.setAttribute("aria-selected", active ? "true" : "false");
-        }
-        if (caption) caption.textContent = layoutCopy[layout] ?? "";
+        if (caption && id) caption.textContent = captions[id] ?? "";
       });
     }
   }

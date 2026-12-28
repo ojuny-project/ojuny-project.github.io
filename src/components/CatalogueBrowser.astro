@@ -1,0 +1,2105 @@
+---
+import catalogue from "../data/catalogue.json";
+import patchTags from "../data/catalogue-tags.json";
+
+const tagMap = patchTags as Record<string, string[]>;
+const base = import.meta.env.BASE_URL;
+const officialPatchesRaw = "https://raw.githubusercontent.com/ojuny-project/ojuny-patches/main";
+const officialModulesRaw = "https://raw.githubusercontent.com/ojuny-project/ojuny-server-modules/main";
+
+const patches = catalogue.patches.map((patch) => ({
+  ...patch,
+  tags: tagMap[patch.id] ?? [],
+  detailsUrl: `${officialPatchesRaw}/${patch.id}/metadata.md`,
+  sourceUrl: `https://github.com/ojuny-project/ojuny-patches/blob/main/${patch.id}/metadata.md`,
+}));
+
+const serverModules = catalogue.serverModules.map((module) => ({
+  ...module,
+  tags: [] as string[],
+  detailsUrl: `${officialModulesRaw}/modules/${module.id}/README.md`,
+  sourceUrl: `https://github.com/ojuny-project/ojuny-server-modules/blob/main/modules/${module.id}/README.md`,
+}));
+
+const allTags = Array.from(new Set(patches.flatMap((patch) => patch.tags))).sort();
+---
+
+<div class="ojuny-catalogue-page not-content" data-catalogue data-base={base}>
+  <header class="ojuny-catalogue-hero">
+    <div class="ojuny-catalogue-hero-copy">
+      <p class="ojuny-catalogue-kicker">Official repositories</p>
+      <h1>Catalogue</h1>
+      <p class="ojuny-catalogue-lead">
+        Browse patches and server modules from the official repositories, add
+        your own patch repositories, filter by tag, and copy install commands.
+      </p>
+      <p class="ojuny-catalogue-unreleased">
+        <strong>Unreleased.</strong> Ojuny is not released. This page is unreviewed and subject to change without notice.
+      </p>
+    </div>
+  </header>
+
+  <div class="ojuny-catalogue-layout">
+    <aside class="ojuny-catalogue-sidebar" aria-label="Catalogue search and filters">
+      <div class="ojuny-catalogue-side-block">
+        <label class="ojuny-catalogue-search">
+          <span class="ojuny-catalogue-control-label">Search</span>
+          <input
+            type="search"
+            placeholder="Name, ID, tag, or description"
+            autocomplete="off"
+            data-catalogue-search
+          />
+        </label>
+      </div>
+
+      <div class="ojuny-catalogue-side-block">
+        <span class="ojuny-catalogue-control-label">Source</span>
+        <div class="ojuny-catalogue-filters" role="tablist" aria-label="Catalogue source">
+          <button type="button" class="is-active" data-catalogue-filter="all" role="tab" aria-selected="true">
+            All <span>{patches.length + serverModules.length}</span>
+          </button>
+          <button type="button" data-catalogue-filter="patches" role="tab" aria-selected="false">
+            Patches <span>{patches.length}</span>
+          </button>
+          <button type="button" data-catalogue-filter="serverModules" role="tab" aria-selected="false">
+            Server modules <span>{serverModules.length}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ojuny-catalogue-side-block">
+        <span class="ojuny-catalogue-control-label">Filter by tag</span>
+        <div class="ojuny-catalogue-tag-list" data-tag-list>
+          <button type="button" class="ojuny-catalogue-tag-chip is-active" data-tag-button data-tag="all" aria-pressed="true">
+            All tags
+          </button>
+          {allTags.map((tag) => (
+            <button type="button" class="ojuny-catalogue-tag-chip" data-tag-button data-tag={tag} aria-pressed="false">
+              {tag}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="ojuny-catalogue-side-block ojuny-catalogue-repo-panel">
+        <form class="ojuny-catalogue-repo-form" data-repo-form>
+          <label>
+            <span class="ojuny-catalogue-control-label">Add a patch repository</span>
+            <input
+              type="text"
+              name="repository"
+              placeholder="owner/repo or GitHub URL"
+              autocomplete="off"
+              spellcheck="false"
+              data-repo-input
+            />
+          </label>
+          <button type="submit">Add repository</button>
+        </form>
+        <p class="ojuny-catalogue-repo-hint">
+          Reads <code>CATALOGUE.md</code> and per-patch
+          <code>metadata.md</code> live. Saved in a browser cookie.
+        </p>
+        <p class="ojuny-catalogue-repo-status" data-repo-status role="status" aria-live="polite"></p>
+        <div class="ojuny-catalogue-repo-list" data-repo-list></div>
+      </div>
+    </aside>
+
+    <main class="ojuny-catalogue-main">
+      <div class="ojuny-catalogue-scroll" data-catalogue-scroll tabindex="0" aria-label="Catalogue results">
+        <p class="ojuny-catalogue-count" data-catalogue-count>
+          Showing {patches.length + serverModules.length} entries.
+        </p>
+
+        <div class="ojuny-catalogue-group" data-catalogue-group="patches">
+          <header class="ojuny-catalogue-group-head">
+            <h2>Patches</h2>
+            <p>
+              Registry: <code>ojuny-project/ojuny-patches</code>. Each patch is
+              a flake-parts module copied into your flake and enabled in the
+              settings menu.
+            </p>
+          </header>
+
+          <div class="ojuny-catalogue-grid" data-catalogue-grid="patches">
+            {
+              patches.map((patch) => (
+                <article
+                  class="ojuny-catalogue-card"
+                  data-catalogue-item
+                  data-catalogue-kind="patches"
+                  data-catalogue-id={patch.id}
+                  data-catalogue-tags={patch.tags.join(",")}
+                  data-catalogue-search={`${patch.id} ${patch.name} ${patch.description} ${patch.tags.join(" ")}`.toLowerCase()}
+                  data-catalogue-repo="ojuny-project/ojuny-patches"
+                  data-catalogue-details-url={patch.detailsUrl}
+                  data-catalogue-source-url={patch.sourceUrl}
+                >
+                  <button
+                    type="button"
+                    class="ojuny-catalogue-card-toggle"
+                    data-catalogue-toggle
+                    aria-haspopup="dialog"
+                  >
+                    <span class="ojuny-catalogue-card-head">
+                      <span class="ojuny-catalogue-tag">Patch</span>
+                      <span class="ojuny-catalogue-version">v{patch.version}</span>
+                    </span>
+                    <span class="ojuny-catalogue-card-title">{patch.name}</span>
+                    <code class="ojuny-catalogue-id">{patch.id}</code>
+                    <span class="ojuny-catalogue-card-desc">{patch.description}</span>
+                    {patch.tags.length > 0 && (
+                      <span class="ojuny-catalogue-card-tags">
+                        {patch.tags.map((tag) => (
+                          <span class="ojuny-catalogue-card-tag">{tag}</span>
+                        ))}
+                      </span>
+                    )}
+                    {patch.dependencies.length > 0 && (
+                      <span class="ojuny-catalogue-deps">
+                        Requires: {patch.dependencies.join(", ")}
+                      </span>
+                    )}
+                    <span class="ojuny-catalogue-expand-hint">Open details and install steps</span>
+                  </button>
+                  <div class="ojuny-catalogue-card-foot">
+                    <code class="ojuny-catalogue-install">
+                      ojuny-patches install {patch.id}
+                    </code>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="ojuny-catalogue-group" data-catalogue-group="serverModules">
+          <header class="ojuny-catalogue-group-head">
+            <h2>Server modules</h2>
+            <p>
+              Registry: <code>ojuny-project/ojuny-server-modules</code>. Each
+              module is a service page installed into the modular server from a
+              locked flake input.
+            </p>
+          </header>
+
+          <div class="ojuny-catalogue-grid" data-catalogue-grid="serverModules">
+            {
+              serverModules.map((module) => (
+                <article
+                  class="ojuny-catalogue-card"
+                  data-catalogue-item
+                  data-catalogue-kind="serverModules"
+                  data-catalogue-module-kind={module.kind}
+                  data-catalogue-id={module.id}
+                  data-catalogue-tags=""
+                  data-catalogue-search={`${module.id} ${module.name} ${module.kind} ${module.description}`.toLowerCase()}
+                  data-catalogue-repo="ojuny-project/ojuny-server-modules"
+                  data-catalogue-details-url={module.detailsUrl}
+                  data-catalogue-source-url={module.sourceUrl}
+                >
+                  <button
+                    type="button"
+                    class="ojuny-catalogue-card-toggle"
+                    data-catalogue-toggle
+                    aria-haspopup="dialog"
+                  >
+                    <span class="ojuny-catalogue-card-head">
+                      <span class="ojuny-catalogue-tag">
+                        {module.kind === "meta"
+                          ? "Meta module"
+                          : module.kind === "reusable"
+                            ? "Reusable module"
+                            : "Server module"}
+                      </span>
+                      <span class="ojuny-catalogue-version">v{module.version}</span>
+                    </span>
+                    <span class="ojuny-catalogue-card-title">{module.name}</span>
+                    <code class="ojuny-catalogue-id">{module.id}</code>
+                    <span class="ojuny-catalogue-card-desc">{module.description}</span>
+                    {module.dependencies.length > 0 && (
+                      <span class="ojuny-catalogue-deps">
+                        Requires: {module.dependencies.join(", ")}
+                      </span>
+                    )}
+                    <span class="ojuny-catalogue-deps">
+                      Repository: {module.requiredRepositories.join(", ")}
+                    </span>
+                    <span class="ojuny-catalogue-expand-hint">Open details and install steps</span>
+                  </button>
+                  <div class="ojuny-catalogue-card-foot">
+                    <code class="ojuny-catalogue-install">
+                      server-modules install {module.requiredRepositories[0]}:{module.id}
+                    </code>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+
+        <p class="ojuny-catalogue-empty" data-catalogue-empty hidden>
+          No matches. Try a different search, tag, or repository.
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <section class="ojuny-catalogue-install-section" aria-label="Install instructions">
+    <header class="ojuny-catalogue-install-head">
+      <p class="ojuny-catalogue-kicker">Install</p>
+      <h2>Install a patch or server module.</h2>
+    </header>
+
+    <div class="ojuny-catalogue-install-grid">
+      <article class="ojuny-catalogue-install-card">
+        <h3>Install a patch</h3>
+        <p>
+          Patches need NixOS with flakes enabled, <code>git</code>, and
+          <code>ojuny-patches</code> on <code>PATH</code>.
+        </p>
+        <pre><code>ojuny-patches sync
+ojuny-patches list available
+ojuny-patches install patch-zed</code></pre>
+        <p>
+          <code>install</code> copies the module into the flake and stages it
+          with <code>git add</code>, and it leaves the patch disabled. Enable it
+          in the settings GUI under Patches, or set the option and rebuild.
+        </p>
+        <p>
+          To remove a patch, disable the switch, rebuild, remove it, and rebuild
+          again:
+        </p>
+        <pre><code>ojuny-patches remove patch-zed</code></pre>
+        <p>
+          Dependencies are installed first when a patch declares them. Patches
+          are third-party Nix code with the same privileges as the rest of the
+          configuration, so read a module before enabling it. See the
+          <a href={`${base}patches/overview/`}>patches overview</a> and
+          <a href={`${base}patches/creating/`}>creating patches</a>.
+        </p>
+      </article>
+
+      <article class="ojuny-catalogue-install-card">
+        <h3>Install a server module</h3>
+        <p>
+          Server modules install on <code>ojuny-modular-server</code>. The
+          canonical registry is already a flake input:
+          <code>github:ojuny-project/ojuny-server-modules</code>. Add another
+          repository as a flake input, lock it, and rebuild.
+        </p>
+        <pre><code>nix flake lock
+nix flake update &lt;input&gt;
+sudo nixos-rebuild switch --flake ~/repos/nix-flake#ojuny</code></pre>
+        <p>
+          Enable the repository on the <strong>Server modules</strong> settings
+          page unless it is the canonical registry, then install a module from
+          there or with the <code>server-modules</code> CLI.
+        </p>
+        <pre><code>server-modules list
+server-modules show ojuny-server-modules:nextcloud
+server-modules install ojuny-server-modules:nextcloud</code></pre>
+        <p>
+          Installing writes the page under <code>modules/server/&lt;name&gt;.nix</code>,
+          stages it with <code>git add</code>, and leaves the service disabled.
+          Enable it on its settings page and rebuild. Meta modules use
+          <code>ensure</code>; reinstall regenerates a page after confirmation;
+          remove refuses while the page is still enabled.
+        </p>
+        <pre><code>server-modules ensure ojuny-server-modules:media
+server-modules reinstall ojuny-server-modules:nextcloud
+server-modules remove ojuny-server-modules:nextcloud</code></pre>
+        <p>
+          The flake input is the trust boundary; there is no arbitrary
+          repository URL field in the widget. The module contract is in the
+          <a href="https://github.com/ojuny-project/ojuny-server-modules" rel="noopener noreferrer">server-modules repository</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <div class="ojuny-catalogue-overlay" data-catalogue-overlay hidden>
+    <div
+      class="ojuny-catalogue-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ojuny-catalogue-modal-title"
+      data-catalogue-modal
+      tabindex="-1"
+    >
+      <header class="ojuny-catalogue-modal-head">
+        <div class="ojuny-catalogue-modal-heading">
+          <p class="ojuny-catalogue-kicker" data-catalogue-modal-kicker></p>
+          <h2 id="ojuny-catalogue-modal-title" data-catalogue-modal-title></h2>
+          <code class="ojuny-catalogue-id" data-catalogue-modal-id></code>
+        </div>
+        <button
+          type="button"
+          class="ojuny-catalogue-close"
+          data-catalogue-close
+          aria-label="Close details"
+        >
+          Close
+        </button>
+      </header>
+      <div class="ojuny-catalogue-modal-body" data-catalogue-modal-body>
+        <section class="ojuny-catalogue-install-steps" data-catalogue-install-steps></section>
+        <section class="ojuny-catalogue-modal-details">
+          <h3>Full description</h3>
+          <div data-catalogue-modal-details>
+            <p class="ojuny-catalogue-details-loading">Loading full description...</p>
+          </div>
+        </section>
+      </div>
+      <footer class="ojuny-catalogue-modal-foot" data-catalogue-modal-foot></footer>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-catalogue]");
+
+  if (root) {
+    const COOKIE_NAME = "ojuny.catalogue.repos";
+    const officialPatchRepo = "ojuny-project/ojuny-patches";
+    const searchInput = root.querySelector<HTMLInputElement>("[data-catalogue-search]");
+    const tagList = root.querySelector<HTMLElement>("[data-tag-list]");
+    const repoForm = root.querySelector<HTMLFormElement>("[data-repo-form]");
+    const repoInput = root.querySelector<HTMLInputElement>("[data-repo-input]");
+    const repoStatus = root.querySelector<HTMLElement>("[data-repo-status]");
+    const repoListElement = root.querySelector<HTMLElement>("[data-repo-list]");
+    const countElement = root.querySelector<HTMLElement>("[data-catalogue-count]");
+    const emptyElement = root.querySelector<HTMLElement>("[data-catalogue-empty]");
+    const overlay = root.querySelector<HTMLElement>("[data-catalogue-overlay]");
+    const modal = root.querySelector<HTMLElement>("[data-catalogue-modal]");
+    const modalKicker = root.querySelector<HTMLElement>("[data-catalogue-modal-kicker]");
+    const modalTitle = root.querySelector<HTMLElement>("[data-catalogue-modal-title]");
+    const modalId = root.querySelector<HTMLElement>("[data-catalogue-modal-id]");
+    const modalSteps = root.querySelector<HTMLElement>("[data-catalogue-install-steps]");
+    const modalDetails = root.querySelector<HTMLElement>("[data-catalogue-modal-details]");
+    const modalFoot = root.querySelector<HTMLElement>("[data-catalogue-modal-foot]");
+    const closeButton = root.querySelector<HTMLButtonElement>("[data-catalogue-close]");
+    const kindButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-catalogue-filter]"),
+    );
+    const groups = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-catalogue-group]"),
+    );
+
+    interface Repository {
+      input: string;
+      owner: string;
+      repo: string;
+      branch: string;
+      label: string;
+    }
+
+    interface LivePatch {
+      id: string;
+      name: string;
+      version: string;
+      description: string;
+      tags: string[];
+    }
+
+    const repositories: Repository[] = [];
+    const detailsCache = new Map<string, string>();
+    let activeKind = "all";
+    let activeTag = "all";
+    let search = "";
+    let lastFocused: HTMLElement | null = null;
+
+    const escapeHtml = (value: unknown): string =>
+      String(value).replace(/[&<>"']/g, (character) => {
+        switch (character) {
+          case "&":
+            return "&amp;";
+          case "<":
+            return "&lt;";
+          case ">":
+            return "&gt;";
+          case '"':
+            return "&quot;";
+          default:
+            return "&#39;";
+        }
+      });
+
+    const renderInline = (text: string): string => {
+      let html = escapeHtml(text);
+      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
+      );
+      return html;
+    };
+
+    const renderMarkdown = (markdown: string): string => {
+      const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
+      const output: string[] = [];
+      let paragraph: string[] = [];
+      let listType = "";
+      let listItems: string[] = [];
+      let codeLines: string[] = [];
+      let inCode = false;
+
+      const flushParagraph = () => {
+        if (paragraph.length > 0) {
+          output.push(`<p>${renderInline(paragraph.join(" "))}</p>`);
+          paragraph = [];
+        }
+      };
+
+      const flushList = () => {
+        if (listItems.length > 0 && listType) {
+          output.push(
+            `<${listType}>${listItems
+              .map((item) => `<li>${renderInline(item)}</li>`)
+              .join("")}</${listType}>`,
+          );
+          listItems = [];
+          listType = "";
+        }
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.replace(/\s+$/, "");
+
+        if (/^\s*```/.test(line)) {
+          if (!inCode) {
+            flushParagraph();
+            flushList();
+            inCode = true;
+            codeLines = [];
+          } else {
+            output.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+            inCode = false;
+            codeLines = [];
+          }
+          continue;
+        }
+
+        if (inCode) {
+          codeLines.push(rawLine);
+          continue;
+        }
+
+        if (!line.trim()) {
+          flushParagraph();
+          flushList();
+          continue;
+        }
+
+        const heading = line.match(/^(#{1,4})\s+(.*)$/);
+        if (heading) {
+          flushParagraph();
+          flushList();
+          const level = heading[1].length;
+          output.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
+          continue;
+        }
+
+        const bullet = line.match(/^\s*[-*]\s+(.*)$/);
+        if (bullet) {
+          flushParagraph();
+          if (listType !== "ul") {
+            flushList();
+            listType = "ul";
+          }
+          listItems.push(bullet[1]);
+          continue;
+        }
+
+        const ordered = line.match(/^\s*\d+\.\s+(.*)$/);
+        if (ordered) {
+          flushParagraph();
+          if (listType !== "ol") {
+            flushList();
+            listType = "ol";
+          }
+          listItems.push(ordered[1]);
+          continue;
+        }
+
+        if (listType && /^\s{2,}\S/.test(rawLine)) {
+          listItems[listItems.length - 1] += ` ${line.trim()}`;
+          continue;
+        }
+
+        paragraph.push(line.trim());
+      }
+
+      if (inCode) {
+        output.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+      }
+      flushParagraph();
+      flushList();
+      return output.join("\n");
+    };
+
+    const metadataBody = (source: string): string => {
+      const lines = source.replace(/\r\n?/g, "\n").split("\n");
+      let index = 0;
+      while (index < lines.length && /^[a-z][a-z0-9_-]*:/i.test(lines[index])) {
+        index += 1;
+      }
+      while (index < lines.length && !lines[index].trim()) {
+        index += 1;
+      }
+      const body = lines.slice(index).join("\n").trim();
+      return body || source.trim();
+    };
+
+    const setRepoStatus = (message: string, state = "") => {
+      if (!repoStatus) return;
+      repoStatus.textContent = message;
+      repoStatus.dataset.state = state;
+    };
+
+    const getItems = (): HTMLElement[] =>
+      Array.from(root.querySelectorAll<HTMLElement>("[data-catalogue-item]"));
+
+    const itemTags = (item: HTMLElement): string[] =>
+      (item.dataset.catalogueTags ?? "")
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean);
+
+    const renderTags = () => {
+      if (!tagList) return;
+      const tags = new Set<string>();
+      for (const item of getItems()) {
+        for (const tag of itemTags(item)) tags.add(tag);
+      }
+      const sorted = Array.from(tags).sort();
+      if (activeTag !== "all" && !sorted.includes(activeTag)) activeTag = "all";
+
+      tagList.replaceChildren();
+      const makeChip = (tag: string, label: string) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `ojuny-catalogue-tag-chip${activeTag === tag ? " is-active" : ""}`;
+        button.dataset.tagButton = "";
+        button.dataset.tag = tag;
+        button.textContent = label;
+        button.setAttribute("aria-pressed", activeTag === tag ? "true" : "false");
+        return button;
+      };
+
+      tagList.append(makeChip("all", "All tags"));
+      for (const tag of sorted) tagList.append(makeChip(tag, tag));
+    };
+
+    const applyFilters = () => {
+      const items = getItems();
+      let visible = 0;
+
+      for (const item of items) {
+        const kind = item.dataset.catalogueKind ?? "";
+        const tags = itemTags(item);
+        const haystack = item.dataset.catalogueSearch ?? "";
+        const matchesKind = activeKind === "all" || activeKind === kind;
+        const matchesTag = activeTag === "all" || tags.includes(activeTag);
+        const matchesSearch = !search || haystack.includes(search);
+        const show = matchesKind && matchesTag && matchesSearch;
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      for (const group of groups) {
+        const groupKind = group.dataset.catalogueGroup;
+        const groupVisible = items.some(
+          (item) => item.dataset.catalogueKind === groupKind && !item.hidden,
+        );
+        group.hidden = !groupVisible;
+      }
+
+      for (const button of kindButtons) {
+        const active = (button.dataset.catalogueFilter ?? "all") === activeKind;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      }
+
+      renderTags();
+
+      if (countElement) {
+        countElement.textContent = `Showing ${visible} ${visible === 1 ? "entry" : "entries"}.`;
+      }
+      if (emptyElement) emptyElement.hidden = visible !== 0;
+    };
+
+    const createCommandRow = (command: string): HTMLElement => {
+      const row = document.createElement("div");
+      row.className = "ojuny-catalogue-command";
+      const code = document.createElement("code");
+      code.textContent = command;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ojuny-catalogue-copy";
+      button.dataset.copyCommand = command;
+      button.textContent = "Copy";
+      row.append(code, button);
+      return row;
+    };
+
+    const buildInstallSteps = (
+      card: HTMLElement,
+    ): { title: string; body: string; commands: string[] }[] => {
+      const kind = card.dataset.catalogueKind;
+      const id = card.dataset.catalogueId ?? "";
+      const moduleKind = card.dataset.catalogueModuleKind ?? "service";
+      const repo = card.dataset.catalogueRepo ?? "ojuny-project/ojuny-server-modules";
+
+      if (kind === "patches") {
+        return [
+          {
+            title: "Sync the patch registry",
+            body: "Refresh the local registry index before installing.",
+            commands: ["ojuny-patches sync"],
+          },
+          {
+            title: "Install the patch module",
+            body: "Copies the module into the flake and stages it with git add. The patch stays disabled.",
+            commands: [`ojuny-patches install ${id}`],
+          },
+          {
+            title: "Enable the patch and rebuild",
+            body: "Turn the patch on in the settings GUI under Patches, or set its option, then rebuild.",
+            commands: ["sudo nixos-rebuild boot --flake ~/repos/nix-flake#ojuny"],
+          },
+        ];
+      }
+
+      if (kind === "serverModules") {
+        const ref = `${repo}:${id}`;
+        const installCommand =
+          moduleKind === "meta"
+            ? `server-modules ensure ${ref}`
+            : moduleKind === "reusable"
+              ? `server-modules install ${ref} --instance proxy1`
+              : `server-modules install ${ref}`;
+        return [
+          {
+            title: "Confirm the flake input is locked",
+            body: "The repository must be a flake input and enabled on the Server modules page.",
+            commands: ["nix flake lock"],
+          },
+          {
+            title:
+              moduleKind === "meta"
+                ? "Install the bundle's member pages"
+                : "Install the module page",
+            body:
+              moduleKind === "meta"
+                ? "Installs missing member pages and their dependencies. Existing matching pages stay untouched."
+                : "Renders the page under modules/server/<name>.nix and stages it with git add. The service stays disabled.",
+            commands: [installCommand],
+          },
+          {
+            title: "Enable the service and rebuild",
+            body: "Enable it on its settings page, then rebuild the host.",
+            commands: ["sudo nixos-rebuild switch --flake ~/repos/nix-flake#ojuny"],
+          },
+        ];
+      }
+
+      return [];
+    };
+
+    const renderInstallSteps = (card: HTMLElement) => {
+      if (!modalSteps) return;
+      modalSteps.replaceChildren();
+      const steps = buildInstallSteps(card);
+      if (steps.length === 0) return;
+
+      const heading = document.createElement("h3");
+      heading.textContent = "Install steps";
+      modalSteps.append(heading);
+
+      const list = document.createElement("ol");
+      list.className = "ojuny-catalogue-steps";
+      for (const step of steps) {
+        const item = document.createElement("li");
+        const title = document.createElement("h4");
+        title.textContent = step.title;
+        const body = document.createElement("p");
+        body.textContent = step.body;
+        item.append(title, body);
+        for (const command of step.commands) {
+          item.append(createCommandRow(command));
+        }
+        list.append(item);
+      }
+      modalSteps.append(list);
+    };
+
+    const renderModalDetails = async (card: HTMLElement) => {
+      if (!modalDetails) return;
+      const url = card.dataset.catalogueDetailsUrl;
+      const sourceUrl = card.dataset.catalogueSourceUrl;
+      const kind = card.dataset.catalogueKind;
+
+      if (modalFoot) {
+        modalFoot.replaceChildren();
+        if (sourceUrl) {
+          const link = document.createElement("a");
+          link.href = sourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Open the full source page";
+          modalFoot.append(link);
+        }
+      }
+
+      if (!url) {
+        modalDetails.innerHTML = '<p class="ojuny-catalogue-error">No detail page is available for this entry.</p>';
+        return;
+      }
+
+      modalDetails.replaceChildren();
+      const loading = document.createElement("p");
+      loading.className = "ojuny-catalogue-details-loading";
+      loading.textContent = "Loading full description...";
+      modalDetails.append(loading);
+
+      try {
+        let text = detailsCache.get(url);
+        if (text === undefined) {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          text = await response.text();
+          detailsCache.set(url, text);
+        }
+        const body = kind === "patches" ? metadataBody(text) : text.trim();
+        const content = document.createElement("div");
+        content.className = "ojuny-catalogue-markdown";
+        content.innerHTML = renderMarkdown(body);
+        modalDetails.replaceChildren(content);
+      } catch (error) {
+        modalDetails.replaceChildren();
+        const message = document.createElement("p");
+        message.className = "ojuny-catalogue-error";
+        const reason = error instanceof Error ? error.message : "network error";
+        message.textContent = `Could not load the full description (${reason}).`;
+        modalDetails.append(message);
+      }
+    };
+
+    const openModal = (card: HTMLElement) => {
+      if (!overlay || !modal) return;
+      lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+      const title = card.querySelector<HTMLElement>(".ojuny-catalogue-card-title")?.textContent
+        ?? card.dataset.catalogueId
+        ?? "Details";
+      const tag = card.querySelector<HTMLElement>(".ojuny-catalogue-tag")?.textContent ?? "Catalogue";
+      const version = card.querySelector<HTMLElement>(".ojuny-catalogue-version")?.textContent ?? "";
+      if (modalKicker) modalKicker.textContent = version ? `${tag} · ${version}` : tag;
+      if (modalTitle) modalTitle.textContent = title;
+      if (modalId) modalId.textContent = card.dataset.catalogueId ?? "";
+
+      renderInstallSteps(card);
+      void renderModalDetails(card);
+
+      overlay.hidden = false;
+      document.documentElement.classList.add("ojuny-catalogue-modal-open");
+      closeButton?.focus();
+    };
+
+    const closeModal = () => {
+      if (!overlay) return;
+      overlay.hidden = true;
+      document.documentElement.classList.remove("ojuny-catalogue-modal-open");
+      lastFocused?.focus();
+      lastFocused = null;
+    };
+
+    const splitTableRow = (line: string): string[] => {
+      const trimmed = line.trim();
+      const inner = trimmed.startsWith("|") ? trimmed.slice(1) : trimmed;
+      const withoutEnd = inner.endsWith("|") ? inner.slice(0, -1) : inner;
+      const cells: string[] = [];
+      let current = "";
+      for (let index = 0; index < withoutEnd.length; index += 1) {
+        const character = withoutEnd[index];
+        if (character === "\\" && withoutEnd[index + 1] === "|") {
+          current += "|";
+          index += 1;
+        } else if (character === "|") {
+          cells.push(current.trim());
+          current = "";
+        } else {
+          current += character;
+        }
+      }
+      cells.push(current.trim());
+      return cells;
+    };
+
+    const parseCatalogueMarkdown = (markdown: string): LivePatch[] => {
+      const rows = markdown
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.startsWith("|") && line.endsWith("|"));
+      if (rows.length < 2) return [];
+
+      const headers = splitTableRow(rows[0]).map((cell) => cell.toLowerCase());
+      const findColumn = (names: string[]) =>
+        headers.findIndex((header) => names.includes(header));
+      const idColumn = findColumn(["id"]);
+      const nameColumn = findColumn(["name"]);
+      const versionColumn = findColumn(["version"]);
+      const tagsColumn = findColumn(["tags", "tag"]);
+      const descriptionColumn = findColumn(["description", "summary"]);
+      if (idColumn < 0) return [];
+
+      const patches: LivePatch[] = [];
+      for (const row of rows.slice(1)) {
+        const cells = splitTableRow(row);
+        if (cells.every((cell) => /^:?-{2,}:?$/.test(cell))) continue;
+        const id = cells[idColumn]?.trim();
+        if (!id) continue;
+        const tags = (tagsColumn >= 0 ? cells[tagsColumn] ?? "" : "")
+          .split(",")
+          .map((tag) => tag.trim().toLowerCase())
+          .filter(Boolean);
+        patches.push({
+          id,
+          name: cells[nameColumn]?.trim() || id,
+          version: versionColumn >= 0 ? cells[versionColumn]?.trim() || "" : "",
+          description: descriptionColumn >= 0 ? cells[descriptionColumn]?.trim() || "" : "",
+          tags,
+        });
+      }
+      return patches;
+    };
+
+    const normalizeRepoInput = (raw: string): Repository | null => {
+      let value = raw.trim();
+      if (!value) return null;
+      value = value.replace(/^git\+/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+      let branch = "";
+      let match = value.match(
+        /^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:\/(?:tree|blob)\/([^/]+))?\/?$/i,
+      );
+      if (match) {
+        branch = match[3] ?? "";
+        const owner = match[1];
+        const repo = match[2].replace(/\.git$/i, "");
+        const input = `https://github.com/${owner}/${repo}${branch ? `/tree/${branch}` : ""}`;
+        return {
+          input,
+          owner,
+          repo,
+          branch,
+          label: `${owner}/${repo}${branch ? ` (${branch})` : ""}`,
+        };
+      }
+
+      value = value.replace(/^github\.com\//i, "");
+      match = value.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+      if (match) {
+        const owner = match[1];
+        const repo = match[2].replace(/\.git$/i, "");
+        return {
+          input: `https://github.com/${owner}/${repo}`,
+          owner,
+          repo,
+          branch: "",
+          label: `${owner}/${repo}`,
+        };
+      }
+      return null;
+    };
+
+    const readSavedRepos = (): string[] => {
+      const prefix = `${COOKIE_NAME}=`;
+      for (const part of document.cookie.split("; ")) {
+        if (!part.startsWith(prefix)) continue;
+        try {
+          const parsed = JSON.parse(decodeURIComponent(part.slice(prefix.length)));
+          return Array.isArray(parsed)
+            ? parsed.filter((value): value is string => typeof value === "string")
+            : [];
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    };
+
+    const saveRepos = () => {
+      const encoded = encodeURIComponent(JSON.stringify(repositories.map((repo) => repo.input)));
+      document.cookie = `${COOKIE_NAME}=${encoded}; Max-Age=31536000; Path=/; SameSite=Lax`;
+    };
+
+    const renderRepoList = () => {
+      if (!repoListElement) return;
+      repoListElement.replaceChildren();
+      for (const repo of repositories) {
+        const chip = document.createElement("div");
+        chip.className = "ojuny-catalogue-repo-chip";
+        const label = document.createElement("span");
+        label.textContent = repo.label;
+        chip.append(label);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.dataset.removeRepo = repo.input;
+        remove.textContent = "Remove";
+        remove.setAttribute("aria-label", `Remove repository ${repo.label}`);
+        chip.append(remove);
+        repoListElement.append(chip);
+      }
+    };
+
+    const createCard = (patch: LivePatch, repo: Repository, branch: string): HTMLElement => {
+      const detailsUrl = `https://raw.githubusercontent.com/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}/${encodeURIComponent(branch)}/${encodeURIComponent(patch.id)}/metadata.md`;
+      const sourceUrl = `https://github.com/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}/blob/${encodeURIComponent(branch)}/${encodeURIComponent(patch.id)}/metadata.md`;
+
+      const article = document.createElement("article");
+      article.className = "ojuny-catalogue-card";
+      article.dataset.catalogueItem = "";
+      article.dataset.catalogueKind = "patches";
+      article.dataset.catalogueId = patch.id;
+      article.dataset.catalogueTags = patch.tags.join(",");
+      article.dataset.catalogueSearch = `${patch.id} ${patch.name} ${patch.description} ${patch.tags.join(" ")}`.toLowerCase();
+      article.dataset.catalogueRepo = repo.input;
+      article.dataset.catalogueDetailsUrl = detailsUrl;
+      article.dataset.catalogueSourceUrl = sourceUrl;
+
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "ojuny-catalogue-card-toggle";
+      toggle.dataset.catalogueToggle = "";
+      toggle.setAttribute("aria-haspopup", "dialog");
+
+      const head = document.createElement("span");
+      head.className = "ojuny-catalogue-card-head";
+      const kind = document.createElement("span");
+      kind.className = "ojuny-catalogue-tag";
+      kind.textContent = "Patch";
+      const version = document.createElement("span");
+      version.className = "ojuny-catalogue-version";
+      version.textContent = patch.version ? `v${patch.version}` : "";
+      head.append(kind, version);
+
+      const title = document.createElement("span");
+      title.className = "ojuny-catalogue-card-title";
+      title.textContent = patch.name;
+
+      const id = document.createElement("code");
+      id.className = "ojuny-catalogue-id";
+      id.textContent = patch.id;
+
+      const description = document.createElement("span");
+      description.className = "ojuny-catalogue-card-desc";
+      description.textContent = patch.description;
+
+      toggle.append(head, title, id, description);
+
+      if (patch.tags.length > 0) {
+        const tags = document.createElement("span");
+        tags.className = "ojuny-catalogue-card-tags";
+        for (const tag of patch.tags) {
+          const tagElement = document.createElement("span");
+          tagElement.className = "ojuny-catalogue-card-tag";
+          tagElement.textContent = tag;
+          tags.append(tagElement);
+        }
+        toggle.append(tags);
+      }
+
+      const hint = document.createElement("span");
+      hint.className = "ojuny-catalogue-expand-hint";
+      hint.textContent = "Open details and install steps";
+      toggle.append(hint);
+
+      const foot = document.createElement("div");
+      foot.className = "ojuny-catalogue-card-foot";
+      const install = document.createElement("code");
+      install.className = "ojuny-catalogue-install";
+      install.textContent = `ojuny-patches install ${patch.id}`;
+      foot.append(install);
+
+      article.append(toggle, foot);
+      return article;
+    };
+
+    const fetchRepoPatches = async (
+      repo: Repository,
+    ): Promise<{ branch: string; patches: LivePatch[] }> => {
+      const branches = repo.branch ? [repo.branch] : ["main", "master"];
+      let lastError: unknown = null;
+      for (const branch of branches) {
+        try {
+          const response = await fetch(
+            `https://raw.githubusercontent.com/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}/${encodeURIComponent(branch)}/CATALOGUE.md`,
+          );
+          if (!response.ok) {
+            lastError = new Error(`HTTP ${response.status}`);
+            continue;
+          }
+          const markdown = await response.text();
+          const patches = parseCatalogueMarkdown(markdown);
+          if (patches.length === 0) throw new Error("no patch rows found in CATALOGUE.md");
+          return { branch, patches };
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      if (lastError instanceof Error) throw lastError;
+      throw new Error("CATALOGUE.md was not found on main or master");
+    };
+
+    const addRepo = async (rawInput: string, persist: boolean): Promise<boolean> => {
+      const repository = normalizeRepoInput(rawInput);
+      if (!repository) {
+        setRepoStatus("Enter a GitHub repository as owner/repo or a full URL.", "error");
+        return false;
+      }
+
+      const key = `${repository.owner}/${repository.repo}`.toLowerCase();
+      if (key === officialPatchRepo) {
+        setRepoStatus("The official patch repository is already in the catalogue.", "error");
+        return false;
+      }
+      if (repositories.some((entry) => `${entry.owner}/${entry.repo}`.toLowerCase() === key)) {
+        setRepoStatus("That repository is already added to this view.", "error");
+        return false;
+      }
+
+      const grid = root.querySelector<HTMLElement>('[data-catalogue-grid="patches"]');
+      if (!grid) return false;
+
+      setRepoStatus(`Loading ${repository.label}...`, "loading");
+      try {
+        const data = await fetchRepoPatches(repository);
+        const loaded: Repository = { ...repository, branch: data.branch };
+        for (const patch of data.patches) {
+          grid.append(createCard(patch, loaded, data.branch));
+        }
+        repositories.push(loaded);
+        if (persist) saveRepos();
+        renderRepoList();
+        setRepoStatus(
+          `Added ${loaded.label} with ${data.patches.length} ${data.patches.length === 1 ? "patch" : "patches"}.`,
+          "ok",
+        );
+        applyFilters();
+        return true;
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "network error";
+        setRepoStatus(`Could not load ${repository.label}: ${reason}`, "error");
+        return false;
+      }
+    };
+
+    const removeRepo = (input: string) => {
+      const index = repositories.findIndex((repo) => repo.input === input);
+      if (index < 0) return;
+      const [repo] = repositories.splice(index, 1);
+      for (const item of getItems()) {
+        if (item.dataset.catalogueRepo === repo.input) item.remove();
+      }
+      saveRepos();
+      renderRepoList();
+      setRepoStatus(`Removed ${repo.label}.`, "ok");
+      applyFilters();
+    };
+
+    const copyText = async (text: string): Promise<boolean> => {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          // Fall through to the selection fallback.
+        }
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+      area.remove();
+      return copied;
+    };
+
+    root.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const toggle = target.closest<HTMLButtonElement>("[data-catalogue-toggle]");
+      if (toggle) {
+        const card = toggle.closest<HTMLElement>("[data-catalogue-item]");
+        if (card) openModal(card);
+        return;
+      }
+
+      const close = target.closest<HTMLButtonElement>("[data-catalogue-close]");
+      if (close) {
+        closeModal();
+        return;
+      }
+
+      if (overlay && event.target === overlay) {
+        closeModal();
+        return;
+      }
+
+      const copy = target.closest<HTMLButtonElement>("[data-copy-command]");
+      if (copy) {
+        const command = copy.dataset.copyCommand ?? "";
+        void copyText(command).then((copied) => {
+          const original = "Copy";
+          copy.textContent = copied ? "Copied" : "Copy failed";
+          window.setTimeout(() => {
+            copy.textContent = original;
+          }, 1500);
+        });
+        return;
+      }
+
+      const filter = target.closest<HTMLButtonElement>("[data-catalogue-filter]");
+      if (filter) {
+        activeKind = filter.dataset.catalogueFilter ?? "all";
+        applyFilters();
+        return;
+      }
+
+      const tagButton = target.closest<HTMLButtonElement>("[data-tag-button]");
+      if (tagButton) {
+        activeTag = tagButton.dataset.tag ?? "all";
+        applyFilters();
+        return;
+      }
+
+      const remove = target.closest<HTMLButtonElement>("[data-remove-repo]");
+      if (remove) {
+        removeRepo(remove.dataset.removeRepo ?? "");
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && overlay && !overlay.hidden) {
+        closeModal();
+      }
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        search = searchInput.value.trim().toLowerCase();
+        applyFilters();
+      });
+    }
+
+    if (repoForm && repoInput) {
+      repoForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = repoInput.value;
+        if (!value.trim()) return;
+        const submit = repoForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+        if (submit) submit.disabled = true;
+        repoForm.setAttribute("aria-busy", "true");
+        void addRepo(value, true).then((added) => {
+          if (submit) submit.disabled = false;
+          repoForm.removeAttribute("aria-busy");
+          if (added) repoInput.value = "";
+        });
+      });
+    }
+
+    applyFilters();
+    renderRepoList();
+    for (const saved of readSavedRepos()) {
+      void addRepo(saved, false);
+    }
+  }
+</script>
+
+<style is:global>
+  html.ojuny-catalogue-modal-open,
+  html.ojuny-catalogue-modal-open body {
+    overflow: hidden;
+  }
+
+  body:has(.ojuny-catalogue-page) .main-pane,
+  body:has(.ojuny-catalogue-page) .content-panel,
+  body:has(.ojuny-catalogue-page) .sl-container,
+  body:has(.ojuny-catalogue-page) .sl-markdown-content {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:has(.ojuny-catalogue-page) .content-panel {
+    border: 0;
+    background: transparent;
+  }
+
+  .sl-markdown-content > .ojuny-catalogue-page {
+    margin-top: 0;
+  }
+
+  .ojuny-catalogue-page {
+    padding: clamp(1rem, 2.5vw, 2rem);
+    color: var(--base05);
+  }
+
+  .ojuny-catalogue-page button,
+  .ojuny-catalogue-page article,
+  .ojuny-catalogue-page form,
+  .ojuny-catalogue-page input,
+  .ojuny-catalogue-page h1,
+  .ojuny-catalogue-page h2,
+  .ojuny-catalogue-page h3,
+  .ojuny-catalogue-page p {
+    margin-top: 0;
+  }
+
+  .ojuny-catalogue-page button,
+  .ojuny-catalogue-page article {
+    transform: none;
+  }
+
+  .ojuny-catalogue-hero {
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--base02);
+    border-radius: 0.5rem;
+    background: var(--base01);
+  }
+
+  .ojuny-catalogue-hero-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    max-width: none;
+  }
+
+  .ojuny-catalogue-kicker {
+    margin: 0;
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ojuny-catalogue-hero h1 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--base07);
+    font-size: 1.35rem;
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .ojuny-catalogue-lead {
+    flex: 1 1 28rem;
+    margin: 0;
+    color: var(--base04);
+    font-size: var(--sl-text-xs);
+    line-height: 1.45;
+  }
+
+  .ojuny-catalogue-unreleased {
+    flex-basis: 100%;
+    margin: 0;
+    padding: 0.25rem 0.45rem;
+    border-left: 2px solid var(--base09);
+    background: color-mix(in srgb, var(--base09) 8%, transparent);
+    color: var(--base05);
+    font-size: var(--sl-text-2xs);
+    line-height: 1.35;
+  }
+
+  .ojuny-catalogue-layout {
+    display: grid;
+    grid-template-columns: minmax(14.5rem, 18.5rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    margin-top: 0.75rem;
+  }
+
+  .ojuny-catalogue-sidebar {
+    position: sticky;
+    top: calc(var(--sl-nav-height, 4rem) + 0.75rem);
+    display: grid;
+    gap: 0.9rem;
+    height: min(78svh, 55rem);
+    padding: 1rem;
+    overflow-y: auto;
+    border: 1px solid var(--base02);
+    border-radius: 0.75rem;
+    background: var(--base01);
+    overscroll-behavior: contain;
+  }
+
+  .ojuny-catalogue-side-block {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .ojuny-catalogue-side-block + .ojuny-catalogue-side-block {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--base02);
+  }
+
+  .ojuny-catalogue-control-label {
+    display: block;
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ojuny-catalogue-controls input {
+    width: 100%;
+  }
+
+  .ojuny-catalogue-search {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .ojuny-catalogue-page input {
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--base03);
+    border-radius: 0.45rem;
+    background: var(--base00);
+    color: var(--base06);
+    font-family: var(--__sl-font);
+    font-size: var(--sl-text-sm);
+  }
+
+  .ojuny-catalogue-page input:focus-visible {
+    outline: 2px solid var(--base0d);
+    outline-offset: 2px;
+  }
+
+  .ojuny-catalogue-filters {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .ojuny-catalogue-filters button,
+  .ojuny-catalogue-tag-chip,
+  .ojuny-catalogue-repo-form button {
+    padding: 0.42rem 0.65rem;
+    border: 1px solid var(--base03);
+    border-radius: 0.4rem;
+    background: var(--base00);
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-xs);
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      color 150ms ease,
+      background 150ms ease;
+  }
+
+  .ojuny-catalogue-filters button {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: left;
+  }
+
+  .ojuny-catalogue-filters button span {
+    color: var(--base0d);
+  }
+
+  .ojuny-catalogue-filters button:hover,
+  .ojuny-catalogue-filters button.is-active,
+  .ojuny-catalogue-tag-chip:hover,
+  .ojuny-catalogue-tag-chip.is-active,
+  .ojuny-catalogue-repo-form button:hover {
+    border-color: var(--base0d);
+    background: color-mix(in srgb, var(--base0d) 12%, var(--base00));
+    color: var(--base0d);
+  }
+
+  .ojuny-catalogue-tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+  }
+
+  .ojuny-catalogue-tag-list > *,
+  .ojuny-catalogue-grid > * {
+    margin: 0 !important;
+  }
+
+  .ojuny-catalogue-tag-chip {
+    position: relative;
+    top: 0;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  .ojuny-catalogue-repo-panel {
+    gap: 0.6rem;
+  }
+
+  .ojuny-catalogue-repo-form {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .ojuny-catalogue-repo-form label {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .ojuny-catalogue-repo-form button {
+    justify-self: start;
+    border-radius: 0.45rem;
+    background: color-mix(in srgb, var(--base0d) 14%, var(--base00));
+    color: var(--base0d);
+  }
+
+  .ojuny-catalogue-repo-form button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+
+  .ojuny-catalogue-repo-hint,
+  .ojuny-catalogue-repo-status {
+    margin: 0;
+    color: var(--base04);
+    font-size: var(--sl-text-xs);
+    line-height: 1.45;
+  }
+
+  .ojuny-catalogue-repo-hint code {
+    font-size: 0.92em;
+  }
+
+  .ojuny-catalogue-repo-status[data-state="error"] {
+    color: var(--base08);
+  }
+
+  .ojuny-catalogue-repo-status[data-state="ok"] {
+    color: var(--base0b);
+  }
+
+  .ojuny-catalogue-repo-list {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .ojuny-catalogue-repo-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.3rem 0.45rem 0.3rem 0.6rem;
+    border: 1px solid var(--base03);
+    border-radius: 0.4rem;
+    background: var(--base00);
+    color: var(--base05);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    word-break: break-word;
+  }
+
+  .ojuny-catalogue-repo-chip button {
+    flex: none;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--base03);
+    border-radius: 0.3rem;
+    background: transparent;
+    color: var(--base04);
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+  }
+
+  .ojuny-catalogue-repo-chip button:hover {
+    border-color: var(--base08);
+    color: var(--base08);
+  }
+
+  .ojuny-catalogue-main {
+    min-width: 0;
+  }
+
+  .ojuny-catalogue-count {
+    margin: 0;
+    padding: 0.75rem 0.25rem 0;
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-xs);
+  }
+
+  .ojuny-catalogue-scroll {
+    height: min(78svh, 55rem);
+    padding: 0 0.65rem 0.75rem 0.25rem;
+    overflow-y: auto;
+    border: 1px solid var(--base02);
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--base01) 55%, transparent);
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .ojuny-catalogue-scroll:focus-visible {
+    outline: 2px solid var(--base0d);
+    outline-offset: 2px;
+  }
+
+  .ojuny-catalogue-group {
+    margin-top: 1rem;
+  }
+
+  .ojuny-catalogue-group[hidden],
+  .ojuny-catalogue-card[hidden],
+  .ojuny-catalogue-card [hidden] {
+    display: none !important;
+  }
+
+  .ojuny-catalogue-group-head {
+    padding: 0 0.25rem;
+  }
+
+  .ojuny-catalogue-group-head h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--base07);
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+  }
+
+  .ojuny-catalogue-group-head p {
+    margin: 0.35rem 0 0;
+    color: var(--base04);
+    font-size: var(--sl-text-sm);
+  }
+
+  .ojuny-catalogue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+
+  .ojuny-catalogue-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--base02);
+    border-radius: 0.65rem;
+    background: var(--base01);
+    transition: border-color 150ms ease;
+  }
+
+  .ojuny-catalogue-card:hover {
+    border-color: var(--base0d);
+  }
+
+  .ojuny-catalogue-card-toggle {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.9rem;
+    border: 0;
+    border-radius: 0.65rem 0.65rem 0 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .ojuny-catalogue-card-toggle:focus-visible {
+    outline: 2px solid var(--base0d);
+    outline-offset: -2px;
+  }
+
+  .ojuny-catalogue-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .ojuny-catalogue-tag {
+    padding: 0.12rem 0.42rem;
+    border: 1px solid var(--base03);
+    border-radius: 999px;
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .ojuny-catalogue-version {
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+  }
+
+  .ojuny-catalogue-card-title {
+    color: var(--base07);
+    font-size: 1.02rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .ojuny-catalogue-id {
+    align-self: flex-start;
+    padding: 0.12rem 0.38rem;
+    border-radius: 0.3rem;
+    background: var(--base00);
+    color: var(--base0b);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+  }
+
+  .ojuny-catalogue-card-desc {
+    color: var(--base04);
+    font-size: var(--sl-text-sm);
+    line-height: 1.5;
+  }
+
+  .ojuny-catalogue-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .ojuny-catalogue-card-tag {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--base02);
+    border-radius: 999px;
+    background: var(--base00);
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+  }
+
+  .ojuny-catalogue-deps {
+    color: var(--base04);
+    font-size: var(--sl-text-xs);
+    line-height: 1.4;
+  }
+
+  .ojuny-catalogue-expand-hint {
+    margin-top: 0.1rem;
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+  }
+
+  .ojuny-catalogue-card-foot {
+    padding: 0 0.9rem 0.9rem;
+  }
+
+  .ojuny-catalogue-install {
+    display: block;
+    padding: 0.4rem 0.5rem;
+    overflow-x: auto;
+    border: 1px solid var(--base02);
+    border-radius: 0.35rem;
+    background: var(--base00);
+    color: var(--base0c);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    white-space: nowrap;
+  }
+
+  .ojuny-catalogue-empty {
+    margin: 1.25rem 0 0;
+    padding: 0 0.25rem;
+    color: var(--base04);
+  }
+
+  .ojuny-catalogue-install-section {
+    margin-top: 1.75rem;
+    padding: 1.15rem;
+    border: 1px solid var(--base02);
+    border-radius: 0.75rem;
+    background: var(--base01);
+  }
+
+  .ojuny-catalogue-install-head h2 {
+    margin: 0.25rem 0 0;
+    padding: 0;
+    border: 0;
+    color: var(--base07);
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+  }
+
+  .ojuny-catalogue-install-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 0.85rem;
+  }
+
+  .ojuny-catalogue-install-card {
+    padding: 1rem;
+    border: 1px solid var(--base02);
+    border-radius: 0.6rem;
+    background: var(--base00);
+  }
+
+  .ojuny-catalogue-install-card h3 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--base06);
+    font-size: 1.05rem;
+  }
+
+  .ojuny-catalogue-install-card p {
+    margin: 0.6rem 0 0;
+    color: var(--base04);
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+  }
+
+  .ojuny-catalogue-install-card a {
+    color: var(--base0d);
+  }
+
+  .ojuny-catalogue-install-card pre {
+    margin: 0.6rem 0 0;
+    padding: 0.6rem 0.7rem;
+    overflow-x: auto;
+    border: 1px solid var(--base02);
+    border-radius: 0.4rem;
+    background: var(--base01);
+  }
+
+  .ojuny-catalogue-install-card code {
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-xs);
+  }
+
+  .ojuny-catalogue-install-card p code {
+    padding: 0.1rem 0.28rem;
+    border-radius: 0.25rem;
+    background: var(--base01);
+    color: var(--base0b);
+  }
+
+  .ojuny-catalogue-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    background: color-mix(in srgb, var(--base00) 70%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .ojuny-catalogue-overlay[hidden] {
+    display: none !important;
+  }
+
+  .ojuny-catalogue-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(58rem, 100%);
+    max-height: min(88svh, 52rem);
+    overflow: hidden;
+    border: 1px solid var(--base03);
+    border-radius: 0.75rem;
+    background: var(--base01);
+    color: var(--base05);
+    box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--base00) 65%, transparent);
+  }
+
+  .ojuny-catalogue-modal:focus-visible {
+    outline: 2px solid var(--base0d);
+    outline-offset: 2px;
+  }
+
+  .ojuny-catalogue-modal-head {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid var(--base02);
+    background: var(--base00);
+  }
+
+  .ojuny-catalogue-modal-heading {
+    min-width: 0;
+  }
+
+  .ojuny-catalogue-modal-heading h2 {
+    margin: 0.2rem 0 0;
+    padding: 0;
+    border: 0;
+    color: var(--base07);
+    font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+    line-height: 1.2;
+  }
+
+  .ojuny-catalogue-modal-heading .ojuny-catalogue-id {
+    display: inline-block;
+    margin-top: 0.4rem;
+  }
+
+  .ojuny-catalogue-close {
+    flex: none;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--base03);
+    border-radius: 0.4rem;
+    background: var(--base01);
+    color: var(--base05);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-xs);
+    cursor: pointer;
+  }
+
+  .ojuny-catalogue-close:hover,
+  .ojuny-catalogue-close:focus-visible {
+    border-color: var(--base0d);
+    color: var(--base0d);
+    outline: none;
+  }
+
+  .ojuny-catalogue-modal-body {
+    display: grid;
+    gap: 1.1rem;
+    padding: 1.1rem 1.15rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .ojuny-catalogue-modal-body h3 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--base07);
+    font-size: 1rem;
+  }
+
+  .ojuny-catalogue-install-steps {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .ojuny-catalogue-steps {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .ojuny-catalogue-steps li {
+    margin: 0;
+  }
+
+  .ojuny-catalogue-steps h4 {
+    margin: 0;
+    color: var(--base06);
+    font-size: 0.92rem;
+  }
+
+  .ojuny-catalogue-steps p {
+    margin: 0.2rem 0 0;
+    color: var(--base04);
+    font-size: var(--sl-text-sm);
+    line-height: 1.5;
+  }
+
+  .ojuny-catalogue-command {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    padding: 0.35rem 0.35rem 0.35rem 0.55rem;
+    border: 1px solid var(--base02);
+    border-radius: 0.4rem;
+    background: var(--base00);
+  }
+
+  .ojuny-catalogue-command code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    color: var(--base0c);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-xs);
+    white-space: nowrap;
+  }
+
+  .ojuny-catalogue-copy {
+    flex: none;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--base03);
+    border-radius: 0.3rem;
+    background: var(--base01);
+    color: var(--base0d);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    cursor: pointer;
+  }
+
+  .ojuny-catalogue-copy:hover,
+  .ojuny-catalogue-copy:focus-visible {
+    border-color: var(--base0d);
+    outline: none;
+  }
+
+  .ojuny-catalogue-modal-details {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--base02);
+  }
+
+  .ojuny-catalogue-markdown {
+    color: var(--base05);
+    font-size: var(--sl-text-sm);
+    line-height: 1.65;
+  }
+
+  .ojuny-catalogue-markdown :where(h1, h2, h3, h4) {
+    margin: 1rem 0 0.4rem;
+    padding: 0;
+    border: 0;
+    color: var(--base07);
+    line-height: 1.3;
+  }
+
+  .ojuny-catalogue-markdown h1 {
+    margin-top: 0;
+    font-size: 1.3rem;
+  }
+
+  .ojuny-catalogue-markdown h2 {
+    font-size: 1.1rem;
+  }
+
+  .ojuny-catalogue-markdown h3 {
+    font-size: 1rem;
+  }
+
+  .ojuny-catalogue-markdown p {
+    margin: 0.65rem 0 0;
+  }
+
+  .ojuny-catalogue-markdown ul,
+  .ojuny-catalogue-markdown ol {
+    margin: 0.6rem 0 0;
+    padding-left: 1.25rem;
+  }
+
+  .ojuny-catalogue-markdown li {
+    margin: 0.2rem 0 0;
+  }
+
+  .ojuny-catalogue-markdown code {
+    padding: 0.1rem 0.28rem;
+    border-radius: 0.25rem;
+    background: var(--base00);
+    color: var(--base0b);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.9em;
+  }
+
+  .ojuny-catalogue-markdown pre {
+    margin: 0.7rem 0 0;
+    padding: 0.7rem;
+    overflow-x: auto;
+    border: 1px solid var(--base02);
+    border-radius: 0.4rem;
+    background: var(--base00);
+  }
+
+  .ojuny-catalogue-markdown pre code {
+    padding: 0;
+    background: transparent;
+  }
+
+  .ojuny-catalogue-markdown a {
+    color: var(--base0d);
+  }
+
+  .ojuny-catalogue-details-loading,
+  .ojuny-catalogue-error {
+    margin: 0;
+    color: var(--base04);
+    font-size: var(--sl-text-sm);
+  }
+
+  .ojuny-catalogue-error {
+    color: var(--base08);
+  }
+
+  .ojuny-catalogue-modal-foot {
+    flex: none;
+    padding: 0.65rem 1.15rem;
+    border-top: 1px solid var(--base02);
+    background: var(--base00);
+    font-size: var(--sl-text-xs);
+  }
+
+  .ojuny-catalogue-modal-foot a {
+    color: var(--base0d);
+  }
+
+  @media (max-width: 62rem) {
+    .ojuny-catalogue-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .ojuny-catalogue-sidebar {
+      position: static;
+      height: auto;
+      max-height: min(60svh, 32rem);
+    }
+
+    .ojuny-catalogue-tag-list {
+      max-height: 9rem;
+      overflow-y: auto;
+    }
+  }
+
+  @media (max-width: 50rem) {
+    .ojuny-catalogue-install-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ojuny-catalogue-scroll {
+      height: min(68svh, 46rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ojuny-catalogue-card,
+    .ojuny-catalogue-filters button,
+    .ojuny-catalogue-tag-chip,
+    .ojuny-catalogue-repo-form button {
+      transition: none;
+    }
+  }
+</style>

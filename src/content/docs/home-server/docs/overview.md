@@ -1,52 +1,50 @@
 ---
 title: Home Server overview
-description: The headless home NAS and server template.
+description: The home server template, the modular server base, and the server-modules registry.
 sidebar:
   order: 1
 type: explanation
 audience: user
-appliesTo: ojuny-home-server-template
-source: ~/repos/ojuny-future-repos/ojuny-home-server-template/DRAFT.md
+appliesTo: ojuny-home-server-template, ojuny-modular-server, ojuny-server-modules, ojuny-home-server-installer
+source: ~/repos/homeserver/ojuny-modular-server/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Home Server is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Ojuny Home Server is the headless home NAS and server variant for Ojuny users. It is a complete NixOS flake with a web panel for configuration, and it offers the services a home network usually needs as an optional stack.
+Ojuny Home Server is the headless server line. It has two implemented shapes and one draft repository:
 
-That stack covers DNS, ad blocking, a reverse proxy, VPN, a build cache, media, file sharing and backup. The [services page](/home-server/docs/services/) lists each item and what it enables.
+- `ojuny-home-server-template` is a forkable NixOS server flake with the full optional stack: backup, databases, media, Hydra, and service pages.
+- `ojuny-modular-server` is the newer base server. It keeps the panel, dashboard, manual, theme, DNS, Caddy, LDAP, nix-connect, and mounts, turns Docker on as the engine, and installs optional services as thin pages from server-modules repositories.
+- `ojuny-server-modules` is the canonical module registry and engine: metadata, page templates, backend factories, catalogue, and the `server-modules` CLI.
+- `ojuny-home-server-installer` is draft scope only. Nothing is built there.
 
-## The appliance model
+## Base services
 
-Ojuny Home Server is appliance-like. You install the image, answer a few questions, and log in to the web panel. [Installation](/home-server/docs/installation/) describes that journey from the USB image to the panel login.
+Both server shapes start `nix-web-gui` as the web panel, Glance as the
+dashboard, a web manual, dnsmasq on port 53, Caddy as the reverse proxy,
+loopback OpenLDAP for service authentication, and nix-connect. The template also
+starts PostgreSQL and MariaDB; the modular server starts Docker instead.
 
-The required parts are narrow on purpose:
+## Web panel
 
-- Base NixOS system, networking and the firewall.
-- Web panel and dashboard, reachable by IP and port on first boot.
-- A first administrator account.
-- Updates and a service health page that only lists enabled services.
+`nix-web-gui` edits `@menu` pages and `@option` assignments in the flake. The
+panel binds on port 8787 with PAM authentication restricted to `wheel`. Saving
+updates the flake; a rebuild applies the change.
 
-Everything else is optional and disabled by default. After install the server does almost nothing until you turn services on from the web panel.
+## What is not built
 
-## Storage and clients
+There is no appliance ISO or raw disk image, no first-run browser wizard, no
+panel token, no pool creation, no factory reset, and no disk replacement flow.
+The draft installer describes those as intended future work.
 
-Storage is part of the server, with disk detection, pool creation and NFS exports. A generated patch lets an Ojuny desktop or server mount the shares over the local network and the VPN. [Storage and shares](/home-server/docs/storage/) covers that layout, and [recovery](/home-server/docs/recovery/) covers the failure paths.
+## Limits
 
-## Boundaries
-
-Ojuny Home Server is one home server, not a high-availability cluster. It has no GlusterFS, etcd, Patroni or Galera cluster support, and no public multi-tenant hosting.
-
-Automatic port forwarding is not part of the product. The VPN needs a forwarded port unless you choose an overlay that does not require one.
-
-Backup goes to a configured local target rather than a cloud provider by default. Disk hot-plug and enterprise storage certification are outside the product, and no data recovery from a failed disk is promised.
+One server, no high-availability cluster, no RAID/ZFS/Gluster pool management,
+no Samba shares, no public multi-tenant hosting, and no automatic VPN port
+forwarding.
 
 ## Next
 
-- [Installation](/home-server/docs/installation/)
-- [Configuration](/home-server/docs/configuration/)
-- [Requirements](/home-server/docs/requirements/)
-- [Services](/home-server/docs/services/)
-- [Storage and shares](/home-server/docs/storage/)
-- [Recovery](/home-server/docs/recovery/)
-- [Troubleshooting](/home-server/docs/troubleshooting/)
+Read [installation](/home-server/docs/installation/), then
+[services](/home-server/docs/services/) and [configuration](/home-server/docs/configuration/).

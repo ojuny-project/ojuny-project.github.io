@@ -147,6 +147,14 @@ metadata, and content. `patch-impermanence` is not in the registry; the nearest
 registry patch is `patch-home-snapshots`. Do not edit a pre-included copy only
 in the template.
 
+Each patch module follows the default shape: a
+`flake.modules.nixos.patch-<id>` wrapper with the enable toggle, annotation,
+backend imports and Home Manager shared-modules link, plus
+`flake.modules.nixos.<id>-backend` and
+`flake.modules.homeManager.<id>-backend` modules with `options = { ... };` and
+`config = { ... };` sections. Option assignments and `@option` annotations live
+in backend `config`, not in the wrapper.
+
 Additional patches are installed with `ojuny-patches install <id>`. The
 installed module lands in `modules/patches/` and is imported by `00-patches.nix`
 when `ojuny.patches` is enabled. There is no registry input; patches are local

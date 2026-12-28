@@ -1,59 +1,41 @@
 ---
 title: Console overview
-description: What Ojuny Console is, which repository does what, and how the session behaves.
+description: The living-room console template, its desktop session layer, and the draft installer.
 sidebar:
   order: 1
 type: explanation
 audience: user
-appliesTo: ojuny-console-template
-source: ~/repos/ojuny-future-repos/ojuny-console-template/DRAFT.md
+appliesTo: ojuny-console-template, ojuny-console-desktop, ojuny-console-installer
+source: ~/repos/console/ojuny-console-template/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Console is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Ojuny Console is the living-room edition of the Ojuny template. The machine behaves like a console first and a desktop second. It boots into Steam Big Picture Mode by default, can log in automatically, and still exposes a desktop target for management and non-Steam use.
+Ojuny Console is the living-room edition of Ojuny. It boots one account straight into a gamescope wrapper around `steam -steamos -pipewire-dmabuf -gamepadui`. There is no desktop session and no desktop target.
 
-The console targets a TV, a controller and a single local account. It is not a general desktop template with Steam added.
+## Repositories
 
-## The three repositories
+- `ojuny-console-template` is the implemented template: the account, console pages, Nix settings page, apps, casting, controllers, and theme.
+- `ojuny-console-desktop` is the implemented session layer: the `ojuny-console` session, dux greeter, optional Millennium theme, and shortcut reconciler.
+- `ojuny-console-installer` is draft scope only. It contains a README, a draft, and no installer code or media.
 
-| Repository | Role |
-| --- | --- |
-| `ojuny-console-template` | The forkable console system template: console account, session selection, console pages, patch switch |
-| `ojuny-console-desktop` | The session layer: gaming session, Millennium theme, settings frontend, non-Steam shortcut |
-| `ojuny-console-installer` | Install media that installs the Console template by default |
+## What it provides
 
-The template satisfies the minimum template requirements defined by `ojuny-minimal-template`. The generated hardware, host and user paths, the setup prompts, the installer injection, the patch switch and the settings annotation rules match the other templates.
+- A single `ojuny-console` session with Steam Big Picture under gamescope.
+- Auto-login to the console session, with the dux greeter when auto-login is off.
+- `nix-web-gui` enabled by default on port 8787 with PAM authentication restricted to `wheel`, and `nix-connect` enabled by default for LAN discovery and management.
+- Console pages for display, upscaling, input, audio, controllers, compatibility, capture, anti-cheat, web apps, non-Steam apps, phone connect, casting, Nix settings, system, mounts, and secure boot.
+- Optional Millennium theme, generated Steam cover art, replay capture, cast receivers, and non-Steam app shortcuts.
 
-## What the session layer provides
+## What it does not provide
 
-The session layer installs:
-
-- `ojuny-console.desktop`, with the session id `ojuny-console`.
-- A gamescope wrapper that runs `steam -steamos -pipewire-dmabuf -gamepadui`.
-- Millennium with a generated Big Picture theme, when it is enabled.
-- `ojuny-console-settings`, a GTK4 controller-first frontend over `nix-settings-backend`.
-- An idempotent non-Steam shortcut for the frontend in Steam's `shortcuts.vdf`.
-
-It exports a NixOS module, a Home Manager module and standalone packages. It does not contain a host, a user, an installer or an application catalog.
-
-## Steam keeps its own session entry
-
-The standard `steam.desktop` entry is never written, replaced or claimed. The console session is a separate file with its own session id. `programs.steam.gamescopeSession` is refused by an assertion because that option emits `steam.desktop` and claims the `steam` session id. The fix is to disable the option, not to rename the generated file.
-
-## Limits
-
-- HDR and VRR depend on the GPU, kernel, Mesa and the display.
-- Big Picture theming depends on Millennium and on Steam's internal class names, so a Steam update can break the theme or the injector.
-- There is no game compatibility guarantee, no Steam account handling and no hardware certification.
+- No desktop session or desktop target.
+- No local GTK settings frontend. `nix-web-gui` is the settings surface.
+- No installer ISO, unattended media, raw image, or first-boot pairing flow yet.
+- No multi-user console mode and no DRM circumvention.
 
 ## Next
 
-- [Installation](/console/docs/installation/)
-- [Configuration](/console/docs/configuration/)
-- [Requirements](/console/docs/requirements/)
-- [Sessions](/console/docs/sessions/)
-- [Controllers](/console/docs/controllers/)
-- [Steam](/console/docs/steam/)
-- [Troubleshooting](/console/docs/troubleshooting/)
+Read [installation](/console/docs/installation/), then
+[sessions](/console/docs/sessions/) and [configuration](/console/docs/configuration/).

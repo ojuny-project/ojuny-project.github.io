@@ -1,79 +1,47 @@
 ---
 title: Pro tools
-description: The Ojuny-specific tools included with Ojuny Pro.
+description: What the Pro draft expects from the shared Ojuny tools.
 sidebar:
   order: 8
 type: reference
 audience: user
-appliesTo: ojuny-pro-template
-source: ~/repos/ojuny-template/docs/00-overview.md
+appliesTo: ojuny-pro-template, ojuny-pro-desktop, ojuny-pro-installer
+source: ~/repos/pro/ojuny-pro-template/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Pro includes the Ojuny desktop tools, the command-line tools, and the Pro installer. The desktop changes to GNOME, but the tools that read and write the flake stay the same.
+No Pro-specific tool exists yet. The draft expects the shared Ojuny tooling to
+work with the Pro template once it is built.
 
-## Desktop tools
+## Expected compatibility
 
-### `nix-settings-gui`
+- The installer can install Pro through the generic template path and keeps its
+  own logic in the installer repositories.
+- The settings GUI reads Pro's `@menu` and `@option` pages once the template
+  declares them.
+- The CLI and lifecycle scripts consume the same generated module names as the
+  core template.
+- The patch switch follows the core template pattern; no Pro patch registry is
+  planned.
 
-Renders `@menu` and `@option` comments as an editable settings window. Each save writes the change back to the Nix source.
+## Planned installer media
 
-- [Site guide](/configuration/settings-gui/)
-- [Options reference](https://github.com/ojuny-project/nix-settings-gui/blob/main/OPTIONS.md)
+Attended online, attended offline, attended discovery, and unattended images are
+planned in `ojuny-pro-installer`. The draft says the terminal installer engine
+is reused, so no separate installer binary or settings client is planned.
 
-### `nix-regedit`
+## Shared Ojuny tools
 
-Presents a flake as a registry-editor tree. It edits the selected values in place.
+The desktop tools (`nix-settings-gui`, `nix-regedit`, `nix-shell-gui`,
+`simple-nix-update-gui`, `nix-cleaner`, `nix-cache-discovery`) and command-line
+tools (`ojuny`, `ojuny-patches`) exist in the shared repositories. Pro has not
+wired or packaged any of them yet.
 
-- [Options reference](https://github.com/ojuny-project/nix-regedit/blob/main/OPTIONS.md)
+## Not planned in the draft
 
-### `nix-shell-gui`
-
-Browses nixpkgs and launches a package with `nix run` or `nix shell`. The package is not installed.
-
-- [Options reference](https://github.com/ojuny-project/nix-shell-gui/blob/main/OPTIONS.md)
-
-### `simple-nix-update-gui`
-
-Checks whether the running system matches its remote flake. It starts a rebuild from the result and is not a package updater.
-
-- [Site guide](/configuration/updates/)
-- [Options reference](https://github.com/ojuny-project/simple-nix-update-gui/blob/main/OPTIONS.md)
-
-### `nix-cleaner`
-
-Groups store paths by package and shows garbage-collection roots. Cleaning runs through `pkexec` with a fresh scan check.
-
-- [Site guide](/configuration/updates/#garbage-collection-and-the-store)
-- [Options reference](https://github.com/ojuny-project/nix-cleaner/blob/main/OPTIONS.md)
-
-## Command-line tools
-
-### `ojuny`
-
-Wraps the tools that already own a feature: display, network, audio, media, flakes, services, and diagnostics. It does not store configuration or edit Nix files.
-
-- [Site guide](/cli/ojuny/)
-- [Options reference](https://github.com/ojuny-project/ojuny-cli/blob/main/docs/cli-reference.md)
-- [Manual](https://ojuny-project.github.io/ojuny-manual/usage/cli/)
-
-### `ojuny-patches`
-
-Manages git-backed patch repositories. Installing a patch copies one Nix module into the flake. It does not enable the patch or rebuild.
-
-- [Site guide](/cli/ojuny-patches/)
-- [Options reference](https://github.com/ojuny-project/ojuny-cli/blob/main/docs/patches.md)
-
-## Install tools
-
-### Pro installer
-
-The guided ISO, the unattended ISO, and the module path for an existing NixOS system. It presents the GNOME layout preset and the security choices.
-
-- [Installation](/pro/docs/installation/)
-- [GNOME presets](/pro/docs/gnome-presets/)
-- [Security](/pro/docs/security/)
-
-Nix Web GUI is not part of Pro. Pro has no remote management connection and no Fleet enrollment.
+- No Fleet enrollment or central management agent.
+- No custom Pro package repository.
+- No remote desktop listener by default.
+- No gaming or emulation stack.

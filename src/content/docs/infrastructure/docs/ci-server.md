@@ -1,111 +1,73 @@
 ---
 title: CI server
-description: One headless NixOS host running Hydra, a cache and a generated jobset.
+description: Hydra, the cache, nix-web-gui, nix-connect, storage, and operations.
 sidebar:
-  order: 7
+  order: 2
 type: explanation
-audience: operator
+audience: user
 appliesTo: ojuny-ci-server
-source: ~/repos/ojuny-ci-server/README.md; ~/repos/ojuny-ci-server/docs/jobs.md; ~/repos/ojuny-ci-server/docs/cache.md; ~/repos/ojuny-ci-server/docs/operations.md
+source: ~/repos/infra/ojuny-ci-server/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Infrastructure is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The CI server is a self-hostable, headless NixOS host. It runs Hydra and
-`nix-cache-discovery` on one machine, and you configure it with
-`nix-settings-gui` on a workstation before provisioning or updating it.
-
-The server has no graphical interface. A web GUI or SSH proxy for the settings
-GUI is out of scope, because either one turns a local edit into a remote
-privileged interface.
+`ojuny-ci-server` is a self-hosted, headless CI server on one NixOS host. It
+runs Hydra, nix-cache-discovery, nix-web-gui, and nix-connect, with PostgreSQL
+and a local Hydra builder.
 
 ## What it provides
 
-- Hydra with a declarative jobset generated from the flake settings.
-- `nix-cache-discovery` for the server store and LAN peers.
-- PostgreSQL for Hydra.
-- Optional extra filesystems for artifacts, release staging and archival.
-- Optional remote builders.
-- `nixos-anywhere`, existing-device and Proxmox install paths.
+- Hydra server on port 3000, queue runner on gRPC port 50051, and a local
+  builder with dynamic PSI scheduling.
+- A declarative jobset service that generates Hydra jobsets from the flake.
+- nix-cache-discovery on port 5055 as the LAN binary cache.
+- nix-web-gui on port 8787 with browser settings pages for repositories, Hydra,
+  builder, cache, storage, network, and nix-connect.
+- nix-connect on ports 5060 and 5061 for LAN discovery, pairing, install, and
+  updates.
+- PostgreSQL, queue reaper, store heal and verify timers, and optional extra
+  filesystems for artifacts.
+- An optional aarch64 builder VM, off by default.
+- Local setup, installer ISO, installer applets, Proxmox image, and deploy node
+  definitions.
 
-## Services
+## Deployment
 
-Four units carry the work. `hydra` serves the web interface on port 3000,
-`hydra-queue-runner` runs the builds, `nix-cache-discovery` serves the cache on
-port 5055, and `ojuny-ci-jobsets` creates the administrator, ensures the `ojuny`
-project and applies the declarative jobset. The jobsets service runs after Hydra
-and PostgreSQL, and its timer repeats the work daily.
+- `nix run .#setup` on the target prepares the host modules and offers a
+  rebuild.
+- nix-connect discovers and installs the flake over the LAN.
+- `prepare-repo` and `regenerate-hardware` are the installer-facing applets.
+- An ojuny-installer ISO can install the template.
+- `nix run .#proxmox-image -- --output result` builds a Proxmox image.
+- `nix run .#check` validates the template and flake checks.
 
-## Jobs
+The older custom `provision`, `install`, `remote-setup`, `remote-install`, and
+`prepare-remote-repository` scripts are removed.
 
-The jobset comes from `ci.jobs.*` and the repository list. The groups are checks,
-VM tests, ISOs, persistent image, reproducibility, acceptance and install
-report. Checks, VM tests and the install report are on by default; the other four
-are off.
+## Jobsets
 
-The standard repository list lives in `lib/jobsets.nix` and includes the Ojuny
-product repositories and `ojuny-ci-server`. Each jobset points at a flake and
-uses its `hydraJobs` output, and the jobset name is `<group>-<repository>`.
-[Configuration](/infrastructure/docs/configuration/) covers the settings that
-change the list.
+The standard list has 26 repositories. Each target produces a jobset named
+`<target>-<repository>`, or `aarch64-<target>-<repository>` for aarch64.
+Targets are build, checks, VM tests, ISOs, persistent image, reproducibility,
+acceptance, and install report. Build, checks, VM tests, and install report are
+on by default. Extra repository rows can test other repositories and revisions.
+`ojuny-pentest-server` is disabled by default because it has no flake yet.
 
 ## Cache
 
-The cache listens on `ci.cache.port`, default 5055, at
-`http://<ci.hostName>:5055`. On a LAN with discovery, clients usually do not need
-the URL. Discovery uses the connected subnet and the client allowlist by
-default, and `ci.cache.discovery.ranges` applies when automatic discovery is off.
-
-The cache is LAN-only by default and there is no project signing key. The module
-trusts local peers by network membership, and it never opens the port to internet
-addresses. After the local store and live LAN peers, `nix-cache-discovery` can
-proxy upstream caches, and the module defaults to `cache.nixos.org`.
-
-## Storage
-
-The server works on a single disk, with artifacts under
-`ci.storage.artifactsPath`, default `/var/lib/ojuny-ci/artifacts`. The Nix store
-and PostgreSQL stay on local block storage.
-
-Extra mounts are declared in `ci.storage.mounts`, with `path`, `device`,
-`fsType`, `options` and `enable`. GlusterFS, NFS, SMB and a second local disk all
-fit the same table, and network filesystems need `_netdev`. The module rejects
-network filesystems on `/nix`, `/var/lib/postgresql` and `/var/lib/hydra`.
+nix-cache-discovery serves the local store, discovers peers on the LAN, and
+falls back to public substituters. It listens on port 5055 and opens its firewall
+port through the cache options.
 
 ## Operations
 
-The server is a rolling flake, and the lock is the snapshot. Upgrade with
-`nix flake update` and `nix run .#install -- --target root@server`.
+Use nix-connect, a local rebuild, or `sudo ojuny rebuild` to apply changes. The
+queue reaper runs hourly, jobsets are refreshed daily, the store is healed every
+ten minutes and verified daily. There is no auto-update and no SSH proxy.
 
-Rollback uses a NixOS generation at the bootloader, or
-`sudo nixos-rebuild switch --rollback`. Back up the flake repository and its
-lock, the Hydra PostgreSQL database and the artifacts path if it is not already
-on redundant storage. Do not back up the Nix store, which is reproducible from
-the flake.
+## Limits
 
-`nix.gc` runs weekly and deletes generations older than 30 days. Adjust it in
-`modules/system.nix` if the ISO jobs need a longer window. There is no
-auto-update.
-
-## Health checks
-
-```console
-$ systemctl status hydra
-$ systemctl status nix-cache-discovery
-$ systemctl status ojuny-ci-jobsets
-$ curl http://<host>:3000
-$ curl http://<host>:5055/nix-cache-info
-```
-
-Logs come from `journalctl -u hydra -u hydra-queue-runner -u ojuny-ci-jobsets`
-and `journalctl -u nix-cache-discovery`.
-
-## Related pages
-
-- [Installation](/infrastructure/docs/installation/)
-- [Configuration](/infrastructure/docs/configuration/)
-- [Requirements](/infrastructure/docs/requirements/)
-- [Troubleshooting](/infrastructure/docs/troubleshooting/)
-- [Security](/infrastructure/docs/security/)
-- [CI workflows](/infrastructure/docs/ci-workflows/)
+Public Hydra is out of scope, the cache is LAN-only, and heavy checks are
+advisory. The minimum sizing in the repository docs is four CPU cores, 16 GiB
+RAM, and 256 GiB SSD.

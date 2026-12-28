@@ -5,69 +5,64 @@ sidebar:
   order: 9
 type: reference
 audience: user
-appliesTo: ojuny-home-server-template
-source: ~/repos/ojuny-future-repos/ojuny-home-server-template/DRAFT.md
+appliesTo: ojuny-home-server-template, ojuny-modular-server, ojuny-server-modules
+source: ~/repos/homeserver/ojuny-modular-server/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Home Server is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Home Server includes its own appliance panel, the workstation tools for editing the flake, and the installer. The GTK tools run on a workstation, not on the server.
-
 ## Server tools
 
-### Home Server panel
+### nix-web-gui
 
-The dashboard for enabled services, health, storage, network, and backup. It also drives service enable and disable, DNS, and the reverse proxy.
+The web panel for both server shapes. Template pages cover the full service
+stack; the modular server adds the Server modules page.
+
+- [Configuration](/home-server/docs/configuration/)
+- [Repository](https://github.com/ojuny-project/nix-web-gui)
+
+### nix-connect
+
+LAN discovery, pairing, install, and update service. It is enabled by default on
+both servers.
+
+- [Installation](/home-server/docs/installation/)
+
+### server-modules
+
+The CLI and settings widget for server modules. It lists, shows, previews,
+installs, ensures, reinstalls, and removes module pages from locked inputs, and
+checks for version drift.
 
 - [Services](/home-server/docs/services/)
-- [Storage](/home-server/docs/storage/)
+- [Repository](https://github.com/ojuny-project/ojuny-server-modules)
 
-### First-run wizard
+### ojuny and ojuny-patches
 
-Confirms the administrator, creates the first storage pool and share, and enables services one at a time.
+`ojuny-cli` is installed on both servers. The template also installs
+`ojuny-patches-cli`; the modular server ships `server-modules` instead.
 
-- [Installation](/home-server/docs/installation/)
-- [Recovery](/home-server/docs/recovery/)
+- [ojuny CLI](/cli/ojuny/)
+- [ojuny-patches CLI](/cli/ojuny-patches/)
 
-### `nix-cache-discovery`
+### ojuny-server and ojuny-cli helpers
 
-Runs a LAN binary-cache proxy for the home network. It discovers peers, serves the local store, and proxies paths it does not hold.
+The template installs `ojuny-server` helpers for Pi-hole, media, Grafana,
+qBittorrent, LDAP, and Nextcloud passwords. The modular server installs
+`ojuny-server` for account and service helpers.
 
-- [Site guide](/configuration/updates/#lan-cache)
-- [Options reference](https://github.com/ojuny-project/nix-cache-discovery/blob/main/OPTIONS.md)
+## Template apps
 
-## Desktop tools
-
-These tools run on the workstation that manages the server.
-
-### `nix-settings-gui`
-
-Renders `@menu` and `@option` comments as an editable settings window for the server flake.
-
-- [Site guide](/configuration/settings-gui/)
-- [Options reference](https://github.com/ojuny-project/nix-settings-gui/blob/main/OPTIONS.md)
-
-### `nix-shell-gui`
-
-Browses nixpkgs and launches a package with `nix run` or `nix shell` from the workstation.
-
-- [Options reference](https://github.com/ojuny-project/nix-shell-gui/blob/main/OPTIONS.md)
-
-### `simple-nix-update-gui`
-
-Checks whether the server flake matches its remote and starts a rebuild from the result.
-
-- [Site guide](/configuration/updates/)
-- [Options reference](https://github.com/ojuny-project/simple-nix-update-gui/blob/main/OPTIONS.md)
-
-## Install tools
-
-### Home Server installer
-
-The attended ISO, the unattended ISO, the raw disk image, and the module path for an existing NixOS system.
+Both server repositories expose `setup`, `check`, `generate-hw`, `generate-user`,
+`create-new-system`, `prepare-repo`, and `regenerate-hardware`.
 
 - [Installation](/home-server/docs/installation/)
-- [Storage](/home-server/docs/storage/)
+- [Template repository](https://github.com/ojuny-project/ojuny-home-server-template)
+- [Modular repository](https://github.com/ojuny-project/ojuny-modular-server)
 
-The server does not run a desktop, so the GTK tools are not installed on the appliance. Nix Web GUI is not the appliance panel and is not required.
+## Not included
+
+There is no appliance installer, first-run wizard, pool creation, factory
+reset, Samba share management, or backup module in the modular server. The
+`ojuny-home-server-installer` repository is draft scope only.

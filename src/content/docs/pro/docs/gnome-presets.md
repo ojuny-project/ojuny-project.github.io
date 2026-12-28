@@ -1,45 +1,48 @@
 ---
-title: GNOME layout presets
-description: The three Pro layout presets, what they change, and the extension policy behind them.
+title: Pro GNOME presets
+description: The three planned layout presets and the remaining open questions.
 sidebar:
-  order: 7
+  order: 4
 type: explanation
 audience: user
-appliesTo: ojuny-pro-desktop
-source: ~/repos/ojuny-future-repos/ojuny-pro-desktop/DRAFT.md
+appliesTo: ojuny-pro-desktop, ojuny-pro-template
+source: ~/repos/pro/ojuny-pro-desktop/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Ojuny Pro uses GNOME as its only desktop and provides three layout presets.
+The three layout presets are draft scope only. No preset files, dconf values, or
+tests exist yet.
 
-## The three presets
+## Planned presets
 
-| Preset | Layout |
-| --- | --- |
-| Default | Stock GNOME behavior with Ojuny branding and defaults |
-| Windows-like | Bottom panel, application menu, and a taskbar-style window list |
-| macOS-like | Top status bar and a bottom dock, with a global menu where the extension set supports it |
+- **Default**: stock GNOME behavior with Ojuny branding and defaults.
+- **Windows-like**: bottom panel, application menu, and a taskbar-style window
+  list.
+- **macOS-like**: top status bar, bottom dock, and a global menu if the
+  extension set supports it.
 
-Each preset is a complete, versioned set of GNOME settings and extension configuration.
+A preset is intended to be a complete, versioned set of GNOME settings and
+extension configuration. Presets must not change the application set, security
+baseline, or account model.
 
-## What a preset changes
+## Planned behavior
 
-A preset controls panel placement, dock behavior, overview behavior, and keybindings. It does not change the application set, the security baseline, or the account model.
+The draft intends presets to be selectable at install and changeable later from
+the settings GUI. The installer draft treats whether presets are fixed at
+install as an open question, so that behavior is not settled.
 
-## Selecting a preset
+## Planned tests
 
-The install flow asks for the preset after the template choice. It is also changeable from the settings GUI, on the desktop page.
+The desktop draft lists planned tests for evaluation of both modules, valid
+dconf values for each preset, a headless GNOME session, an extension allowlist
+with no unpinned source, and a rebuild that changes the session without a new
+account. None of these tests exists yet.
 
-## Extensions and GDM
+## Open questions
 
-GNOME extensions are limited to a reviewed allowlist. Extension sources are pinned in the flake, per-extension settings belong to the option surface, and the desktop check verifies that the allowlist contains no unpinned source. Arbitrary extension installation and a theme marketplace are out of scope.
-
-GDM is the display manager, with the same account and login contract as the core template. A Home Manager session entry may not be scanned by GDM, as documented for the core desktop. The NixOS module is the primary path.
-
-## Next
-
-- [Configure Pro](/pro/docs/configuration/)
-- [Security](/pro/docs/security/)
-- [Install Pro](/pro/docs/installation/)
+Whether the Windows-like and macOS-like layouts need extensions outside the
+GNOME core set, whether a preset is an extension set, a shell theme, or both,
+whether presets are shipped as data files or generated from Nix, and whether
+the nested runner is feasible for GNOME are unresolved.

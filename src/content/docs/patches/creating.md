@@ -61,42 +61,90 @@ is much simpler than maintaining a fork for one feature.
 
 ## Module shape
 
-The installed module must define `flake.modules.nixos.patch-<name>` or
-`flake.modules.homeManager.patch-<name>`. The attribute is the full `patch-`
-prefixed ID:
+The default patch module has one wrapper module and up to two backend modules:
+
+- `flake.modules.nixos.patch-<name>` is the wrapper. It declares only the
+  `ojuny.patch.<namespace>.enable` option, its `@option` annotation and
+  disabled default, conditionally imports the backends, and links the Home
+  Manager backend through `home-manager.sharedModules`.
+- `flake.modules.nixos.<name>-backend` and
+  `flake.modules.homeManager.<name>-backend` hold the implementation. Each has
+  an `options = { ... };` section for the patch's options and a
+  `config = { ... };` section for option assignments and gated install logic.
+  Use the exact `<name>-backend` binding names; leave the sections empty when a
+  backend has no work.
+
+`<namespace>` is the camelCase form of `<name>`; for example `my-patch` uses
+`myPatch`. Keep the `@menu` header before the first `flake.modules` binding and
+put `# @inputs` markers at the top of the file. The reference template is
+`templates/patch-template.nix` in the `ojuny-patches` registry.
 
 ```nix
-{ self, ... }:
+/*
+  @menu
+  displayname = "My patch";
+  icon = "application-x-executable-symbolic";
+  order = 100;
+  description = "Adds a small custom feature to the host.";
+  category = "Patches";
+  systems = [ "all" ];
+*/
+
+{ self, inputs, ... }:
+
 {
-  flake.modules.nixos.patch-distrobox =
-    { config, lib, ... }:
+  flake.modules.nixos.patch-my-patch =
+    args@{ config, lib, pkgs, options, ... }:
     {
-      options.ojuny.patch.distrobox.enable = lib.mkEnableOption "the Distrobox patch";
+      options = {
+        ojuny.patch.myPatch.enable = lib.mkEnableOption "the My patch patch";
+      };
 
-      # @option widget = "switch"; label = "Distrobox patch"; group = "Patches"; description = "Enable Podman and install Distrobox.";
-      config.ojuny.patch.distrobox.enable = false;
+      imports = [
+        (lib.mkIf (
+          config.ojuny.patch.myPatch.enable && (config.ojuny.patches or true)
+        ) (self.modules.nixos.my-patch-backend args))
+      ];
 
-      imports = [ self.modules.nixos.distrobox-backend ];
+      config = {
+        # @option widget = "switch"; label = "My patch"; group = "Patches"; description = "Enable the My patch patch.";
+        ojuny.patch.myPatch.enable = false;
+
+        home-manager.sharedModules = lib.mkIf (
+          config.ojuny.patch.myPatch.enable && (config.ojuny.patches or true)
+        ) [ self.modules.homeManager.my-patch-backend ];
+      };
     };
 
-  flake.modules.nixos.distrobox-backend =
-    { config, lib, pkgs, ... }:
-    let
-      active = config.ojuny.patch.distrobox.enable && (config.ojuny.patches or true);
-    in
+  flake.modules.nixos.my-patch-backend =
+    { config, lib, pkgs, options, ... }:
     {
-      config = lib.mkIf active {
-        environment.systemPackages = [ pkgs.distrobox ];
-      };
+      options = { };
+
+      config = { };
+    };
+
+  flake.modules.homeManager.my-patch-backend =
+    { config, lib, pkgs, osConfig ? { }, options, ... }:
+    {
+      options = { };
+
+      config = { };
     };
 }
 ```
 
-The installer rejects a module that defines neither attribute. The template
-imports every `patch-*` module while `ojuny.patches` is enabled, and it also
-gates Home Manager patch modules on the host's `ojuny.patches`. The
-`config.ojuny.patches or true` expression keeps the patch usable standalone,
-where the template option may not exist.
+The installer rejects a module that defines neither
+`flake.modules.nixos.patch-<name>` nor
+`flake.modules.homeManager.patch-<name>`. The template imports every `patch-*`
+module while `ojuny.patches` is enabled, and it also gates Home Manager patch
+modules on the host's `ojuny.patches`. The `config.ojuny.patches or true`
+expression keeps the patch usable standalone, where the template option may
+not exist. In a real patch, add custom options under
+`ojuny.patch.<namespace>.*` in the backend `options` section, and put option
+assignments and `@option` annotations in the backend `config` section. Do not
+put non-enable options, option assignments, or annotations in the wrapper
+`config`.
 
 ## Add options to the settings GUI
 
@@ -116,12 +164,17 @@ comments if you want it to appear in the GUI:
 
 The `@menu` header is file-level and must appear before the first
 `flake.modules.*` binding. `@option` binds to the assignment directly below it.
-Place annotated assignments directly in a module body, in a plain
-`config = { ... }` set, or in a `lib.mkIf`-wrapped set. Do not put them inside
-`lib.mkMerge`, a list literal, `map`, `forEach`, or `lib.optionalAttrs`; the
-scanner does not descend into those shapes. Inside an annotated submodule, an
-unannotated child is still rendered, so set `hidden = true` on that child when
-it must stay out of the GUI.
+In the default patch shape, the enable annotation lives above the enable
+assignment in the wrapper `config`. Every other annotated option assignment
+belongs in the matching backend `config = { ... };` set, next to the option it
+configures. Place annotated assignments directly in a plain `config = { ... }`
+set; a `lib.mkIf`-wrapped set is accepted, but keep controls that must remain
+editable directly in the plain set because annotations inside a conditional
+body can be dropped. Do not put them inside `lib.mkMerge`, a list literal,
+`map`, `forEach`, or `lib.optionalAttrs`; the scanner does not descend into
+those shapes. Inside an annotated submodule, an unannotated child is still
+rendered, so set `hidden = true` on that child when it must stay out of the
+GUI.
 
 Editor patches declare an off-by-default `defaultEditor` switch instead of
 writing `EDITOR` unconditionally. The template owns the global editor default

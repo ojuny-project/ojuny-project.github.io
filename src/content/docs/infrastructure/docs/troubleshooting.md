@@ -1,93 +1,61 @@
 ---
-title: CI server troubleshooting
-description: Diagnose Hydra, jobset, cache discovery, mount and provisioning failures.
+title: Infrastructure troubleshooting
+description: What to check when a build, cache, timer, or node fails.
 sidebar:
-  order: 5
+  order: 10
 type: how-to
-audience: operator
-appliesTo: ojuny-ci-server
-source: ~/repos/ojuny-ci-server/docs/troubleshooting.md
+audience: user
+appliesTo: ojuny-ci-server, ojuny-ci-workflows
+source: ~/repos/infra/ojuny-ci-server/docs/troubleshooting.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Infrastructure is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The failures below come from the server's troubleshooting page. Each one starts
-with the service or file that reports the problem, so start with the journal when
-the symptom is not listed here.
+## Hydra does not build
 
-## Hydra does not start
+- Check `systemctl status hydra-server hydra-queue-runner hydra-builder`.
+- Read the journals for those units.
+- Confirm the disk free floors and memory settings allow builds.
+- Check the jobset exists and its repository revision resolved.
 
-```console
-$ systemctl status hydra
-$ journalctl -u hydra -u postgresql
-```
+## Jobset is missing
 
-Check that PostgreSQL is running and that the Hydra database exists. A missing
-database or a stopped PostgreSQL unit keeps Hydra from serving on port 3000.
+The jobsets service runs daily. Trigger it manually or run the oneshot unit
+`ojuny-ci-jobsets`. Check the configured target toggles, standard repository
+list, and extra repository rows.
 
-## The jobset does not appear
+## The cache is unreachable
 
-```console
-$ systemctl status ojuny-ci-jobsets
-$ journalctl -u ojuny-ci-jobsets
-```
+- Confirm nix-cache-discovery is running on port 5055.
+- Check that the cache firewall option is enabled and the client is on a
+  private or link-local network range.
+- Check discovery ranges and peer availability.
 
-The service creates the admin user, the `ojuny` project and the declarative
-jobset. A failing `hydra-create-user` is a warning; a failing `psql` or
-`hydra-prepare-declarative-jobset` is an error. Read the journal line that names
-the command before changing the flake.
+## Web panel or nix-connect is unreachable
 
-## The jobset is stale
+- Confirm the service is enabled and listening on the server interface.
+- Check the firewall ports for 8787, 5060, and 5061.
+- Sign in to the panel with an account in the `wheel` group.
 
-The timer runs daily. Trigger the service manually:
+## A mount is rejected
 
-```console
-$ sudo systemctl start ojuny-ci-jobsets
-```
+Extra filesystems reject network filesystems on `/nix`, the PostgreSQL store,
+and the Hydra store. Use a local filesystem for those paths.
 
-The service also runs after Hydra and PostgreSQL at boot, so a settings change is
-picked up without a reboot once the timer fires.
+## An aarch64 build fails
 
-## The cache is not discovered
+Confirm `ci.jobs.systems.aarch64.enable` is on, the aarch64 builder guest is
+healthy, and the target files exist under the aarch64 CI directory. The guest
+needs the configured RAM and disk image.
 
-- Check that `ci.cache.port` is the same on every host.
-- Check that the hosts are on the same subnet or in `ci.cache.discovery.ranges`.
-- Check the firewall on `ci.network.interface`.
-- Run `curl http://<host>:5055/nix-cache-info` from a peer.
+## A rollout or update does not apply
 
-Discovery uses the connected subnet when `ci.cache.discovery.auto` is on, and
-the configured ranges when it is off. The port is opened to private, link-local
-and unique-local ranges only.
+There is no `provision` app or `ci.disk.device` option. Use the setup app,
+nix-connect, the installer ISO, or Proxmox, then rebuild. For generator updates,
+run `prepare-repo` or `regenerate-hardware`.
 
-## A mount fails
+## Heavy CI checks are skipped
 
-- Check `device`, `fsType` and `options`.
-- Network filesystems need `_netdev`.
-- The module rejects network filesystems on `/nix` and PostgreSQL.
-
-The storage table takes `path`, `device`, `fsType`, `options` and `enable`, and
-the options string is space-separated.
-
-## Settings do not appear in the GUI
-
-The `@option` comment must sit above an assignment in a plain attribute set or a
-`lib.mkIf` set. It cannot be inside `lib.mkMerge`, a list, `map` or `forEach`.
-The `options-coverage` check catches this shape, so run the check before
-deploying a page that lost controls.
-
-## Provision fails
-
-- Check SSH access to the target.
-- Check the disk name against `ci.disk.device`.
-- Use `--dry-run` to print the command.
-- Check the `nixos-anywhere` output for the failing phase.
-
-A disk mismatch aborts the run before anything is written, so read the printed
-disk first. The [installation page](/infrastructure/docs/installation/) lists the
-full sequence.
-
-## Next
-
-- [Requirements](/infrastructure/docs/requirements/)
-- [CI server](/infrastructure/docs/ci-server/)
+Heavy checks need KVM and the self-hosted runner. Without them the runner
+records a skip (exit code 4 when everything is skipped).

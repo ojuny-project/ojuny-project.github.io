@@ -28,6 +28,8 @@ const manualHref = current
 const toolsHref = current
   ? `${base}${current.slug}/docs/tools/`
   : "/tools/";
+const catalogueHref = `${base}catalogue/`;
+const patchCreatorHref = `${base}patch-creator/`;
 ---
 
 <div class="header">
@@ -38,6 +40,8 @@ const toolsHref = current
       <a href={docsHref}>Docs</a>
       <a href={manualHref}>Manual</a>
       <a href={toolsHref}>Tools</a>
+      <a href={catalogueHref}>Catalogue</a>
+      <a href={patchCreatorHref}>Patch Creator</a>
     </nav>
   </div>
   <div class="sl-flex print:hidden">

@@ -1,43 +1,58 @@
 ---
 title: Minimal configuration
-description: The generated modules, the generator apps, and how a fork changes the base system.
+description: The flake, apps, scripts, base options, and what the installer edits.
 sidebar:
-  order: 3
-type: how-to
-audience: user
-appliesTo: ojuny-minimal-template
-source: ~/repos/ojuny-future-repos/ojuny-minimal-template/DRAFT.md
+  order: 5
+type: reference
+audience: operator
+appliesTo: ojuny-minimal-template, ojuny-minimal-installer
+source: ~/repos/minimal/ojuny-minimal-template/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Minimal is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Minimal has no settings GUI, so configuration means editing the flake and running the generator scripts. The base system settings live in `modules/minimal-system.nix`, which holds the host imports, the base configuration, and the networking setup for the starter.
+## Base options
 
-## Generated files
+- `ojuny.repoPath` defaults to `repos/nix-flake` under the primary home.
+- `ojuny.primaryUser` defaults to `user`.
+- The host defaults to hostname `ojuny`, state version `26.11`, timezone UTC,
+  locale `en_US.UTF-8`, keymap `us`, NetworkManager, and flakes.
+- The default hardware module uses an ext4 root and GRUB.
+- The default user is `user` in `networkmanager` and `wheel`, with bash and a
+  locked password until setup or the installer replaces it.
 
-Three modules are generated rather than hand-written. `modules/00-hardware.nix` carries the hardware and bootloader settings, `modules/00-host.nix` registers the host, and `modules/00-user.nix` declares the user account. The setup app writes them, and the installer writes the same generated modules when it installs the bundled template. Hand-written pages are never edited by the installer.
+## Apps and scripts
 
-## Generators
+The template exposes seven apps per system: `setup`, `generate-hw`,
+`generate-user`, `create-new-system`, `prepare-repo`, `regenerate-hardware`, and
+`check`. The scripts directory has eight scripts: the four shell lifecycle
+scripts, `prepare-repo.py`, `regenerate-hardware.sh`, `check-template.py`, and
+`flake_structure.py`.
 
-For day to day work, the flake exposes `apps.setup` and three generator apps, and the repository keeps the matching shell scripts under `scripts/`. The generator apps are `apps.generate-hw`, `apps.generate-user`, and `apps.create-new-system`, and the scripts are `generate-hw.sh`, `generate-user.sh`, `create-new-system.sh`, and `setup.sh`.
+## Generated and edited files
 
-Each script owns one job: the hardware script writes the hardware module and `facter.json`, the user script writes the user module with a hashed password, and the host script sets the hostname and registers the host. The setup script runs the whole path, and it offers a rebuild instead of starting one.
+- `modules/00-hardware.nix`, `modules/00-host.nix`, and `modules/00-user.nix`
+  are generated or rewritten by setup and the installer.
+- `modules/facter.json` is generated and gitignored.
+- `modules/minimal-system.nix` is updated by `create-new-system.sh` and by the
+  installer's `flake_structure` helper for hostname, state version, and repo
+  path. Other hand-written pages are left alone.
 
-## Changing base settings
+## Installer editing
 
-Edit `modules/minimal-system.nix` for the hostname, locale, keymap, NetworkManager behaviour, and flake settings that the base system owns. Keep machine-specific values out of tracked files, because the template contract forbids personal names, hostnames, disk UUIDs, keys, and password hashes in them.
+When installing the embedded template or a URL template, the installer runs the
+template's `prepare-repo` app when present, or injects the System-screen values
+generically. System-screen account values apply to every install.
 
-## Adding features
+## Setup behavior
 
-Additions are ordinary NixOS modules under `modules/`, imported the way the starter imports its own files, and the starter has no settings GUI to annotate for. The contract binds the generated paths and the flake apps, not the shape of the pages a fork adds. A fork can add a desktop, a settings GUI, a patch switch, or a Home Manager input.
-
-The install and boot path must not depend on those additions, which is what makes the starter a valid template for any consuming installer, and a feature that cannot be removed without breaking the boot is outside the contract.
+`nix run .#setup` clones the fork, generates the three modules, and asks
+`Rebuild and reboot now?`. Answering yes runs `nixos-rebuild boot` and offers a
+reboot. The script does not start a rebuild without the prompt.
 
 ## Validation
 
-Run `nix run .#check` after a change, and add `-- --system` when the change touches the evaluated system. The command `nix flake check` runs the static check that CI uses. The template leaves a VM boot test and an installer-driven install to the consuming product.
-
-## Next
-
-For the next step, read the [template shape](/minimal/docs/template-shape/), then [troubleshooting](/minimal/docs/troubleshooting/), or finish with [limits](/minimal/docs/limits/).
+`nix run .#check` validates required files, module declarations, and hosts.
+`nix flake check` runs the static `checks.template`. CI runs the additional
+light, inventory, and installer checks.

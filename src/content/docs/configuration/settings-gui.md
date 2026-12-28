@@ -70,11 +70,14 @@ ojuny.style.palette = "everforest-dark-hard";
 ```
 
 The comment adds rendering metadata; it does not declare the option. The option
-must already exist in the module's option tree, declared at the top level of a
-module's `options` attribute. An optional feature uses a thin
-`flake.modules.nixos.patch-<id>` wrapper that declares the toggle and imports a
-permanent backend, which declares the feature's options and gates its `config`
-with `lib.mkIf`.
+must already exist in the module's option tree, declared inside the module's
+`options = { ... };` attribute. The default patch shape uses a thin
+`flake.modules.nixos.patch-<id>` wrapper that declares only the enable toggle,
+its annotation and the backend links. The
+`flake.modules.nixos.<id>-backend` and optional
+`flake.modules.homeManager.<id>-backend` modules declare the feature's options
+in `options = { ... };` and hold its annotated assignments and gated install
+logic in `config = { ... };`.
 
 An `@option` above an attribute set configures the whole subtree. Inside such a
 submodule, unannotated children are still scanned and rendered, so a child that

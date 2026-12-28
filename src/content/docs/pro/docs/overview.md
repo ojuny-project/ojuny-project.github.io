@@ -1,45 +1,55 @@
 ---
 title: Pro overview
-description: What Ojuny Pro is, who it targets, and how it relates to the core template.
+description: Draft scope for the workplace GNOME edition of Ojuny.
 sidebar:
   order: 1
 type: explanation
 audience: user
-appliesTo: ojuny-pro-template
-source: ~/repos/ojuny-future-repos/ojuny-pro-template/DRAFT.md
+appliesTo: ojuny-pro-template, ojuny-pro-desktop, ojuny-pro-installer
+source: ~/repos/pro/ojuny-pro-template/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Ojuny Pro is the workplace edition of the Ojuny template. It targets professional and workplace users rather than home, gaming, and development users. It uses GNOME instead of the MangoWM and Dux Modular Shell desktop.
+Ojuny Pro is planned as the workplace edition of Ojuny. Its three repositories
+currently contain only a README, a license, a gitignore, and a draft scope
+document. Nothing is built: there is no flake, GNOME module, preset, installer,
+ISO, or test.
 
-Security and a small trusted input set are first-class requirements in Pro. The template stays interchangeable with the regular `ojuny-template`, so the installer, the settings GUI, and the patch system consume it without product-specific forks of their own logic.
+## Draft scope
 
-## Repositories
+- **ojuny-pro-template**: a GNOME-only Ojuny template with GDM, three layout
+  presets, a reviewed extension allowlist, a readable security baseline, and
+  the same template contract and generated module paths as the core template.
+- **ojuny-pro-desktop**: a standalone GNOME desktop flake consumed by the
+  template, with layout presets, branding, security defaults, and an undecided
+  option namespace.
+- **ojuny-pro-installer**: a guided installer with attended online, offline,
+  discovery, and unattended media, reusing the terminal installer engine.
 
-Pro spans three repositories:
+## Security baseline in the draft
 
-- `ojuny-pro-template`: the forkable workplace system template.
-- `ojuny-pro-desktop`: the GNOME desktop layer, consumed by the template.
-- `ojuny-pro-installer`: the install media, which installs the Pro template by default.
+Nixpkgs stable targeting 26.11, trusted flake inputs, disk encryption offered at
+install, Secure Boot through the post-install path, firewall default deny, SSH
+off, no remote desktop listener, and one readable Security page. The draft
+leaves open whether Flatpak is allowed at all and whether the security page
+exposes a compliance report.
 
-## Who it targets
+## Boundaries
 
-Pro is built for a professional workstation. It keeps the core template shape: the same flake outputs, generated file paths, setup prompts, `@menu` and `@option` annotation rules, patch switch behavior, and installer injection interface.
+Pro is individualized in the draft: no Fleet enrollment, no shared control
+plane, no tenant wiring, and no general-purpose MDM claim. Fleet deploys its own
+integrated endpoint template instead.
 
-A host built from Pro is consumed by the installer, the CLI, and the lifecycle scripts without special cases. It is not consumed by Fleet.
+## Open questions
 
-## Pro is individualized
-
-Pro is individualized like the regular template. It is not fleet-managed and has no enrollment path of its own. Central management lives in `ojuny-fleet-controller` and `ojuny-fleet-manager`, and Fleet deploys its own integrated `ojuny-endpoint` template to managed devices.
-
-## Relationship to core Ojuny
-
-The core project's desktop remains MangoWM with Dux Modular Shell, and its scope document excludes alternate desktops for that line. Pro is a separate template line, and GNOME is its only desktop. The early COSMIC edition is not part of Pro.
+The desktop option namespace, whether the Windows-like and macOS-like presets
+need non-core extensions, the nested runner feasibility, whether presets are
+data or Nix, and who owns default applications are unresolved in the draft.
 
 ## Next
 
-- [Installation](/pro/docs/installation/)
-- [GNOME layout presets](/pro/docs/gnome-presets/)
-- [Security](/pro/docs/security/)
+Read [installation](/pro/docs/installation/),
+[configuration](/pro/docs/configuration/), and
+[GNOME presets](/pro/docs/gnome-presets/).

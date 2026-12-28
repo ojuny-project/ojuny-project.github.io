@@ -1,42 +1,72 @@
 ---
-title: Configuration
-description: The web panel, dashboard and account model.
+title: Home Server configuration
+description: How the web panel edits the flake and what the pages control.
 sidebar:
-  order: 3
-type: explanation
+  order: 6
+type: reference
 audience: operator
-appliesTo: ojuny-home-server-template
-source: ~/repos/ojuny-future-repos/ojuny-home-server-template/DRAFT.md
+appliesTo: ojuny-home-server-template, ojuny-modular-server
+source: ~/repos/homeserver/ojuny-home-server-template/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Home Server is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Configuration happens in the web panel rather than in the flake. The panel and dashboard are required parts of the server, reachable by IP and port on first boot, and [installation](/home-server/docs/installation/) ends at that panel login.
+## The panel edits the flake
 
-## The dashboard
+`nix-web-gui` reads the `@menu` and `@option` annotations in the server modules
+and writes changed assignments back into the Nix files. The flake remains the
+source of truth. Closing the page does not change the running system; the
+rebuild applies saved edits.
 
-The dashboard is one page that lists every enabled service and its status, with each entry linking to that service's own web panel. When DNS is enabled, each service gets a generated DNS name, and when DNS is off the link uses an IP and port instead. The dashboard also carries storage, network and backup health summaries.
+## Template pages
 
-A service toggle updates DNS and the proxy together when those services are enabled, and [services](/home-server/docs/services/) lists what each toggle covers.
+- Users, shared user settings, and service accounts.
+- Core system, updates, panel, dashboard, and theme.
+- Services: Docker, monitoring, Nextcloud, Collabora Office, Pi-hole, CVE, and
+  media services.
+- Storage: mounts, shares, and databases.
+- Network: interface, firewall, DNS, reverse proxy, and wg-portal VPN.
+- Media: downloads, stack, movies, shows, music, Jellyfin, and rescan.
+- Build: Hydra and cache discovery.
+- Backup: target, schedule, retention, and exclusions.
+- Extra daemons.
 
-## Updates and health
+## Modular server pages
 
-Updates and a service health page are required parts of the server, and the health page only lists services that are enabled, so a default install shows almost nothing.
+- Users and shared user settings.
+- Core system, panel, dashboard, theme, manual, and nix-connect.
+- Mounts, shares, and NFS.
+- Network, firewall, DNS, reverse proxy, and VPN.
+- Cache discovery.
+- Server modules.
 
-## Accounts
+The modular server has no database, backup, services, media, or Hydra pages in
+the base; those arrive as module pages installed under `modules/server/`.
 
-The authentication model is:
+## LDAP and authentication
 
-- Local accounts declared in Nix, shared across services where the service supports it.
-- The first administrator account created during setup.
-- Service accounts that are not login accounts.
-- No SSO, LDAP or Kerberos dependency.
-- No default password and no anonymous administrative access.
+Both servers run OpenLDAP on loopback for service authentication. Nextcloud,
+Grafana, Jellyfin, and wg-portal use it. The web panel and SSH authenticate
+against system accounts through PAM. There is no web SSO or Kerberos.
 
-Central authentication is not guaranteed for every service, and account handling can differ between services. Service accounts stay separate from login accounts by design.
+## Dashboard
 
-## Limits
+Glance lists the services registered in `ojuny.services` with links and health
+checks. It does not render storage, network, or backup summaries from the panel.
 
-The panel does not guarantee that every service can be configured from it. A factory reset and a disk replacement both preserve data disks by default, and [storage](/home-server/docs/storage/) states the confirmation rule that guards every destructive action.
+## Apply a change
 
+Save in the panel or edit the flake, then rebuild:
+
+```sh
+sudo nixos-rebuild boot --flake ~/repos/nix-flake#ojuny
+```
+
+## Server module configuration
+
+A module repository is a flake input with a `serverModules.repository.<name>`
+output. Enable the repository and set priorities on the Server modules page,
+then install or remove module pages with the widget or the `server-modules`
+CLI. Configuration changes never rewrite installed pages; use `reinstall` after
+confirming the overwrite.

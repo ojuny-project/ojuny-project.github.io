@@ -1,6 +1,5 @@
 ---
 import { variantBySlug } from "../../data/variants";
-import { schemeById } from "../../scripts/theme";
 
 interface Props {
   slug: string;
@@ -11,64 +10,759 @@ const variant = variantBySlug(slug);
 
 if (!variant) throw new Error(`Unknown Ojuny variant: ${slug}`);
 
-const scheme = schemeById(variant.defaultScheme);
 const base = import.meta.env.BASE_URL;
-const swatches = scheme
-  ? ["base08", "base0a", "base0b", "base0c", "base0d", "base0e"].map(
-      (key) => scheme.palette[key],
-    )
-  : [];
+const docHref = (page: string) => `${base}${slug}/docs/${page}/`;
 ---
 
-<section class="ojuny-variant-hero ojuny-hero-pro" aria-labelledby={`ojuny-variant-${slug}-title`}>
-  <div class="pro-frame">
-    <header class="pro-masthead">
-      <span class="pro-mark">Ojuny / Pro</span>
-      <span class="pro-edition">Workplace edition</span>
-    </header>
+<section class="ojuny-variant-hero ojuny-hero-pro not-content" aria-labelledby={`ojuny-variant-${slug}-title`}>
+  <div class="pro-hero">
+    <p class="pro-kicker">For the professional workplace</p>
 
-    <div class="pro-body">
-      <div class="pro-copy">
-        <p class="pro-kicker">For the professional workplace</p>
+    <h1 id={`ojuny-variant-${slug}-title`}>{variant.name}</h1>
 
-        <h1 id={`ojuny-variant-${slug}-title`}>{variant.name}</h1>
+    <p class="pro-tagline">{variant.tagline}</p>
+    <p class="pro-lead">{variant.description}</p>
 
-        <p class="pro-tagline">{variant.tagline}</p>
-        <p class="pro-lead">{variant.description}</p>
-
-        <div class="pro-actions">
-          <a class="pro-button" href={`${base}${slug}/docs/overview/`}>
-            Read the Pro documentation
-          </a>
-          <a class="pro-link" href={base}>Ojuny</a>
-        </div>
-      </div>
-
-      <aside class="pro-panel" aria-label="Pro profile">
-        <p class="pro-panel-label">Profile</p>
-
-        <dl class="pro-facts">
-          {variant.facts.map((fact) => (
-            <div>
-              <dt>Included</dt>
-              <dd>{fact}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div class="pro-scheme">
-          <span>Default scheme</span>
-          <strong>{scheme?.name ?? variant.defaultScheme}</strong>
-          <span class="ojuny-scheme-swatches" aria-hidden="true">
-            {swatches.map((color) => <span style={`--swatch: ${color}`}></span>)}
-          </span>
-        </div>
-
-        <a class="pro-panel-link" href={`${base}${slug}/docs/security/`}>
-          Security baseline
-          <span aria-hidden="true">→</span>
-        </a>
-      </aside>
+    <div class="pro-actions">
+      <a class="pro-button" href={docHref("overview")}>Read the Pro documentation</a>
+      <a class="pro-link" href={base}>Ojuny</a>
     </div>
   </div>
+
+  <div class="pro-spec">
+    <dl class="pro-facts">
+      {variant.facts.map((fact) => (
+        <div>
+          <dt>Included</dt>
+          <dd>{fact}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <a class="pro-spec-link" href={docHref("security")}>
+      Security baseline
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
 </section>
+
+<script>
+  const landing = document.querySelector('.ojuny-landing[data-variant="pro"]');
+  if (landing) {
+    landing.querySelectorAll('.ojuny-landing-section[data-section]').forEach((section) => {
+      const id = section.getAttribute('data-section');
+      if (id && !section.id) section.id = id;
+    });
+  }
+</script>
+
+<style is:global>
+  /* Pro: spacious monochrome product hero with a Fluent-grid editorial landing. */
+
+  .ojuny-hero-pro,
+  .ojuny-landing[data-variant="pro"] {
+    --pro-accent: var(--base0d);
+    --pro-rule: color-mix(in srgb, var(--base03) 30%, var(--base02));
+    --pro-rule-soft: color-mix(in srgb, var(--base03) 16%, var(--base02));
+    --pro-surface: color-mix(in srgb, var(--base01) 34%, var(--base00));
+    --pro-surface-soft: color-mix(in srgb, var(--base01) 20%, var(--base00));
+    --pro-muted: var(--ojuny-text-muted);
+    --pro-subtle: var(--ojuny-text-subtle);
+  }
+
+  .ojuny-hero-pro.ojuny-variant-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: calc(100svh - var(--sl-nav-height));
+    padding: 0;
+    overflow: visible;
+    border-bottom: 0;
+    background: var(--base00);
+    color: var(--base05);
+    font-family: var(--__sl-font);
+  }
+
+  /* Centered product hero */
+
+  .ojuny-hero-pro .pro-hero {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: clamp(4.5rem, 11vh, 8.5rem) clamp(1.25rem, 5vw, 4rem) clamp(3.5rem, 8vh, 6rem);
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  .ojuny-hero-pro .pro-kicker {
+    margin: 0;
+    color: var(--pro-accent);
+    font-size: 0.76rem;
+    font-weight: 650;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-pro .pro-hero h1 {
+    margin: clamp(0.35rem, 1.2vh, 0.9rem) 0 0;
+    color: var(--ojuny-strong);
+    font-family: var(--__sl-font);
+    font-size: clamp(6rem, 25vw, 19rem);
+    font-weight: 700;
+    letter-spacing: -0.065em;
+    line-height: 0.82;
+    text-wrap: balance;
+  }
+
+  .ojuny-hero-pro .pro-tagline {
+    max-width: 34rem;
+    margin: clamp(1.5rem, 3.5vh, 2.25rem) 0 0;
+    color: var(--ojuny-heading);
+    font-size: clamp(1.55rem, 3vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+
+  .ojuny-hero-pro .pro-lead {
+    max-width: 43rem;
+    margin: 1rem 0 0;
+    color: var(--pro-muted);
+    font-size: clamp(1rem, 1.3vw, 1.12rem);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .ojuny-hero-pro .pro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: clamp(2rem, 4.5vh, 2.75rem);
+  }
+
+  .ojuny-hero-pro .pro-actions a.pro-button,
+  .ojuny-hero-pro .pro-actions a.pro-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.85rem;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    font-family: var(--__sl-font);
+    font-size: 0.92rem;
+    font-weight: 650;
+    letter-spacing: -0.005em;
+    line-height: 1.2;
+    text-decoration: none;
+    box-shadow: none;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .ojuny-hero-pro .pro-actions a.pro-button {
+    border-color: var(--pro-accent);
+    background: var(--pro-accent);
+    color: var(--ojuny-on-accent);
+  }
+
+  .ojuny-hero-pro .pro-actions a.pro-button:hover {
+    border-color: color-mix(in srgb, var(--pro-accent) 86%, var(--base06));
+    background: color-mix(in srgb, var(--pro-accent) 86%, var(--base06));
+    color: var(--ojuny-on-accent);
+    box-shadow: none;
+    filter: none;
+  }
+
+  .ojuny-hero-pro .pro-actions a.pro-link {
+    border-color: var(--pro-rule);
+    background: transparent;
+    color: var(--base05);
+  }
+
+  .ojuny-hero-pro .pro-actions a.pro-link:hover {
+    border-color: var(--pro-accent);
+    background: color-mix(in srgb, var(--base01) 55%, transparent);
+    color: var(--ojuny-strong);
+    box-shadow: none;
+    filter: none;
+  }
+
+  /* Hairline spec strip */
+
+  .ojuny-hero-pro .pro-spec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    width: min(76rem, 100%);
+    margin-inline: auto;
+    padding: 0 clamp(1.25rem, 4vw, 3rem) clamp(1.75rem, 3.5vw, 2.5rem);
+    box-sizing: border-box;
+  }
+
+  .ojuny-hero-pro .pro-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+  }
+
+  .ojuny-hero-pro .pro-facts div {
+    min-width: 0;
+    padding: 1.15rem clamp(1rem, 2vw, 1.75rem) 0;
+    border-top: 1px solid var(--pro-rule);
+    border-left: 1px solid var(--pro-rule-soft);
+  }
+
+  .ojuny-hero-pro .pro-facts div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .ojuny-hero-pro .pro-facts dt {
+    margin: 0;
+    color: var(--pro-subtle);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-pro .pro-facts dd {
+    margin: 0.3rem 0 0;
+    color: var(--ojuny-heading);
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .ojuny-hero-pro a.pro-spec-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.15rem 0 0 clamp(1rem, 2vw, 1.75rem);
+    border-top: 1px solid var(--pro-rule);
+    border-left: 1px solid var(--pro-rule-soft);
+    color: var(--pro-accent);
+    font-size: 0.9rem;
+    font-weight: 650;
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 160ms ease;
+  }
+
+  .ojuny-hero-pro a.pro-spec-link span {
+    transition: transform 160ms ease;
+  }
+
+  .ojuny-hero-pro a.pro-spec-link:hover {
+    color: color-mix(in srgb, var(--pro-accent) 80%, var(--base06));
+    filter: none;
+  }
+
+  .ojuny-hero-pro a.pro-spec-link:hover span {
+    transform: translateX(3px);
+  }
+
+  .ojuny-hero-pro a:focus-visible,
+  .ojuny-landing[data-variant="pro"] a:focus-visible {
+    outline: 2px solid var(--base0d);
+    outline-offset: 3px;
+  }
+
+  /* Landing sections: editorial rhythm rather than a card grid */
+
+  .ojuny-landing[data-variant="pro"] {
+    background: var(--base00);
+    color: var(--base05);
+    font-family: var(--__sl-font);
+    border-top: 1px solid var(--pro-rule);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-section {
+    position: relative;
+    padding: clamp(4.75rem, 10vw, 8.5rem) clamp(1.25rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--pro-rule-soft);
+    background: var(--base00);
+    scroll-margin-top: calc(var(--sl-nav-height) + 3rem);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-kind-split {
+    background: var(--pro-surface);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-kind-links {
+    background: var(--pro-surface-soft);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-inner {
+    width: min(72rem, 100%);
+    margin-inline: auto;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-head {
+    max-width: 46rem;
+    margin-bottom: clamp(2.5rem, 5.5vw, 4rem);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-kicker {
+    margin: 0;
+    color: var(--pro-accent);
+    font-size: 0.74rem;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-head h2 {
+    margin: 0.8rem 0 0;
+    color: var(--ojuny-strong);
+    font-family: var(--__sl-font);
+    font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-lead {
+    max-width: 42rem;
+    margin: 1.1rem 0 0;
+    color: var(--pro-muted);
+    font-size: clamp(1rem, 1.35vw, 1.14rem);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .ojuny-landing[data-variant="pro"]
+    :is(
+      .ojuny-landing-column h3,
+      .ojuny-landing-card h3,
+      .ojuny-landing-steps h3,
+      .ojuny-landing-feature-list h3,
+      .ojuny-landing-doc h3
+    ) {
+    margin: 0;
+    color: var(--ojuny-heading);
+    font-family: var(--__sl-font);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-index {
+    color: var(--pro-accent);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: none;
+  }
+
+  /* Split: two editorial columns separated by a hairline */
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--pro-rule);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-column {
+    min-width: 0;
+    padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.25rem, 3.5vw, 3rem) 0 0;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-column + .ojuny-landing-column {
+    padding-right: 0;
+    padding-left: clamp(1.25rem, 3.5vw, 3rem);
+    border-left: 1px solid var(--pro-rule-soft);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-column h3 {
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-column-lead {
+    margin: 0.75rem 0 0;
+    color: var(--pro-muted);
+    font-size: 0.98rem;
+    line-height: 1.65;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-list {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-list li {
+    position: relative;
+    margin: 0;
+    padding: 0.9rem 0 0.9rem 1.2rem;
+    border-top: 1px solid var(--pro-rule-soft);
+    color: var(--pro-muted);
+    font-size: 0.97rem;
+    line-height: 1.55;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-list li:last-child {
+    border-bottom: 1px solid var(--pro-rule-soft);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-list li::before {
+    content: "";
+    position: absolute;
+    top: 1.55rem;
+    left: 0;
+    width: 0.5rem;
+    height: 1px;
+    border: 0;
+    border-radius: 0;
+    background: var(--pro-accent);
+    box-shadow: none;
+  }
+
+  /* Cards: spacious feature bands */
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-section .ojuny-landing-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--pro-rule);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-section .ojuny-landing-card {
+    display: grid;
+    grid-template-columns: 4rem minmax(10rem, 0.85fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: clamp(1.25rem, 3.5vw, 3rem);
+    padding: clamp(1.75rem, 3.2vw, 2.4rem) 0;
+    border: 0;
+    border-bottom: 1px solid var(--pro-rule-soft);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-card .ojuny-landing-index {
+    padding-top: 0.3rem;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-card h3 {
+    font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+    letter-spacing: -0.028em;
+    line-height: 1.2;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-card p {
+    max-width: 38rem;
+    margin: 0.15rem 0 0;
+    color: var(--pro-muted);
+    font-size: clamp(0.96rem, 1.15vw, 1.03rem);
+    line-height: 1.72;
+    text-wrap: pretty;
+  }
+
+  /* Steps and feature list: matching hairline rows */
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-steps,
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-feature-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--pro-rule);
+    list-style: none;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-steps li {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: clamp(1.25rem, 3.5vw, 3rem);
+    align-items: start;
+    padding: clamp(1.5rem, 2.8vw, 2rem) 0;
+    border-bottom: 1px solid var(--pro-rule-soft);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-steps .ojuny-landing-index {
+    padding-top: 0.3rem;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-steps li > div {
+    min-width: 0;
+    max-width: 46rem;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-steps h3 {
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-steps p {
+    margin: 0.5rem 0 0;
+    color: var(--pro-muted);
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-feature-list li {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.85fr) minmax(0, 1.35fr);
+    gap: clamp(1.25rem, 3.5vw, 3rem);
+    align-items: start;
+    padding: clamp(1.5rem, 2.8vw, 2rem) 0;
+    border-bottom: 1px solid var(--pro-rule-soft);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-feature-list h3 {
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-feature-list p {
+    margin: 0;
+    color: var(--pro-muted);
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+
+  /* Prose: a quiet centered callout between hairlines */
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-kind-prose .ojuny-landing-inner {
+    width: min(54rem, 100%);
+    text-align: center;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-kind-prose .ojuny-landing-head {
+    max-width: none;
+    margin-bottom: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-kind-prose .ojuny-landing-head h2 {
+    font-size: clamp(2.3rem, 4.8vw, 3.9rem);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-prose {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 45rem;
+    margin-inline: auto;
+    padding-top: clamp(1.75rem, 3vw, 2.4rem);
+    border-top: 1px solid var(--pro-rule);
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-prose p {
+    margin: 0;
+    color: var(--pro-muted);
+    font-size: clamp(1rem, 1.35vw, 1.14rem);
+    line-height: 1.78;
+    text-wrap: pretty;
+  }
+
+  /* Links: a precise hairline link table */
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-docs-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--pro-rule);
+  }
+
+  .ojuny-landing[data-variant="pro"] a.ojuny-landing-doc {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1.5fr) auto;
+    align-items: baseline;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding: clamp(1.25rem, 2.2vw, 1.6rem) 0;
+    border: 0;
+    border-bottom: 1px solid var(--pro-rule-soft);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: none;
+    transform: none;
+    transition: none;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-doc h3 {
+    font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+    transition: color 160ms ease;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-doc p {
+    margin: 0;
+    color: var(--pro-muted);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+    transition: color 160ms ease;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-card-link {
+    display: inline-flex;
+    align-items: center;
+    justify-self: end;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    color: var(--pro-accent);
+    font-size: 0.85rem;
+    font-weight: 650;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+
+  .ojuny-landing[data-variant="pro"] .ojuny-landing-card-link span {
+    transition: transform 160ms ease;
+  }
+
+  .ojuny-landing[data-variant="pro"] a.ojuny-landing-doc:hover {
+    border-color: var(--pro-rule-soft);
+    background: transparent;
+    filter: none;
+    transform: none;
+  }
+
+  .ojuny-landing[data-variant="pro"] a.ojuny-landing-doc:hover h3 {
+    color: var(--pro-accent);
+  }
+
+  .ojuny-landing[data-variant="pro"] a.ojuny-landing-doc:hover p {
+    color: var(--base05);
+  }
+
+  .ojuny-landing[data-variant="pro"] a.ojuny-landing-doc:hover .ojuny-landing-card-link span {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 60rem) {
+    .ojuny-hero-pro .pro-spec {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ojuny-hero-pro a.pro-spec-link {
+      justify-content: space-between;
+      padding: 1rem 0 0;
+      border-top: 1px solid var(--pro-rule-soft);
+      border-left: 0;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-column {
+      padding: 1.75rem 0 0;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-column + .ojuny-landing-column {
+      margin-top: 1.75rem;
+      padding: 1.75rem 0 0;
+      border-top: 1px solid var(--pro-rule-soft);
+      border-left: 0;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-section .ojuny-landing-card {
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+      gap: 0.65rem 1rem;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-card .ojuny-landing-index {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-card h3 {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-card p {
+      grid-column: 2;
+      grid-row: 2;
+      margin-top: 0;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-feature-list li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .ojuny-landing[data-variant="pro"] a.ojuny-landing-doc {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-card-link {
+      justify-self: start;
+      margin-top: 0.35rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .ojuny-hero-pro .pro-hero {
+      padding: 3.5rem 1.25rem 3rem;
+    }
+
+    .ojuny-hero-pro .pro-hero h1 {
+      font-size: clamp(5.5rem, 30vw, 9rem);
+    }
+
+    .ojuny-hero-pro .pro-facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ojuny-hero-pro .pro-facts div {
+      padding: 0.9rem 0;
+      border-left: 0;
+    }
+
+    .ojuny-hero-pro .pro-facts div:first-child {
+      padding-top: 1rem;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-section {
+      padding-inline: 1.25rem;
+    }
+
+    .ojuny-landing[data-variant="pro"] .ojuny-landing-steps li {
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ojuny-hero-pro *,
+    .ojuny-hero-pro *::before,
+    .ojuny-hero-pro *::after,
+    .ojuny-landing[data-variant="pro"] *,
+    .ojuny-landing[data-variant="pro"] *::before,
+    .ojuny-landing[data-variant="pro"] *::after {
+      animation: none !important;
+      scroll-behavior: auto !important;
+      transition: none !important;
+    }
+
+    .ojuny-hero-pro a.pro-spec-link:hover span,
+    .ojuny-landing[data-variant="pro"] a.ojuny-landing-doc:hover .ojuny-landing-card-link span {
+      transform: none;
+    }
+  }
+</style>

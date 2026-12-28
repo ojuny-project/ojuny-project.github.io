@@ -1,50 +1,52 @@
 ---
 title: Minimal requirements
-description: The build host, live installer, target disk, and firmware requirements for Minimal.
+description: Architectures, RAM, disk, USB, network, and encryption.
 sidebar:
-  order: 4
+  order: 6
 type: reference
 audience: user
 appliesTo: ojuny-minimal-template, ojuny-minimal-installer
-source: ~/repos/ojuny-future-repos/ojuny-minimal-installer/README.md
+source: ~/repos/minimal/ojuny-minimal-installer/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Minimal is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The requirements divide into what a build host needs, what the live installer needs, and what the target disk must offer. The template itself builds an `x86_64-linux` system and adds no requirement beyond Nix with flakes enabled.
+## Architecture
 
-## Build and install host
+- The installer and its ISO are `x86_64-linux` only.
+- The template builds `ojuny` for `x86_64-linux` and `ojuny-aarch64` for
+  `aarch64-linux`.
 
-| Requirement | Detail |
-| --- | --- |
-| Architecture | `x86_64-linux` with Nix and flakes enabled. |
-| Network | A wired connection on the machine that runs the installer, because `nixos-install` fetches the flake inputs. |
-| Memory | 3.5 GB on the machine that boots the ISO. The Welcome screen stops the installer below that figure. |
-| Target disk | 30 GB, which is also the minimum free region for an install alongside another system. |
-| Install media | An 8 GB USB key for the ISO, which is 1.39 GiB. |
+## Installer machine
+
+- Nix and flakes enabled on the host building the ISO.
+- At least 3.5 GB RAM for the live installer.
+- A target disk of at least 30 GiB.
+- An 8 GB USB key for the ISO.
+- A wired network connection.
+- BIOS or UEFI firmware; both boot paths are supported.
+
+## ISO variants
+
+- `ojuny-minimal-iso` is the online ISO.
+- `ojuny-minimal-iso-discovery` is the discovery ISO and uses LAN cache peers
+  before falling back to public substituters.
+- Both images are checked to stay under the size limit in the flake; the README
+  records the online image at about 1.39 GiB at the time of writing.
 
 ## Disk layout
 
-The planner works in sectors and supports two modes: erase the whole disk, or use the largest unallocated region of at least 30 GiB. It never shrinks a filesystem and never resizes NTFS, so a Windows partition is shrunk in Windows Disk Management before an install alongside it.
+The installer erases a whole disk or takes the largest free region of at least
+30 GiB. It creates a BIOS boot partition when needed, a 4 GiB ESP, optional
+swap, and a root filesystem in ext4, btrfs, xfs, or f2fs. Root can be wrapped in
+LUKS2 with the `cryptroot` mapper.
 
-| Role | Size | Type | Filesystem |
-| --- | --- | --- | --- |
-| `bios-boot` | 1 MiB | `EF02` | none |
-| `esp` | 4 GiB | `EF00` | vfat, mounted at `/boot` |
-| `swap` | none, 4 GiB, or RAM rounded up to GiB | `8200` | swap |
-| `root` | remainder, at least 20 GiB | `8300` | ext4, btrfs, xfs, or f2fs |
+The optional Home drive supports `none`, `reformat`, and `existing`. Reformat
+uses one partition and optional LUKS2 with the `crypthome` mapper. Existing
+mounts a supported unencrypted or LUKS2 partition without formatting it.
 
-Every partition starts and ends on a 2048-sector boundary, and the layout is checked against the region before anything is written. A region that cannot hold the fixed partitions plus a 20 GiB root stops with an error instead of leaving a half-written disk.
+## Not supported
 
-## Firmware
-
-UEFI installs systemd-boot with the ESP mounted at `/boot`, while BIOS installs GRUB on the target disk and a btrfs root also sets `fsIdentifier = "provided"` for the boot loader. Both firmwares use the same screens, and the firmware shown on the Disk screen comes from the live environment.
-
-## Encryption and swap
-
-LUKS2 can wrap the root partition only, and the mapper is always `cryptroot`, while swap can be omitted, fixed at 4 GiB, or sized to RAM rounded up to a GiB. Hibernate is not wired, so choosing suspend gives a swap partition with no resume, and the [limits page](/minimal/docs/limits/) covers what encryption does not reach.
-
-## Next
-
-For the next step, read [installation](/minimal/docs/installation/), then the [installer reference](/minimal/docs/installer/), or finish with [limits](/minimal/docs/limits/).
+Offline installs, Secure Boot enrollment, Wi-Fi configuration, NTFS resize or
+shrink, keeping an existing ESP, and swap hibernation integration.

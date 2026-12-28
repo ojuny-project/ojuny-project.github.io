@@ -12,7 +12,9 @@
     "check:variants": "node scripts/check-variants.mjs",
     "check:inventory": "node --test tests/compiler-builder/*.test.js",
     "test": "node --test tests/compiler-builder/*.test.js",
+    "test:layout": "node --test tests/layout/*.test.mjs",
     "update:base16": "node scripts/update-base16.mjs",
+    "update:patch-options": "node scripts/update-patch-options.mjs",
     "og": "node scripts/make-og.mjs",
     "wallpaper:preview": "node scripts/make-wallpaper-preview.mjs"
   },

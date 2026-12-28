@@ -1,41 +1,62 @@
 ---
 title: Minimal installation
-description: Install the Minimal template with the setup app or from the terminal installer ISO.
+description: The setup app, the two install media, and the installer app on an existing system.
 sidebar:
-  order: 2
+  order: 4
 type: how-to
 audience: user
-appliesTo: ojuny-minimal-template
-source: ~/repos/ojuny-future-repos/ojuny-minimal-template/README.md
+appliesTo: ojuny-minimal-template, ojuny-minimal-installer
+source: ~/repos/minimal/ojuny-minimal-installer/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Minimal is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The template installs in one of two ways: run the setup app from a fork on an existing NixOS system, or boot the terminal installer ISO and let it write the flake to a disk. Both paths end at a system that boots to a console login, because the starter ships no desktop session.
+## Setup app on an existing system
 
-## Set up a fork
+1. Fork `ojuny-minimal-template`.
+2. Run `nix run .#setup`.
+3. Enter the fork URL and pick a branch from the list or type another name.
+   Pass `--branch` or set `OJUNY_BRANCH` to skip the prompt.
+4. Choose a clone location. The script writes the hardware, host, and user
+   modules and updates the base configuration for the chosen host.
+5. Answer the rebuild prompt to run `nixos-rebuild boot` and optionally reboot.
 
-Run `nix run .#setup` from the repository root, and the app clones your fork, generates the hardware, user, and host modules, and offers a rebuild, so the machine data never has to be written by hand.
+## Install from the terminal ISO
 
-The setup app writes three generated modules under `modules/`, named `00-hardware.nix`, `00-host.nix`, and `00-user.nix`, and `minimal-system.nix` keeps the base configuration. Read [Configuration](/minimal/docs/configuration/) for the generator scripts behind them.
+Build `.#ojuny-minimal-iso` or `.#ojuny-minimal-iso-discovery`, write it to a
+USB key, and boot it. The TUI starts on the console; add `console=ttyS0` on a
+headless machine. Leave the repository URL empty to install the embedded
+Minimal template, or enter a fork URL and branch.
 
-## Check a fork first
+The online ISO builds with public caches and caps Nix parallelism from available
+memory. The discovery ISO runs `nix-cache-discovery` and uses LAN cache peers
+before falling back to public substituters.
 
-Run `nix run .#check` to verify the required module names, the required scripts, and at least one `nixosConfigurations` host before you install anything. Add `-- --system` to evaluate the system toplevel after the hardware module has been generated, or `-- --static` to skip Nix evaluation entirely.
+## Installer app on an existing NixOS system
 
-## Install from the ISO
+```sh
+nix run .#install
+```
 
-In the installer repository, `nix build .#ojuny-minimal-iso` produces the live ISO and leaves the image under `result/iso/`. The installer expects an 8 GB USB key, 3.5 GB of RAM on the target machine, a 30 GB target disk, and a wired network.
+The installer app runs the same TUI installer against a disk on the running
+machine. It installs the embedded template or a URL template; it does not
+deploy a local prepared flake in place.
 
-Boot the ISO and answer the screens, then confirm the summary. With an empty repository URL the installer writes the bundled `ojuny-minimal-template`, and any repository URL installs that fork instead, which is how the same ISO serves every Ojuny template.
+## Installed result
 
-On a headless machine, boot with `console=ttyS0`, because the installer runs on the console and the live image disables automatic getties. The [installer reference](/minimal/docs/installer/) lists every screen and key.
+The installed configuration is written to
+`/home/<user>/repos/nix-flake`, committed to git, and optionally given an
+origin. `~/ojuny-install.log` and `~/install-report.json` are copied into the
+installed system. The machine boots to a console login.
 
-## After installation
+## Second home drive
 
-The configuration is written to `/home/<user>/repos/nix-flake`, committed to git, and given an optional origin. The files `~/ojuny-install.log` and `~/install-report.json` are copied into the installed system, and the Finished screen shows the configuration path and the log location before reboot or power off.
+The Disk screen has an optional Home drive row: `none`, `reformat`, or
+`existing`. Reformat can wrap the home partition in LUKS2. Existing mounts a
+supported unencrypted or LUKS2 partition without formatting it.
 
-## Next
+## Requirements
 
-For the next step, read [requirements](/minimal/docs/requirements/), then [configuration](/minimal/docs/configuration/), or work through [troubleshooting](/minimal/docs/troubleshooting/) and [limits](/minimal/docs/limits/).
+3.5 GB RAM, a 30 GB target disk, an 8 GB USB key, and a wired network. The
+installer is `x86_64-linux`; the template also builds an `aarch64-linux` host.

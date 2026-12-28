@@ -1,36 +1,22 @@
 ---
-title: Configure Pro
-description: The Pro option surface, settings pages, and compatibility with the core template.
+title: Pro configuration
+description: Draft settings pages and the open option questions.
 sidebar:
   order: 3
 type: reference
-audience: user
-appliesTo: ojuny-pro-template
-source: ~/repos/ojuny-future-repos/ojuny-pro-desktop/DRAFT.md
+audience: operator
+appliesTo: ojuny-pro-template, ojuny-pro-desktop
+source: ~/repos/pro/ojuny-pro-template/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Pro configuration runs through one option surface, shared by the NixOS module and the Home Manager module.
+Nothing is implemented. The draft plans settings pages that follow the same
+`@menu` and `@option` annotation rules as the core template, but no Pro module
+or page file exists.
 
-## Option surface
-
-The surface covers:
-
-- Layout preset selection.
-- Dock and panel behavior, overview behavior, and workspace behavior.
-- Keybinding preset selection.
-- GDM and login behavior.
-- Theme, accent color, wallpaper, fonts, and cursor.
-- Reviewed extension enablement and per-extension settings.
-- Default browser and default applications owned by the desktop layer.
-- Lock screen and screen blanking policy.
-- Reduced animation and accessibility defaults.
-
-## Settings pages
-
-Pro groups its settings into these pages:
+## Planned page areas
 
 - Users and shared user settings.
 - GNOME desktop, layout preset, displays, input, and appearance.
@@ -38,20 +24,30 @@ Pro groups its settings into these pages:
 - Security baseline, firewall, disk encryption status, and update policy.
 - Networking, hardware report, boot, and recovery.
 
-Page files declare their own NixOS and Home Manager modules and carry `@menu` and `@option` comments. The settings GUI follows the import graph.
+## Planned desktop options
 
-## Presets and extensions
+The option namespace is undecided between `desktop.ojuny.pro.*` and
+`desktop.ojuny.gnome.*`. The draft intends one shared option surface for the
+NixOS and Home Manager modules covering:
 
-A layout preset is a complete, versioned set of GNOME settings and extension configuration. A preset can be selected at install and changed later on the desktop page. Presets do not change the application set, the security baseline, or the account model.
+- Layout preset selection.
+- Dock, panel, overview, and workspace behavior.
+- Keybinding presets.
+- GDM and login behavior.
+- Theme, accent color, wallpaper, fonts, and cursor.
+- Reviewed extension enablement and settings.
+- Default browser and default applications, whose ownership is an open question.
+- Lock screen, screen blanking, animation, and accessibility defaults.
 
-GNOME extensions are limited to a reviewed allowlist. Extension sources are pinned in the flake. Arbitrary extension installation and a theme marketplace are out of scope. See [GNOME layout presets](/pro/docs/gnome-presets/).
+## Compatibility target
 
-## Compatibility
+The template is planned to expose the same flake outputs, generated hardware,
+host, and user module paths, setup prompts, annotation rules, patch switch, and
+installer injection interface as the core template. The installer, settings GUI,
+CLI, and patch system should consume it without product-specific forks.
 
-Pro keeps the same top-level flake outputs, generated file paths, setup prompts and generator behavior, annotation rules, patch switch behavior, and installer injection interface as the core template. A host built from it is consumed by the installer, the CLI, and lifecycle scripts without special cases. Fleet is the exception: it does not consume Pro.
+## Not decided
 
-## Next
-
-- [GNOME layout presets](/pro/docs/gnome-presets/)
-- [Security](/pro/docs/security/)
-- [Pro overview](/pro/docs/overview/)
+Whether the desktop layer or template owns default applications, whether
+presets ship as data or generated Nix, and whether a nested runner is feasible
+for GNOME remain open in the draft.

@@ -1,76 +1,59 @@
 ---
 title: Console troubleshooting
-description: Failure cases for the console session, the recovery command, and which user services to inspect.
+description: What to check when the session, panel, controller, or capture does not behave.
 sidebar:
-  order: 5
+  order: 8
 type: how-to
-audience: operator
-appliesTo: ojuny-console-desktop
-source: ~/repos/ojuny-future-repos/ojuny-console-desktop/docs/recovery.md
+audience: user
+appliesTo: ojuny-console-template, ojuny-console-desktop
+source: ~/repos/console/ojuny-console-template/docs/troubleshooting.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Console is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The gaming session has five failure cases.
+## The session does not start
 
-## Failure cases
+1. Sign in from the greeter or switch to another TTY.
+2. Check the session journal and the desktop file under `/run/current-system/sw/share/wayland-sessions/ojuny-console.desktop`.
+3. Confirm gamescope and Steam are installed and unfree packages are allowed.
+4. Check that `programs.steam.gamescopeSession` is not enabled; the module refuses that combination.
 
-| Failure | Result | Recovery |
-| --- | --- | --- |
-| gamescope fails to start | Session exits non-zero | `session.recoveryCommand` runs, then the display manager returns |
-| Steam fails to start | gamescope exits non-zero | Same |
-| Steam exits normally | Session ends with status 0 | Display manager returns |
-| Millennium breaks Steam | Steam may exit or show a broken UI | Disable `millennium.enable`, rebuild, restart the session |
-| Theme enrollment fails | Steam starts with the default theme | `systemctl --user status ojuny-console-theme` |
+## Auto-login loops back into a failing session
 
-## Recovery command
+Set a recovery command on the Console page or turn auto-login off. An empty
+recovery command returns to the greeter. A failing command can loop while
+auto-login is on.
 
-`session.recoveryCommand` is a shell command run by the session wrapper after a non-zero exit. Leave it empty to let the display manager handle the return.
+## The browser panel is unreachable
 
-A useful command switches to the desktop target:
+- Confirm you are on the LAN and that `nix-web-gui` is enabled on the Nix
+  settings page.
+- Check port 8787 on the console host and the firewall entry.
+- Sign in with an account in the `wheel` group.
 
-```nix
-desktop.ojuny.console.session.recoveryCommand = "systemctl --user start graphical-session.target";
-```
+## A controller is not responding
 
-The exact command depends on how the desktop target is registered. The [sessions page](/console/docs/sessions/) covers the target and the auto-login interaction.
+- Pair it through Bluetooth, Blueman, or Steam Big Picture.
+- Check the Controllers page for Steam controller support, `xpadneo`, and extra
+  udev rules.
+- For phone input, confirm KDE Connect is enabled on the Phone connect page and
+  that the phone is on the same LAN.
 
-## Auto-login loop
+## Capture or casting fails
 
-With auto-login enabled and no recovery command, a failed session can return to the greeter and log in again. Disable auto-login while debugging:
+- Check the Capture page replay settings and the `~/Videos/ojuny-console`
+  directory.
+- Check that a cast receiver is enabled and the firewall ports are reachable.
+- Miracast and DRM-protected streams depend on the receiver and GPU.
 
-```nix
-desktop.ojuny.console.autoLogin.enable = false;
-```
+## Shortcuts do not appear in Big Picture
 
-## Manual checks
+The shortcut reconciler skips writes while Steam is running. Close Steam, then
+trigger the shortcut service or reload Big Picture. Confirm the shortcuts file
+under `~/.local/share/Steam/userdata/<id>/config/shortcuts.vdf` is writable.
 
-From a TTY or the desktop session, run:
+## Theme does not appear
 
-```sh
-systemctl --user status ojuny-console-theme
-systemctl --user status ojuny-console-shortcut
-journalctl --user -u ojuny-console-theme -b
-journalctl --user -u ojuny-console-shortcut -b
-ls ~/.steam/steam/millennium/themes
-cat ~/.config/millennium/config.json
-```
-
-Steam's own log is under `~/.steam/steam/logs/`.
-
-## Disable Millennium
-
-If Steam fails after a Steam update, turn off the overlay and rebuild:
-
-```nix
-desktop.ojuny.console.millennium.enable = false;
-```
-
-The session then uses `pkgs.steam` and the standard Steam UI. See [Steam](/console/docs/steam/) for what the theme and shortcut services write.
-
-## Next
-
-- [Sessions](/console/docs/sessions/)
-- [Steam state](/console/docs/steam/)
-- [Requirements](/console/docs/requirements/)
+The Millennium theme is off by default. Enable it in the desktop options,
+rebuild, and restart Steam. A user-selected Millennium theme is preserved.

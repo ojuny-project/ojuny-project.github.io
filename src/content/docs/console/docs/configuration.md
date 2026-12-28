@@ -1,101 +1,75 @@
 ---
 title: Console configuration
-description: The desktop.ojuny.console options, their defaults, and which module reads them.
+description: The console settings pages in nix-web-gui and the options behind them.
 sidebar:
-  order: 3
+  order: 6
 type: reference
 audience: operator
-appliesTo: ojuny-console-desktop
-source: ~/repos/ojuny-future-repos/ojuny-console-desktop/docs/options.md
+appliesTo: ojuny-console-template, ojuny-console-desktop
+source: ~/repos/console/ojuny-console-template/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Console is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Every option lives under `desktop.ojuny.console.*` and is shared by the NixOS and Home Manager modules. Defaults are listed with each option.
+The console template exposes its settings through `@menu` pages. `nix-web-gui`
+reads them and edits the annotated assignments in the flake. Save and let the
+rebuild apply the change.
 
-## Session
+## Pages
 
-| Option | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `enable` | bool | `false` | Install the console session layer |
-| `desktopSession` | string | `"ojuny"` | Session id of the desktop target |
-| `session.name` | string | `"ojuny-console"` | Wayland session id and desktop file name |
-| `session.steamArgs` | list of string | `[ "-steamos" "-pipewire-dmabuf" "-gamepadui" ]` | Arguments passed to Steam |
-| `session.extraGamescopeArgs` | list of string | `[ ]` | Extra gamescope arguments |
-| `session.recoveryCommand` | string | `""` | Command run when the gaming session exits non-zero |
-| `autoLogin.enable` | bool | `false` | Enable display manager auto-login, NixOS only |
-| `autoLogin.user` | null or string | `null` | Account used for auto-login |
+- **Console**: auto-login and the recovery command. The session itself is always
+  enabled.
+- **Display**: gamescope resolution, refresh rate, HDR, VRR, framerate limit,
+  orientation, fullscreen behavior, scaling, and quality options.
+- **Upscaling**: scaler, filter, FSR, NIS, SGSR, and sharpness.
+- **Input**: gamescope touch mode, XKB keyboard layout, mouse sensitivity, and
+  cursor behavior.
+- **Audio**: PipeWire, sample rate, quantum, JACK, and the selected sink and
+  channel layout.
+- **Controllers**: Steam controller support, xpadneo, Steam Input on Wayland,
+  and extra udev rules.
+- **Theme**: Stylix palette, polarity, and wallpaper preset.
+- **Compatibility**: Proton GE, Proton-CachyOS, DXVK-Sarek, GameMode, and
+  firewall entries for Remote Play, LAN transfers, and servers.
+- **Capture**: replay buffer, buffer length, save directory, and screenshot or
+  replay commands.
+- **Anti-cheat**: runtime preparation, user namespaces, 32-bit graphics, map
+  count, EACv2 specialisation, and Proton logging.
+- **Applications**: Installed applications, Web apps, Non-Steam apps, Phone
+  connect, and Casting receiver.
+- **Nix settings**: nix-connect, nix-web-gui, LAN cache, and Nix daemon
+  settings. The panel and nix-connect are on by default.
+- **System**: System, Networking, Bluetooth, Graphics, Hardware profile, Power,
+  Mounts, and Secure Boot.
 
-The module always uses `ojuny-console.desktop`. It never writes, replaces or claims `steam.desktop`, and `programs.steam.gamescopeSession` is refused by an assertion for the same reason. The `desktopSession` value names a session that this repository does not create. The console template supplies it, usually from `ojuny-desktop`.
+## Desktop options
 
-## Steam
+The session layer declares its options under `desktop.ojuny.console.*`:
 
-| Option | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `steam.package` | null or package | `null` | Steam package. Null selects `millennium-steam` when Millennium is enabled, otherwise `pkgs.steam` |
-| `steam.extraArgs` | list of string | `[ ]` | Extra Steam arguments appended to `session.steamArgs` |
-| `steam.extraCompatPackages` | list of package | `[ ]` | Additional compatibility tools |
-| `steam.remotePlay` | bool | `false` | Open the Steam Remote Play firewall ports |
+- `enable`, `session.name`, `steamArgs`, `extraGamescopeArgs`,
+  `recoveryCommand`, `autoLogin.enable`, and `autoLogin.user`.
+- `steam.*` for the Steam package, extra arguments, compatibility packages, and
+  Remote Play.
+- `display.*` for HDR, VRR, resolution, refresh, scaler, filter, sharpness,
+  framerate limit, fullscreen, orientation, and HDR ITM settings.
+- `audio.sink` and `audio.channelLayout`.
+- `input.*` for `steamHardware`, udev rules, touch mode, XKB settings, mouse
+  sensitivity, cursor grab, and extest.
+- `power.*` for idle action, idle delay, and the lid switch.
+- `millennium.*` for the optional theme.
 
-## Display
+## What is not a setting
 
-| Option | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `display.hdr` | bool | `false` | Add `--hdr-enabled` to gamescope |
-| `display.vrr` | bool | `false` | Add `--adaptive-sync` to gamescope |
-| `display.width` | null or int | `null` | Add `-W`. Null uses the display mode |
-| `display.height` | null or int | `null` | Add `-H` |
-| `display.refresh` | null or int | `null` | Add `-r` |
+There is no `settings.*` frontend namespace and no `shortcut.*` background
+service option. The removed GTK frontend and its options are not part of the
+current module. There is no desktop-target option either.
 
-These options only pass gamescope flags. HDR and VRR depend on the GPU, kernel, Mesa and the display.
+## Apply a change
 
-## Audio and input
+Save from the panel, or edit the flake and rebuild:
 
-| Option | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `audio.sink` | null or string | `null` | Exported as `PULSE_SINK` |
-| `audio.channelLayout` | null or string | `null` | Exported as `PULSE_CHANNEL_MAP` |
-| `input.steamHardware` | bool | `true` | Enable `hardware.steam-hardware` |
-| `input.extraUdevRules` | lines | `""` | Additional udev rules |
-
-## Power
-
-| Option | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `power.idleAction` | null or enum | `"ignore"` | Logind idle action |
-| `power.idleDelay` | int | `300` | Seconds before the idle action runs |
-| `power.lidSwitch` | enum | `"ignore"` | Logind lid switch action |
-
-Power options are NixOS only. Home Manager ignores them.
-
-## Millennium
-
-| Option | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `millennium.enable` | bool | `false` | Apply the Millennium overlay and use `millennium-steam` |
-| `millennium.theme` | bool | `true` | Install and enroll the generated Big Picture theme |
-| `millennium.name` | string | `"ojuny-console"` | Theme directory name and `themes.activeTheme` value |
-| `millennium.accent` | null or string | `null` | CSS accent. Null uses base0D |
-
-The theme is generated from the Stylix palette when Stylix is imported, and from the built-in Tokyo Night palette otherwise. A Steam update can break the theme or the injector, so `millennium.enable = false` is the recovery switch. See [Steam](/console/docs/steam/) for the files this writes.
-
-## Settings frontend
-
-| Option | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `settings.enable` | bool | `false` | Install the console settings frontend |
-| `settings.root` | null or string | `null` | Flake or configuration directory the frontend edits. The Steam shortcut requires it |
-| `settings.applyCommand` | null or string | `null` | Command run after saving. Null leaves the rebuild to the user |
-| `settings.package` | null or package | `null` | Override the frontend package |
-| `shortcut.enable` | bool | `true` | Add the frontend as a non-Steam shortcut |
-| `shortcut.name` | string | `"Ojuny Settings"` | Library name of the shortcut |
-
-`settings.applyCommand` is not privileged. Use a polkit-backed helper in the template if the console account should rebuild without a password.
-
-## Next
-
-- [Sessions](/console/docs/sessions/)
-- [Controllers](/console/docs/controllers/)
-- [Steam state](/console/docs/steam/)
-- [Troubleshooting](/console/docs/troubleshooting/)
+```sh
+nix flake check
+sudo nixos-rebuild boot --flake ~/repos/nix-flake#ojuny
+```

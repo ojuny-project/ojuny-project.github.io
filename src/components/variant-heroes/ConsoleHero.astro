@@ -1,6 +1,6 @@
 ---
 import { variantBySlug } from "../../data/variants";
-import { schemeById } from "../../scripts/theme";
+import { VARIANT_CONTENT } from "../../data/variant-content";
 
 interface Props {
   slug: string;
@@ -11,57 +11,1247 @@ const variant = variantBySlug(slug);
 
 if (!variant) throw new Error(`Unknown Ojuny variant: ${slug}`);
 
-const scheme = schemeById(variant.defaultScheme);
 const base = import.meta.env.BASE_URL;
-const swatches = scheme
-  ? ["base08", "base0a", "base0b", "base0c", "base0d", "base0e"].map(
-      (key) => scheme.palette[key],
-    )
-  : [];
+
+const consoleContent = VARIANT_CONTENT[slug];
+const shelfSection = consoleContent?.sections.find((section) => section.id === "docs");
+const shelfItems = shelfSection?.items ?? [];
 ---
 
 <section
-  class="ojuny-variant-hero ojuny-hero-console"
+  class="ojuny-variant-hero ojuny-hero-console not-content"
   aria-labelledby={`ojuny-variant-${slug}-title`}
 >
-  <div class="console-screen">
-    <div class="console-glow" aria-hidden="true"></div>
+  <div class="console-hero">
+    <header class="console-hero-banner">
+      <div class="console-hero-copy">
+        <h1 id={`ojuny-variant-${slug}-title`}>{variant.name}</h1>
 
-    <div class="console-content">
-      <span class="console-badge">Living room edition</span>
+        <p class="console-hero-tagline">{variant.tagline}</p>
+        <p class="console-hero-lead">{variant.description}</p>
 
-      <h1 id={`ojuny-variant-${slug}-title`}>{variant.name}</h1>
+        <ul class="console-hero-capsules" aria-label="Console highlights">
+          {variant.facts.map((fact) => <li>{fact}</li>)}
+        </ul>
 
-      <p class="console-tagline">{variant.tagline}</p>
-      <p class="console-lead">{variant.description}</p>
-
-      <div class="console-actions">
-        <a class="console-button" href={`${base}${slug}/docs/overview/`}>
-          Open the manual
-        </a>
-        <a class="console-button ghost" href={base}>
-          Ojuny
-        </a>
+        <div class="console-hero-actions">
+          <a class="console-hero-button console-hero-button-primary" href={`${base}${slug}/docs/overview/`}>
+            Open the manual
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="console-hero-button console-hero-button-secondary" href={base}>Ojuny</a>
+        </div>
       </div>
 
-      <dl class="console-stats">
-        {variant.facts.map((fact, index) => (
-          <div>
-            <dt>{String(index + 1).padStart(2, "0")}</dt>
-            <dd>{fact}</dd>
+      <div class="console-hero-art" aria-hidden="true">
+        <div class="console-hero-tv">
+          <div class="console-hero-tv-screen">
+            <span class="console-hero-tv-sun"></span>
+            <span class="console-hero-tv-ridge console-hero-tv-ridge-back"></span>
+            <span class="console-hero-tv-ridge console-hero-tv-ridge-front"></span>
           </div>
-        ))}
-      </dl>
-    </div>
-
-    <footer class="console-foot">
-      <div class="console-scheme">
-        <span>Default scheme</span>
-        <strong>{scheme?.name ?? variant.defaultScheme}</strong>
-        <span class="ojuny-scheme-swatches" aria-hidden="true">
-          {swatches.map((color) => <span style={`--swatch: ${color}`}></span>)}
-        </span>
+        </div>
+        <div class="console-hero-tv-stand"></div>
       </div>
-    </footer>
+    </header>
+
+    {
+      shelfItems.length > 0 && (
+        <section class="console-hero-shelf" aria-labelledby={`console-shelf-${slug}`}>
+          <header class="console-hero-shelf-head">
+            <p class="console-hero-shelf-kicker">{shelfSection?.kicker ?? "Console manual"}</p>
+            <h2 id={`console-shelf-${slug}`}>{shelfSection?.title ?? "Set up the living room."}</h2>
+          </header>
+
+          <div class="console-hero-shelf-track">
+            {shelfItems.map((item) => (
+              <a
+                class="console-hero-shelf-card"
+                href={`${base}${slug}/docs/${item.page ?? "overview"}/`}
+              >
+                <div class="console-hero-shelf-thumb" aria-hidden="true">
+                  <span class="console-hero-shelf-tag">Manual</span>
+                </div>
+                <div class="console-hero-shelf-copy">
+                  <h3>{item.title}</h3>
+                  {item.body && <p>{item.body}</p>}
+                  <span class="console-hero-shelf-cta">
+                    Open manual
+                    <span aria-hidden="true">→</span>
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
   </div>
 </section>
+
+<style is:global>
+  :root .ojuny-hero-console,
+  :root .ojuny-landing[data-variant="console"] {
+    --console-line: color-mix(in srgb, var(--base05) 13%, var(--base02));
+    --console-panel: color-mix(in srgb, var(--base01) 82%, var(--base00));
+    --console-accent: var(--base0d);
+    --console-accent-2: var(--base0c);
+    --console-mono: var(--__sl-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+
+  /* Console product hero: a restrained take on a dark Steam-style banner. */
+
+  :root .ojuny-hero-console {
+    position: relative;
+    display: block;
+    min-height: 0;
+    padding: clamp(1rem, 2.4vw, 1.75rem) clamp(1rem, 2.6vw, 2.5rem) clamp(2rem, 4vw, 3.25rem);
+    border-bottom: 1px solid var(--console-line);
+    background: var(--base00);
+    color: var(--base05);
+    font-family: var(--__sl-font, ui-sans-serif, system-ui, sans-serif);
+  }
+
+  :root .ojuny-hero-console .console-hero {
+    width: min(84rem, 100%);
+    margin-inline: auto;
+  }
+
+  :root .ojuny-hero-console .console-hero-banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(17rem, 0.88fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+    overflow: hidden;
+    border: 1px solid var(--console-line);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--base01) 62%, var(--base00));
+  }
+
+  :root .ojuny-hero-console .console-hero-copy {
+    min-width: 0;
+  }
+
+  :root .ojuny-hero-console .console-hero-copy h1 {
+    margin: 0;
+    color: var(--base05);
+    font-size: clamp(3.4rem, 7.6vw, 6.6rem);
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    line-height: 0.88;
+    text-wrap: balance;
+  }
+
+  :root .ojuny-hero-console .console-hero-tagline {
+    max-width: 28rem;
+    margin: clamp(0.95rem, 2vw, 1.35rem) 0 0;
+    color: var(--base05);
+    font-size: clamp(1.15rem, 2vw, 1.55rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  :root .ojuny-hero-console .console-hero-lead {
+    max-width: 34rem;
+    margin: 0.75rem 0 0;
+    color: color-mix(in srgb, var(--base05) 66%, var(--base04));
+    font-size: clamp(0.96rem, 1.1vw, 1.05rem);
+    line-height: 1.65;
+  }
+
+  :root .ojuny-hero-console ul.console-hero-capsules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: clamp(1.1rem, 2.2vw, 1.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :root .ojuny-hero-console ul.console-hero-capsules > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--console-line);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--base00) 55%, transparent);
+    color: var(--base05);
+    font-family: var(--console-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  :root .ojuny-hero-console ul.console-hero-capsules > li::before {
+    content: "";
+    width: 0.32rem;
+    height: 0.32rem;
+    flex: none;
+    background: var(--console-accent);
+  }
+
+  :root .ojuny-hero-console ul.console-hero-capsules > li:nth-child(2)::before {
+    background: var(--console-accent-2);
+  }
+
+  :root .ojuny-hero-console ul.console-hero-capsules > li:nth-child(3)::before {
+    background: var(--base0a);
+  }
+
+  :root .ojuny-hero-console ul.console-hero-capsules > li:nth-child(4)::before {
+    background: var(--base0e);
+  }
+
+  :root .ojuny-hero-console .console-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: clamp(1.35rem, 2.6vw, 1.9rem);
+  }
+
+  :root .ojuny-hero-console a.console-hero-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.72rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    font-size: var(--sl-text-sm);
+    font-weight: 750;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  :root .ojuny-hero-console a.console-hero-button-primary {
+    border-color: var(--console-accent);
+    background: var(--console-accent);
+    color: var(--base00);
+  }
+
+  :root .ojuny-hero-console a.console-hero-button-primary:hover {
+    border-color: color-mix(in srgb, var(--console-accent) 86%, var(--base05));
+    background: color-mix(in srgb, var(--console-accent) 86%, var(--base05));
+  }
+
+  :root .ojuny-hero-console a.console-hero-button-secondary {
+    border-color: color-mix(in srgb, var(--base05) 24%, var(--base02));
+    background: transparent;
+    color: var(--base05);
+  }
+
+  :root .ojuny-hero-console a.console-hero-button-secondary:hover {
+    border-color: var(--console-accent);
+    background: color-mix(in srgb, var(--console-accent) 12%, var(--base01));
+    color: var(--base05);
+  }
+
+  /* Restrained living-room cue: a single television and horizon. */
+
+  :root .ojuny-hero-console .console-hero-art {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  :root .ojuny-hero-console .console-hero-tv {
+    width: min(100%, 26rem);
+    padding: 0.55rem;
+    border: 1px solid color-mix(in srgb, var(--base05) 16%, var(--base02));
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--base02) 72%, var(--base01));
+  }
+
+  :root .ojuny-hero-console .console-hero-tv-screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--base00) 65%, transparent);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--base0d) 34%, var(--base01));
+  }
+
+  :root .ojuny-hero-console .console-hero-tv-sun {
+    position: absolute;
+    top: 16%;
+    right: 18%;
+    width: 16%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--base0a);
+  }
+
+  :root .ojuny-hero-console .console-hero-tv-ridge {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  :root .ojuny-hero-console .console-hero-tv-ridge-back {
+    height: 46%;
+    background: color-mix(in srgb, var(--base0c) 34%, var(--base01));
+    clip-path: polygon(0 74%, 20% 40%, 40% 64%, 62% 24%, 82% 56%, 100% 34%, 100% 100%, 0 100%);
+  }
+
+  :root .ojuny-hero-console .console-hero-tv-ridge-front {
+    height: 30%;
+    background: color-mix(in srgb, var(--base0d) 28%, var(--base00));
+    clip-path: polygon(0 58%, 26% 30%, 48% 64%, 72% 36%, 100% 68%, 100% 100%, 0 100%);
+  }
+
+  :root .ojuny-hero-console .console-hero-tv-stand {
+    position: relative;
+    width: 22%;
+    height: 0.8rem;
+    background: color-mix(in srgb, var(--base02) 76%, var(--base01));
+  }
+
+  :root .ojuny-hero-console .console-hero-tv-stand::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 260%;
+    height: 0.28rem;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--base02) 86%, var(--base05));
+    transform: translateX(-50%);
+  }
+
+  /* Hero manual shelf */
+
+  :root .ojuny-hero-console .console-hero-shelf {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--console-line);
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-kicker {
+    margin: 0;
+    padding: 0.28rem 0.55rem;
+    border-radius: 2px;
+    background: var(--console-accent);
+    color: var(--base00);
+    font-family: var(--console-mono);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-head h2 {
+    margin: 0;
+    color: var(--base05);
+    font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+    font-weight: 850;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(17.5rem, 30vw, 23.5rem);
+    gap: 0.9rem;
+    margin: -3px -3px 0;
+    padding: 3px 3px 0.9rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--console-accent) var(--base01);
+  }
+
+  :root .ojuny-hero-console a.console-hero-shelf-card {
+    --thumb-accent: var(--console-accent);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--console-line);
+    border-radius: 2px;
+    background: var(--base01);
+    color: var(--base05);
+    text-decoration: none;
+    scroll-snap-align: start;
+    transition:
+      border-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  :root .ojuny-hero-console a.console-hero-shelf-card:nth-child(4n + 2) {
+    --thumb-accent: var(--base0c);
+  }
+
+  :root .ojuny-hero-console a.console-hero-shelf-card:nth-child(4n + 3) {
+    --thumb-accent: var(--base0a);
+  }
+
+  :root .ojuny-hero-console a.console-hero-shelf-card:nth-child(4n + 4) {
+    --thumb-accent: var(--base0e);
+  }
+
+  :root .ojuny-hero-console a.console-hero-shelf-card:hover,
+  :root .ojuny-hero-console a.console-hero-shelf-card:focus-visible {
+    border-color: var(--thumb-accent);
+    transform: translateY(-2px);
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--console-line);
+    background: color-mix(in srgb, var(--thumb-accent) 30%, var(--base01));
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-thumb::before {
+    content: "";
+    position: absolute;
+    top: 24%;
+    left: 14%;
+    width: 46%;
+    aspect-ratio: 16 / 10;
+    border: 1px solid color-mix(in srgb, var(--base05) 38%, transparent);
+    background: color-mix(in srgb, var(--base00) 38%, transparent);
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-tag {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    z-index: 2;
+    padding: 0.2rem 0.42rem;
+    border: 1px solid color-mix(in srgb, var(--base05) 18%, transparent);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--base00) 80%, transparent);
+    color: var(--base05);
+    font-family: var(--console-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.9rem 1rem 0.95rem;
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-copy h3 {
+    margin: 0;
+    color: var(--base05);
+    font-size: 1.22rem;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-copy p {
+    margin: 0;
+    color: color-mix(in srgb, var(--base05) 66%, var(--base04));
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
+    color: color-mix(in srgb, var(--thumb-accent) 48%, var(--base05));
+    font-family: var(--console-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  :root .ojuny-hero-console .console-hero-shelf-cta span {
+    transition: transform 150ms ease;
+  }
+
+  :root .ojuny-hero-console a.console-hero-shelf-card:hover .console-hero-shelf-cta span,
+  :root .ojuny-hero-console a.console-hero-shelf-card:focus-visible .console-hero-shelf-cta span {
+    transform: translateX(0.25rem);
+  }
+
+  /* Landing sections */
+
+  :root .ojuny-landing[data-variant="console"] {
+    --landing-radius: 2px;
+    --landing-card-bg: var(--console-panel);
+    --landing-section-alt: color-mix(in srgb, var(--base01) 44%, var(--base00));
+    --landing-border: var(--console-line);
+    position: relative;
+    isolation: isolate;
+    background: var(--base00);
+    color: var(--base05);
+    font-family: var(--__sl-font, ui-sans-serif, system-ui, sans-serif);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-section {
+    position: relative;
+    padding: clamp(3rem, 6vw, 5.5rem) clamp(1rem, 2.5vw, 2.5rem);
+    border-bottom: 1px solid var(--console-line);
+    background: var(--base00);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-section:nth-child(even) {
+    background: var(--landing-section-alt);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-inner {
+    width: min(84rem, 100%);
+    margin-inline: auto;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+    max-width: none;
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--console-line);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-kicker {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.28rem 0.55rem;
+    border: 0;
+    border-radius: 2px;
+    background: var(--console-accent);
+    color: var(--base00);
+    font-family: var(--console-mono);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-kicker::before {
+    content: "";
+    width: 0.32rem;
+    height: 0.32rem;
+    flex: none;
+    background: var(--base00);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-head h2 {
+    flex: none;
+    margin: 0;
+    color: var(--base05);
+    font-size: clamp(2rem, 4.1vw, 3.5rem);
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    text-transform: none;
+    text-wrap: balance;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-lead {
+    flex: none;
+    max-width: 46rem;
+    margin: 0;
+    color: color-mix(in srgb, var(--base05) 66%, var(--base04));
+    font-size: clamp(0.98rem, 1.2vw, 1.08rem);
+    line-height: 1.65;
+  }
+
+  /* Cards: horizontal shelf of 16:9 thumbnails */
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-cards {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(17.5rem, 30vw, 23.5rem);
+    gap: 0.9rem;
+    padding: 0 0 0.9rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--console-accent) var(--base01);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card {
+    --card-accent: var(--console-accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 1rem 1.1rem;
+    overflow: hidden;
+    border: 1px solid var(--console-line);
+    border-radius: 2px;
+    background: var(--base01);
+    box-shadow: none;
+    scroll-snap-align: start;
+    transition:
+      border-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card:nth-child(4n + 2) {
+    --card-accent: var(--base0c);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card:nth-child(4n + 3) {
+    --card-accent: var(--base0a);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card:nth-child(4n + 4) {
+    --card-accent: var(--base0e);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card::before {
+    content: "";
+    display: block;
+    flex: none;
+    width: calc(100% + 2rem);
+    aspect-ratio: 16 / 9;
+    margin: 0 -1rem 0.35rem;
+    border-bottom: 1px solid var(--console-line);
+    background:
+      linear-gradient(
+        90deg,
+        transparent 0 64%,
+        color-mix(in srgb, var(--base00) 24%, transparent) 64% 100%
+      ),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 1.2rem,
+        color-mix(in srgb, var(--base05) 7%, transparent) 1.2rem calc(1.2rem + 1px)
+      ),
+      color-mix(in srgb, var(--card-accent) 46%, var(--base01));
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card::after {
+    content: "";
+    position: absolute;
+    top: 1.35rem;
+    right: 1.2rem;
+    width: 36%;
+    aspect-ratio: 16 / 10;
+    border: 2px solid color-mix(in srgb, var(--base05) 40%, transparent);
+    background: color-mix(in srgb, var(--base00) 44%, var(--base01));
+    box-shadow: 0.5rem 0.5rem 0 color-mix(in srgb, var(--base00) 30%, transparent);
+    pointer-events: none;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card:nth-child(4n + 2)::after {
+    top: 1.15rem;
+    right: auto;
+    left: 1.4rem;
+    width: 24%;
+    aspect-ratio: 1;
+    border-color: transparent;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--base0a) 56%, var(--base00));
+    box-shadow: 0 0 0 0.4rem color-mix(in srgb, var(--base00) 24%, transparent);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card:nth-child(4n + 3)::after {
+    top: 1.5rem;
+    right: 1.2rem;
+    width: 38%;
+    aspect-ratio: auto;
+    height: 2.6rem;
+    border: 0;
+    background: color-mix(in srgb, var(--base00) 46%, transparent);
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+    box-shadow: none;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card:nth-child(4n + 4)::after {
+    top: 1.3rem;
+    right: 1.4rem;
+    width: 27%;
+    aspect-ratio: 1;
+    border-width: 3px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: inset 0 0 0 0.4rem color-mix(in srgb, var(--base00) 38%, var(--base0a));
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card:hover {
+    border-color: var(--card-accent);
+    transform: translateY(-2px);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card .ojuny-landing-index {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.42rem;
+    border: 1px solid color-mix(in srgb, var(--base05) 18%, transparent);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--base00) 80%, transparent);
+    color: var(--base05);
+    font-family: var(--console-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.25;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card h3 {
+    margin: 0.35rem 0 0;
+    color: var(--base05);
+    font-size: clamp(1.1rem, 1.5vw, 1.28rem);
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-card p {
+    margin: 0;
+    color: color-mix(in srgb, var(--base05) 66%, var(--base04));
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  /* Prose: wide two-up panels */
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-prose {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--console-line);
+    border-radius: 2px;
+    background: var(--console-line);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-prose p {
+    position: relative;
+    margin: 0;
+    padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 1.9rem)
+      clamp(1.25rem, 2.5vw, 2rem) clamp(1.65rem, 3vw, 2.35rem);
+    background: var(--base01);
+    color: var(--base05);
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    line-height: 1.75;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-prose p::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--console-accent);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-prose p:nth-child(2)::before {
+    background: var(--console-accent-2);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-prose p:nth-child(3)::before {
+    background: var(--base0a);
+  }
+
+  /* Split: side-by-side panels with color headers */
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+    gap: 1px;
+    border: 1px solid var(--console-line);
+    border-radius: 2px;
+    background: var(--console-line);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column {
+    --column-accent: var(--console-accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0 0 1.1rem;
+    overflow: hidden;
+    background: var(--base01);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column:nth-child(2) {
+    --column-accent: var(--console-accent-2);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column:nth-child(3) {
+    --column-accent: var(--base0a);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column:nth-child(4) {
+    --column-accent: var(--base0e);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column::before {
+    content: "";
+    display: block;
+    flex: none;
+    height: clamp(5rem, 9vw, 7rem);
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--console-line);
+    background:
+      linear-gradient(
+        115deg,
+        transparent 0 62%,
+        color-mix(in srgb, var(--base00) 26%, transparent) 62% 100%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 2.5rem,
+        color-mix(in srgb, var(--base05) 8%, transparent) 2.5rem calc(2.5rem + 1px)
+      ),
+      color-mix(in srgb, var(--column-accent) 46%, var(--base02));
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column h3 {
+    margin: 0 1.25rem;
+    color: var(--base05);
+    font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+    font-weight: 780;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column-lead {
+    margin: 0.45rem 1.25rem 0;
+    color: color-mix(in srgb, var(--base05) 66%, var(--base04));
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column ul.ojuny-landing-list {
+    margin: 1rem 1.25rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column ul.ojuny-landing-list li {
+    position: relative;
+    margin: 0;
+    padding: 0.68rem 0.4rem 0.68rem 1.5rem;
+    border-top: 1px solid var(--console-line);
+    color: var(--base05);
+    font-size: var(--sl-text-sm);
+    line-height: 1.5;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column ul.ojuny-landing-list li:last-child {
+    border-bottom: 1px solid var(--console-line);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-column ul.ojuny-landing-list li::before {
+    content: "";
+    position: absolute;
+    top: 1.02rem;
+    left: 0.2rem;
+    width: 0.42rem;
+    height: 0.42rem;
+    background: var(--column-accent);
+    box-shadow: 0.2rem 0.2rem 0 color-mix(in srgb, var(--column-accent) 34%, transparent);
+  }
+
+  /* Links: wide horizontal manual and install rows */
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-docs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc {
+    --card-accent: var(--console-accent);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "thumb title link"
+      "thumb body link";
+    column-gap: clamp(1rem, 2.5vw, 1.75rem);
+    align-items: center;
+    min-height: 7.5rem;
+    padding: 0 clamp(1rem, 2vw, 1.5rem) 0 0;
+    overflow: hidden;
+    border: 1px solid var(--console-line);
+    border-radius: 2px;
+    background: var(--base01);
+    color: var(--base05);
+    text-decoration: none;
+    box-shadow: none;
+    transition:
+      border-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:nth-child(4n + 2) {
+    --card-accent: var(--base0c);
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:nth-child(4n + 3) {
+    --card-accent: var(--base0a);
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:nth-child(4n + 4) {
+    --card-accent: var(--base0e);
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc::before {
+    content: "";
+    grid-area: thumb;
+    align-self: stretch;
+    min-height: 7.5rem;
+    border-right: 1px solid var(--console-line);
+    background:
+      linear-gradient(
+        90deg,
+        transparent 0 68%,
+        color-mix(in srgb, var(--base00) 25%, transparent) 68% 100%
+      ),
+      repeating-linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--base05) 8%, transparent) 0 1px,
+        transparent 1px 13px
+      ),
+      color-mix(in srgb, var(--card-accent) 46%, var(--base01));
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: clamp(2rem, 4vw, 3.1rem);
+    width: clamp(3rem, 5vw, 4rem);
+    aspect-ratio: 16 / 10;
+    border: 2px solid color-mix(in srgb, var(--base05) 40%, transparent);
+    background: color-mix(in srgb, var(--base00) 44%, var(--base01));
+    box-shadow: 0.4rem 0.4rem 0 color-mix(in srgb, var(--base00) 30%, transparent);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:nth-child(4n + 2)::after {
+    width: clamp(2.4rem, 4vw, 3.1rem);
+    aspect-ratio: 1;
+    border-color: transparent;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--base0a) 56%, var(--base00));
+    box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--base00) 24%, transparent);
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:nth-child(4n + 3)::after {
+    height: clamp(2rem, 4vw, 2.7rem);
+    aspect-ratio: auto;
+    border: 0;
+    background: color-mix(in srgb, var(--base00) 46%, transparent);
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+    box-shadow: none;
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:nth-child(4n + 4)::after {
+    width: clamp(2.4rem, 4vw, 3.1rem);
+    aspect-ratio: 1;
+    border-width: 3px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: inset 0 0 0 0.35rem color-mix(in srgb, var(--base00) 38%, var(--base0a));
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc h3 {
+    grid-area: title;
+    align-self: end;
+    margin: 0;
+    padding-top: 0.95rem;
+    color: var(--base05);
+    font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc p {
+    grid-area: body;
+    align-self: start;
+    margin: 0.22rem 0 0;
+    padding-bottom: 0.95rem;
+    color: color-mix(in srgb, var(--base05) 66%, var(--base04));
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc .ojuny-landing-card-link {
+    grid-area: link;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: auto;
+    margin: 0;
+    padding: 0.55rem 0.72rem;
+    border: 1px solid color-mix(in srgb, var(--card-accent) 55%, var(--base02));
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--card-accent) 12%, var(--base00));
+    color: color-mix(in srgb, var(--card-accent) 48%, var(--base05));
+    font-family: var(--console-mono);
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc .ojuny-landing-card-link span {
+    display: inline-block;
+    transition: transform 150ms ease;
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:hover,
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:focus-visible {
+    border-color: var(--card-accent);
+    transform: translateY(-2px);
+  }
+
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:hover .ojuny-landing-card-link span,
+  :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc:focus-visible .ojuny-landing-card-link span {
+    transform: translateX(0.25rem);
+  }
+
+  /* Steps and list fallbacks keep the same shelf language */
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-steps {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--console-line);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-steps li {
+    --step-accent: var(--console-accent);
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    margin: 0;
+    padding: 1.15rem 1rem;
+    border-bottom: 1px solid var(--console-line);
+    background: color-mix(in srgb, var(--base01) 46%, transparent);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-steps li:nth-child(2) {
+    --step-accent: var(--base0c);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-steps li:nth-child(3) {
+    --step-accent: var(--base0a);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-steps li:nth-child(4) {
+    --step-accent: var(--base0e);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-steps .ojuny-landing-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: start;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 2px;
+    background: var(--step-accent);
+    color: var(--base00);
+    font-family: var(--console-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-steps h3,
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-feature-list h3 {
+    margin: 0;
+    color: var(--base05);
+    font-size: 1.15rem;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-steps p,
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-feature-list p {
+    margin: 0.3rem 0 0;
+    color: color-mix(in srgb, var(--base05) 66%, var(--base04));
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-feature-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--console-line);
+    background: var(--console-line);
+  }
+
+  :root .ojuny-landing[data-variant="console"] .ojuny-landing-feature-list li {
+    margin: 0;
+    padding: 1.25rem 1.35rem;
+    background: var(--base01);
+  }
+
+  /* Focus */
+
+  :root .ojuny-hero-console a:focus-visible,
+  :root .ojuny-landing[data-variant="console"] a:focus-visible {
+    outline: 3px solid var(--base0c);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 68rem) {
+    :root .ojuny-hero-console .console-hero-banner {
+      grid-template-columns: 1fr;
+      gap: clamp(1.5rem, 4vw, 2.25rem);
+    }
+
+    :root .ojuny-hero-console .console-hero-art {
+      width: min(100%, 22rem);
+      justify-self: center;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    :root .ojuny-landing[data-variant="console"] .ojuny-landing-prose,
+    :root .ojuny-landing[data-variant="console"] .ojuny-landing-feature-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "thumb"
+        "title"
+        "body"
+        "link";
+      column-gap: 0;
+      padding: 0 1rem 1rem;
+    }
+
+    :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc::before {
+      min-height: 0;
+      aspect-ratio: 16 / 6;
+      margin: 0 -1rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--console-line);
+    }
+
+    :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc::after {
+      top: 3.2rem;
+      left: 1.75rem;
+      width: 3.4rem;
+    }
+
+    :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc h3 {
+      padding-top: 0.9rem;
+    }
+
+    :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc p {
+      padding-bottom: 0;
+    }
+
+    :root .ojuny-landing[data-variant="console"] a.ojuny-landing-doc .ojuny-landing-card-link {
+      justify-self: start;
+      margin-top: 0.85rem;
+    }
+  }
+
+  @media (max-width: 44rem) {
+    :root .ojuny-hero-console {
+      padding-inline: 0.9rem;
+    }
+
+    :root .ojuny-hero-console .console-hero-banner {
+      padding: 1.35rem 1.15rem 1.5rem;
+    }
+
+    :root .ojuny-hero-console .console-hero-copy h1 {
+      font-size: clamp(3rem, 17vw, 4.75rem);
+    }
+
+    :root .ojuny-hero-console .console-hero-art {
+      width: min(100%, 18rem);
+    }
+
+    :root .ojuny-hero-console .console-hero-shelf-track,
+    :root .ojuny-landing[data-variant="console"] .ojuny-landing-cards {
+      grid-auto-columns: minmax(15.5rem, 82vw);
+    }
+
+    :root .ojuny-landing[data-variant="console"] .ojuny-landing-section {
+      padding-inline: 0.9rem;
+    }
+
+    :root .ojuny-landing[data-variant="console"] .ojuny-landing-steps li {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      gap: 0.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root .ojuny-hero-console *,
+    :root .ojuny-hero-console *::before,
+    :root .ojuny-hero-console *::after,
+    :root .ojuny-landing[data-variant="console"] *,
+    :root .ojuny-landing[data-variant="console"] *::before,
+    :root .ojuny-landing[data-variant="console"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>

@@ -4,12 +4,12 @@
     "name": "Pro",
     "shortName": "Pro",
     "tagline": "A workplace machine that stays readable.",
-    "description": "The professional workplace template, tuned for GNOME rather than the MangoWM desktop, with its own ISO installer.",
+    "description": "The professional workplace template, with GNOME, reviewed layout presets, and a high security baseline for audio, video, image, and office work.",
     "defaultScheme": "google-dark",
     "facts": [
-      "GNOME",
-      "workplace profile",
-      "ISO installer"
+      "GNOME desktop",
+      "high security baseline",
+      "trusted software"
     ],
     "repos": [
       "ojuny-pro-template",
@@ -22,12 +22,12 @@
     "name": "Console",
     "shortName": "Console",
     "tagline": "Put the console where the couch is.",
-    "description": "The living-room variant: a gamescope Steam Big Picture session with a controller-first settings frontend and a Millennium theme.",
+    "description": "The living-room variant: a SteamOS-like gamescope Steam Big Picture session, nix-web-gui and nix-connect management, full-session FSR, and out-of-the-box controller support.",
     "defaultScheme": "nova",
     "facts": [
-      "gamescope",
-      "Steam Big Picture",
-      "controller-first"
+      "SteamOS-like",
+      "phone remote",
+      "full-session FSR"
     ],
     "repos": [
       "ojuny-console-template",
@@ -40,12 +40,12 @@
     "name": "Fleet",
     "shortName": "Fleet",
     "tagline": "One control plane for every endpoint.",
-    "description": "The managed-fleet line, split into a controller server, a web fleet manager, and an endpoint role kept separate from the desktop template.",
+    "description": "The centrally managed fleet line for enterprise: a controller, a web manager, and an endpoint template for VPN connectivity, caching, remote deployment, and mass deployment.",
     "defaultScheme": "github",
     "facts": [
-      "controller",
-      "web manager",
-      "endpoint role"
+      "central management",
+      "VPN and caching",
+      "mass deployment"
     ],
     "repos": [
       "ojuny-fleet-controller",
@@ -57,7 +57,7 @@
     "name": "Minimal",
     "shortName": "Minimal",
     "tagline": "Start with the smallest honest system.",
-    "description": "The bare template and terminal installer. It installs with the standard setup script, boots to a console login, and leaves desktops and GUI tooling to the fork.",
+    "description": "The bare template and terminal installer. The template boots to a console login, and the installer ships online and discovery ISOs that can install any conforming template.",
     "defaultScheme": "linux-vt",
     "facts": [
       "bare template",
@@ -74,15 +74,17 @@
     "name": "Home Server",
     "shortName": "Home",
     "tagline": "A home server that stays quiet.",
-    "description": "The home NAS and server variant, with a template and installer for the machine that stays on in the corner.",
+    "description": "The headless server line: the home server template and the modular server, with a web panel, DNS, reverse proxy, and optional services.",
     "defaultScheme": "nord",
     "facts": [
-      "NAS template",
-      "server ISO",
-      "small rack"
+      "most powerful NAS",
+      "modular server",
+      "server modules"
     ],
     "repos": [
       "ojuny-home-server-template",
+      "ojuny-modular-server",
+      "ojuny-server-modules",
       "ojuny-home-server-installer"
     ]
   },
@@ -91,17 +93,51 @@
     "name": "Infrastructure",
     "shortName": "Infra",
     "tagline": "Keep the servers out of the desktop.",
-    "description": "The server line for automated pentesting and CI, kept apart from the desktop and home-server variants.",
+    "description": "The server line: a self-hosted CI server with Hydra, cache, web GUI, and nix-connect, alongside the pentest lab and CI workflows.",
     "defaultScheme": "tokyo-night-storm",
     "facts": [
-      "pentest",
-      "CI",
-      "server roles"
+      "CI testing",
+      "pentesting",
+      "CI workflows"
     ],
     "repos": [
       "ojuny-pentest-server",
       "ojuny-ci-server",
       "ojuny-ci-workflows"
+    ]
+  },
+  {
+    "slug": "obunny",
+    "name": "Obunny",
+    "shortName": "Obunny",
+    "tagline": "A kids desktop parents can actually trust.",
+    "description": "The family edition of Ojuny: a bright, simple kids desktop with parent-managed applications, schedules, and parental control, built on the same readable Ojuny template shape.",
+    "defaultScheme": "cupcake",
+    "facts": [
+      "easy for kids",
+      "parental control",
+      "clean session"
+    ],
+    "repos": [
+      "obunny-template",
+      "obunny-desktop",
+      "obunny-installer"
+    ]
+  },
+  {
+    "slug": "cluster",
+    "name": "Cluster",
+    "shortName": "Cluster",
+    "tagline": "One declaration for a cluster of machines.",
+    "description": "The self-hosted cluster line for enterprise: many nodes in one flake with a centralized GUI editor and self-deployment from one control node.",
+    "defaultScheme": "oxocarbon-dark",
+    "facts": [
+      "many nodes, one flake",
+      "centralized GUI editor",
+      "self-deployment"
+    ],
+    "repos": [
+      "ojuny-cluster"
     ]
   }
 ]

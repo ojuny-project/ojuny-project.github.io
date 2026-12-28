@@ -1,0 +1,1006 @@
+---
+import { variantBySlug } from "../../data/variants";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const variant = variantBySlug(slug);
+
+if (!variant) throw new Error(`Unknown Ojuny variant: ${slug}`);
+
+const base = import.meta.env.BASE_URL;
+---
+
+<section
+  class="ojuny-variant-hero ojuny-hero-obunny not-content"
+  aria-labelledby={`ojuny-variant-${slug}-title`}
+>
+  <div class="ob-shell">
+    <header class="ob-top">
+      <span class="ob-brand">Ojuny / Obunny</span>
+      <span class="ob-badge">
+        <span class="ob-badge-dot" aria-hidden="true"></span>
+        Family edition
+      </span>
+    </header>
+
+    <div class="ob-body">
+      <div class="ob-copy">
+        <p class="ob-kicker">
+          <span class="ob-kicker-dot" aria-hidden="true"></span>
+          Built for kids, managed by parents
+        </p>
+
+        <h1 class="ob-title" id={`ojuny-variant-${slug}-title`}>
+          {variant.name}
+        </h1>
+
+        <p class="ob-tagline">{variant.tagline}</p>
+        <p class="ob-lead">{variant.description}</p>
+
+        <div class="ob-actions">
+          <a class="ob-button" href={`${base}${slug}/docs/overview/`}>
+            <span>Read the parent guide</span>
+            <span class="ob-button-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="ob-link" href={base}>Ojuny</a>
+        </div>
+      </div>
+
+      <aside class="ob-toybox" aria-label="Obunny profile">
+        <div class="ob-shelf" aria-hidden="true">
+          <div class="ob-brick ob-brick--pink">
+            <span class="ob-studs"><i></i><i></i><i></i></span>
+          </div>
+          <div class="ob-brick ob-brick--blue">
+            <span class="ob-studs"><i></i><i></i></span>
+          </div>
+          <div class="ob-brick ob-brick--yellow">
+            <span class="ob-studs"><i></i><i></i></span>
+          </div>
+          <div class="ob-brick ob-brick--teal">
+            <span class="ob-studs"><i></i><i></i><i></i></span>
+          </div>
+        </div>
+
+        <div class="ob-note">
+          <p class="ob-note-label">At a glance</p>
+
+          <ul class="ob-facts">
+            {variant.facts.map((fact) => <li>{fact}</li>)}
+          </ul>
+
+          <a class="ob-card-link" href={`${base}${slug}/docs/desktop/`}>
+            <span>How the kids desktop works</span>
+            <span class="ob-card-link-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* Obunny: bright toy-box learning app. Rounded bricks, thick ink outlines, hard offset shadows. */
+
+  .ojuny-hero-obunny {
+    --ob-ink: var(--base07);
+    --ob-body: color-mix(in srgb, var(--base07) 74%, var(--base05));
+    --ob-paper: var(--base00);
+    --ob-line: var(--base07);
+    --ob-font-round:
+      ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", var(--__sl-font),
+      system-ui, sans-serif;
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - var(--sl-nav-height));
+    padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 3vw, 2.5rem)
+      clamp(3rem, 6.5vw, 5rem);
+    overflow: hidden;
+    border-bottom: 3px solid var(--ob-line);
+    background: var(--ob-paper);
+    color: var(--ob-ink);
+    font-family: var(--__sl-font);
+  }
+
+  .ojuny-hero-obunny .ob-shell {
+    position: relative;
+    width: min(76rem, 100%);
+    margin-inline: auto;
+  }
+
+  .ojuny-hero-obunny .ob-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: clamp(2.25rem, 5vw, 3.75rem);
+  }
+
+  .ojuny-hero-obunny .ob-brand {
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+
+  .ojuny-hero-obunny .ob-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.42rem 0.9rem 0.42rem 0.7rem;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--base0e) 42%, var(--base00));
+    box-shadow: 0 3px 0 var(--ob-line);
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-obunny .ob-badge-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    flex: none;
+    border: 2px solid var(--ob-line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--base0e) 85%, var(--base00));
+  }
+
+  .ojuny-hero-obunny .ob-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(19.5rem, 0.94fr);
+    gap: clamp(2.25rem, 5vw, 4.75rem);
+    align-items: center;
+  }
+
+  .ojuny-hero-obunny .ob-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ojuny-hero-obunny .ob-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 0.85rem;
+    background: color-mix(in srgb, var(--base0a) 52%, var(--base00));
+    box-shadow: 0 3px 0 var(--ob-line);
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: 0.79rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-obunny .ob-kicker-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    flex: none;
+    border: 2px solid var(--ob-line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--base0a) 88%, var(--base00));
+  }
+
+  .ojuny-hero-obunny .ob-title {
+    margin: 1rem 0 0;
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: clamp(3.7rem, 9vw, 7rem);
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+  }
+
+  .ojuny-hero-obunny .ob-tagline {
+    max-width: 32rem;
+    margin: 1.15rem 0 0;
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
+
+  .ojuny-hero-obunny .ob-lead {
+    max-width: 34rem;
+    margin: 1rem 0 0;
+    color: var(--ob-body);
+    font-size: clamp(1rem, 1.35vw, 1.08rem);
+    line-height: 1.72;
+  }
+
+  .ojuny-hero-obunny .ob-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: clamp(1.75rem, 3vw, 2.25rem);
+  }
+
+  .ojuny-hero-obunny a.ob-button,
+  .ojuny-hero-obunny a.ob-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3.25rem;
+    padding: 0.85rem 1.35rem;
+    border: 3px solid var(--ob-line);
+    border-radius: 1rem;
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: clamp(0.95rem, 1.2vw, 1.02rem);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .ojuny-hero-obunny a.ob-button {
+    background: color-mix(in srgb, var(--base0b) 74%, var(--base00));
+    box-shadow: 0 6px 0 var(--ob-line);
+  }
+
+  .ojuny-hero-obunny a.ob-button:hover {
+    background: color-mix(in srgb, var(--base0b) 86%, var(--base00));
+    box-shadow: 0 8px 0 var(--ob-line);
+    transform: translateY(-2px);
+  }
+
+  .ojuny-hero-obunny a.ob-button:active {
+    box-shadow: 0 2px 0 var(--ob-line);
+    transform: translateY(4px);
+  }
+
+  .ojuny-hero-obunny .ob-button-arrow {
+    display: inline-block;
+    transition: transform 150ms ease;
+  }
+
+  .ojuny-hero-obunny a.ob-button:hover .ob-button-arrow {
+    transform: translateX(4px);
+  }
+
+  .ojuny-hero-obunny a.ob-link {
+    padding-inline: 1.2rem;
+    background: var(--base01);
+    box-shadow: 0 4px 0 var(--ob-line);
+  }
+
+  .ojuny-hero-obunny a.ob-link:hover {
+    background: color-mix(in srgb, var(--base0d) 22%, var(--base00));
+    box-shadow: 0 6px 0 var(--ob-line);
+    transform: translateY(-2px);
+  }
+
+  .ojuny-hero-obunny a.ob-link:active {
+    box-shadow: 0 1px 0 var(--ob-line);
+    transform: translateY(3px);
+  }
+
+  .ojuny-hero-obunny .ob-toybox {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    width: 100%;
+  }
+
+  .ojuny-hero-obunny .ob-shelf {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem 0.95rem;
+    padding: 1.7rem 1.25rem 1.3rem;
+    border: 3px solid var(--ob-line);
+    border-radius: 1.75rem;
+    background: color-mix(in srgb, var(--base0d) 11%, var(--base01));
+    box-shadow: 0 8px 0 var(--ob-line);
+  }
+
+  .ojuny-hero-obunny .ob-brick {
+    --ob-brick: var(--base0d);
+    position: relative;
+    min-height: clamp(4.2rem, 8vw, 5.4rem);
+    border: 3px solid var(--ob-line);
+    border-radius: 1rem;
+    background: var(--ob-brick);
+    box-shadow: 0 4px 0 var(--ob-line);
+  }
+
+  .ojuny-hero-obunny .ob-brick--pink {
+    --ob-brick: color-mix(in srgb, var(--base0e) 82%, var(--base00));
+  }
+
+  .ojuny-hero-obunny .ob-brick--blue {
+    --ob-brick: color-mix(in srgb, var(--base0d) 82%, var(--base00));
+  }
+
+  .ojuny-hero-obunny .ob-brick--yellow {
+    --ob-brick: color-mix(in srgb, var(--base0a) 82%, var(--base00));
+  }
+
+  .ojuny-hero-obunny .ob-brick--teal {
+    --ob-brick: color-mix(in srgb, var(--base0c) 82%, var(--base00));
+  }
+
+  .ojuny-hero-obunny .ob-studs {
+    position: absolute;
+    top: -0.62rem;
+    left: 0.85rem;
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .ojuny-hero-obunny .ob-studs i {
+    display: block;
+    width: 1.1rem;
+    height: 0.85rem;
+    border: 2.5px solid var(--ob-line);
+    border-bottom: 0;
+    border-radius: 0.55rem 0.55rem 0 0;
+    background: var(--ob-brick);
+  }
+
+  .ojuny-hero-obunny .ob-note {
+    padding: clamp(1.3rem, 2.6vw, 1.75rem);
+    border: 3px solid var(--ob-line);
+    border-radius: 1.6rem;
+    background: color-mix(in srgb, var(--base01) 48%, var(--base00));
+    box-shadow: 0 7px 0 var(--ob-line);
+  }
+
+  .ojuny-hero-obunny .ob-note-label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 1rem;
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-obunny .ob-note-label::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: none;
+    border: 2px solid var(--ob-line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--base0a) 85%, var(--base00));
+  }
+
+  .ojuny-hero-obunny .ob-facts {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ojuny-hero-obunny .ob-facts li {
+    --ob-fact-accent: var(--base0d);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.66rem 0.85rem;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 0.95rem;
+    background: color-mix(in srgb, var(--ob-fact-accent) 20%, var(--base00));
+    box-shadow: 0 2px 0 var(--ob-line);
+    color: var(--ob-ink);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .ojuny-hero-obunny .ob-facts li:nth-child(2) {
+    --ob-fact-accent: var(--base0a);
+  }
+
+  .ojuny-hero-obunny .ob-facts li:nth-child(3) {
+    --ob-fact-accent: var(--base0c);
+  }
+
+  .ojuny-hero-obunny .ob-facts li::before {
+    content: "";
+    width: 0.95rem;
+    height: 0.95rem;
+    flex: none;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ob-fact-accent) 84%, var(--base00));
+  }
+
+  .ojuny-hero-obunny a.ob-card-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+    padding: 0.75rem 0.8rem 0.75rem 1rem;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--base0e) 48%, var(--base00));
+    box-shadow: 0 4px 0 var(--ob-line);
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: 0.9rem;
+    font-weight: 800;
+    line-height: 1.3;
+    text-decoration: none;
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .ojuny-hero-obunny a.ob-card-link:hover {
+    background: color-mix(in srgb, var(--base0e) 62%, var(--base00));
+    box-shadow: 0 6px 0 var(--ob-line);
+    transform: translateY(-2px);
+  }
+
+  .ojuny-hero-obunny a.ob-card-link:active {
+    box-shadow: 0 1px 0 var(--ob-line);
+    transform: translateY(3px);
+  }
+
+  .ojuny-hero-obunny .ob-card-link-arrow {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 50%;
+    background: var(--base00);
+    font-size: 0.95rem;
+    line-height: 1;
+    transition: transform 150ms ease;
+  }
+
+  .ojuny-hero-obunny a.ob-card-link:hover .ob-card-link-arrow {
+    transform: translateX(3px);
+  }
+
+  /* Obunny landing sections: chunky toy-box tiles on cream, calm copy between. */
+
+  .ojuny-landing[data-variant="obunny"] {
+    --ob-ink: var(--base07);
+    --ob-body: color-mix(in srgb, var(--base07) 74%, var(--base05));
+    --ob-line: var(--base07);
+    --ob-paper: var(--base00);
+    --ob-font-round:
+      ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", var(--__sl-font),
+      system-ui, sans-serif;
+
+    background: var(--ob-paper);
+    color: var(--ob-body);
+    font-family: var(--__sl-font);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-section {
+    position: relative;
+    padding: clamp(3.5rem, 7vw, 6rem) 1.5rem;
+    border-bottom: 0;
+    background: var(--ob-paper);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-kind-split {
+    --ob-accent: var(--base0c);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-kind-cards {
+    --ob-accent: var(--base0a);
+    background: color-mix(in srgb, var(--base0a) 13%, var(--base00));
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-kind-links {
+    --ob-accent: var(--base0e);
+    background: color-mix(in srgb, var(--base0d) 10%, var(--base00));
+  }
+
+  /* Routes and the manual are both link grids; give the manual its own tint. */
+
+  .ojuny-landing[data-variant="obunny"]
+    .ojuny-landing-kind-links[data-section="docs"] {
+    --ob-accent: var(--base0d);
+    background: color-mix(in srgb, var(--base0c) 12%, var(--base00));
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-inner {
+    width: min(76rem, 100%);
+    margin-inline: auto;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-head {
+    max-width: 46rem;
+    margin-bottom: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0.4rem 0.85rem 0.4rem 0.65rem;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--ob-accent, var(--base0a)) 55%, var(--base00));
+    box-shadow: 0 3px 0 var(--ob-line);
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-kicker::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    flex: none;
+    border: 2px solid var(--ob-line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ob-accent, var(--base0a)) 88%, var(--base00));
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-head h2 {
+    margin: 0.85rem 0 0;
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: clamp(2rem, 4.2vw, 3.25rem);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-head h2::after {
+    content: "";
+    display: block;
+    width: 4.25rem;
+    height: 0.62rem;
+    margin-top: 1rem;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ob-accent, var(--base0a)) 78%, var(--base00));
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-lead {
+    max-width: 44rem;
+    margin: 1rem 0 0;
+    color: var(--ob-body);
+    font-size: clamp(1rem, 1.35vw, 1.1rem);
+    line-height: 1.72;
+  }
+
+  .ojuny-landing[data-variant="obunny"] :is(
+      .ojuny-landing-card h3,
+      .ojuny-landing-column h3,
+      .ojuny-landing-doc h3
+    ) {
+    margin: 0;
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-weight: 900;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .ojuny-landing[data-variant="obunny"] :is(
+      .ojuny-landing-card p,
+      .ojuny-landing-column-lead,
+      .ojuny-landing-list li,
+      .ojuny-landing-doc p
+    ) {
+    color: var(--ob-body);
+    font-size: 0.98rem;
+    line-height: 1.68;
+  }
+
+  /* Cards: a row of chunky toy-box bricks with a stud index. */
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+    gap: 1.15rem;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card {
+    --ob-card-accent: var(--base0d);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 2.1rem clamp(1.25rem, 2.2vw, 1.6rem)
+      clamp(1.35rem, 2.2vw, 1.6rem);
+    overflow: hidden;
+    border: 3px solid var(--ob-line);
+    border-radius: 1.4rem;
+    background: color-mix(in srgb, var(--ob-card-accent) 30%, var(--base00));
+    box-shadow: 0 7px 0 var(--ob-line);
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 0.78rem;
+    border-bottom: 3px solid var(--ob-line);
+    background: color-mix(in srgb, var(--ob-card-accent) 80%, var(--base00));
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card:nth-child(4n + 1) {
+    --ob-card-accent: var(--base0d);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card:nth-child(4n + 2) {
+    --ob-card-accent: var(--base0a);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card:nth-child(4n + 3) {
+    --ob-card-accent: var(--base0c);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card:nth-child(4n + 4) {
+    --ob-card-accent: var(--base0e);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card:hover {
+    box-shadow: 0 11px 0 var(--ob-line);
+    transform: translateY(-4px);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card .ojuny-landing-index {
+    display: inline-grid;
+    place-items: center;
+    align-self: flex-start;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 3px solid var(--ob-line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ob-card-accent) 80%, var(--base00));
+    box-shadow: 0 3px 0 var(--ob-line);
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card h3 {
+    font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-card p {
+    margin: 0;
+  }
+
+  /* Split: two friendly household panels, child and parent. */
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-column {
+    --ob-col-accent: var(--base0c);
+    position: relative;
+    padding: clamp(1.6rem, 3vw, 2.3rem);
+    padding-top: calc(clamp(1.6rem, 3vw, 2.3rem) + 0.55rem);
+    overflow: hidden;
+    border: 3px solid var(--ob-line);
+    border-radius: 1.6rem;
+    background: color-mix(in srgb, var(--ob-col-accent) 21%, var(--base00));
+    box-shadow: 0 7px 0 var(--ob-line);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-column:nth-child(2) {
+    --ob-col-accent: var(--base0e);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-column::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 0.9rem;
+    border-bottom: 3px solid var(--ob-line);
+    background: color-mix(in srgb, var(--ob-col-accent) 80%, var(--base00));
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-column h3 {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-column-lead {
+    margin: 0.55rem 0 0;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-list {
+    display: grid;
+    gap: 0.1rem;
+    margin: 1.15rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-list li {
+    position: relative;
+    margin: 0;
+    padding: 0.68rem 0 0.68rem 1.6rem;
+    border-top: 2px dashed color-mix(in srgb, var(--ob-line) 26%, transparent);
+    font-weight: 600;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-list li:first-child {
+    border-top: 0;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-list li::before {
+    content: "";
+    position: absolute;
+    top: 1.06rem;
+    left: 0;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 50%;
+    background: color-mix(
+      in srgb,
+      var(--ob-col-accent, var(--base0d)) 82%,
+      var(--base00)
+    );
+  }
+
+  /* Links: rounded chunky story tiles with a pill button. */
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-docs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+    gap: 1.15rem;
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc {
+    --ob-card-accent: var(--base0e);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 2.1rem clamp(1.25rem, 2.2vw, 1.6rem)
+      clamp(1.35rem, 2.2vw, 1.6rem);
+    overflow: hidden;
+    border: 3px solid var(--ob-line);
+    border-radius: 1.4rem;
+    background: color-mix(in srgb, var(--ob-card-accent) 28%, var(--base00));
+    box-shadow: 0 7px 0 var(--ob-line);
+    color: var(--ob-body);
+    text-decoration: none;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 0.78rem;
+    border-bottom: 3px solid var(--ob-line);
+    background: color-mix(in srgb, var(--ob-card-accent) 80%, var(--base00));
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc:nth-child(4n + 1) {
+    --ob-card-accent: var(--base0e);
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc:nth-child(4n + 2) {
+    --ob-card-accent: var(--base0c);
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc:nth-child(4n + 3) {
+    --ob-card-accent: var(--base0a);
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc:nth-child(4n + 4) {
+    --ob-card-accent: var(--base0d);
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc:hover {
+    box-shadow: 0 11px 0 var(--ob-line);
+    transform: translateY(-4px);
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc:active {
+    box-shadow: 0 3px 0 var(--ob-line);
+    transform: translateY(2px);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-doc h3 {
+    font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-doc p {
+    margin: 0;
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-doc .ojuny-landing-card-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.45rem;
+    margin-top: auto;
+    padding: 0.5rem 0.85rem 0.5rem 0.95rem;
+    border: 2.5px solid var(--ob-line);
+    border-radius: 999px;
+    background: var(--base00);
+    box-shadow: 0 3px 0 var(--ob-line);
+    color: var(--ob-ink);
+    font-family: var(--ob-font-round);
+    font-size: 0.88rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc:hover .ojuny-landing-card-link {
+    background: color-mix(in srgb, var(--ob-card-accent) 24%, var(--base00));
+    box-shadow: 0 5px 0 var(--ob-line);
+    transform: translateY(-2px);
+  }
+
+  .ojuny-landing[data-variant="obunny"] .ojuny-landing-doc .ojuny-landing-card-link > span {
+    display: inline-block;
+    transition: transform 160ms ease;
+  }
+
+  .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc:hover .ojuny-landing-card-link > span {
+    transform: translateX(3px);
+  }
+
+  .ojuny-hero-obunny :is(a, button):focus-visible,
+  .ojuny-landing[data-variant="obunny"] :is(a, button):focus-visible {
+    outline: 3px solid var(--base07);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 70rem) {
+    .ojuny-landing[data-variant="obunny"] .ojuny-landing-cards,
+    .ojuny-landing[data-variant="obunny"] .ojuny-landing-docs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 62rem) {
+    .ojuny-hero-obunny .ob-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.75rem;
+    }
+
+    .ojuny-hero-obunny .ob-toybox {
+      width: min(32rem, 100%);
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .ojuny-landing[data-variant="obunny"] .ojuny-landing-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 46rem) {
+    .ojuny-landing[data-variant="obunny"] .ojuny-landing-cards,
+    .ojuny-landing[data-variant="obunny"] .ojuny-landing-docs-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .ojuny-hero-obunny {
+      padding-inline: 1rem;
+    }
+
+    .ojuny-hero-obunny .ob-top {
+      margin-bottom: 2rem;
+    }
+
+    .ojuny-hero-obunny .ob-actions {
+      width: 100%;
+    }
+
+    .ojuny-hero-obunny a.ob-button {
+      flex: 1 1 auto;
+    }
+
+    .ojuny-hero-obunny .ob-shelf {
+      gap: 1rem 0.75rem;
+      padding: 1.55rem 1rem 1.15rem;
+      border-radius: 1.5rem;
+    }
+
+    .ojuny-hero-obunny .ob-brick {
+      min-height: 4rem;
+      border-radius: 0.9rem;
+    }
+
+    .ojuny-hero-obunny .ob-note {
+      padding: 1.2rem;
+      border-radius: 1.4rem;
+    }
+
+    .ojuny-landing[data-variant="obunny"] .ojuny-landing-section {
+      padding-inline: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ojuny-hero-obunny *,
+    .ojuny-hero-obunny *::before,
+    .ojuny-hero-obunny *::after,
+    .ojuny-landing[data-variant="obunny"] *,
+    .ojuny-landing[data-variant="obunny"] *::before,
+    .ojuny-landing[data-variant="obunny"] *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .ojuny-hero-obunny :is(a, button):hover,
+    .ojuny-hero-obunny :is(a, button):active,
+    .ojuny-hero-obunny a.ob-button:hover .ob-button-arrow,
+    .ojuny-hero-obunny a.ob-card-link:hover .ob-card-link-arrow,
+    .ojuny-landing[data-variant="obunny"] .ojuny-landing-card:hover,
+    .ojuny-landing[data-variant="obunny"] a.ojuny-landing-doc:hover,
+    .ojuny-landing[data-variant="obunny"]
+      a.ojuny-landing-doc:hover
+      .ojuny-landing-card-link,
+    .ojuny-landing[data-variant="obunny"]
+      a.ojuny-landing-doc:hover
+      .ojuny-landing-card-link
+      > span {
+      transform: none;
+    }
+  }
+</style>

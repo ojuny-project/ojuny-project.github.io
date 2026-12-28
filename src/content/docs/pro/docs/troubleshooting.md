@@ -1,36 +1,37 @@
 ---
-title: Troubleshooting
-description: How Pro is checked, what the support boundary is, and where to look for behavior.
+title: Pro troubleshooting
+description: The checks planned for the session, greeter, and installer.
 sidebar:
-  order: 5
+  order: 7
 type: how-to
 audience: user
-appliesTo: ojuny-pro-template
-source: ~/repos/ojuny-future-repos/ojuny-pro-template/DRAFT.md
+appliesTo: ojuny-pro-template, ojuny-pro-desktop, ojuny-pro-installer
+source: ~/repos/pro/ojuny-pro-desktop/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Pro is checked at three layers: the template, the GNOME desktop, and the installer. Those checks define the behavior a user can expect.
+There is no Pro code to troubleshoot yet. The following checks are planned in the
+draft scope and do not exist as tests.
 
-## Template checks
+## Planned template checks
 
 - The flake evaluates and the GNOME system builds.
 - Each layout preset produces a valid session.
 - The setup script produces a bootable configuration.
-- The installer installs this template through the generic path.
+- The installer installs the template through the generic path.
 - A no-gaming check and a no-untrusted-input check pass.
 
-## Desktop checks
+## Planned desktop checks
 
-- Both modules evaluate.
-- Each preset produces a valid set of dconf values.
+- Both NixOS and Home Manager modules evaluate.
+- Each preset produces valid dconf values.
 - A headless GNOME session starts with the generated configuration.
 - The extension allowlist contains no unpinned source.
 - A rebuild changes the session without requiring a new account.
 
-## Installer checks
+## Planned installer checks
 
 - Each ISO boots in QEMU.
 - A Pro install reaches GDM with each layout preset.
@@ -38,14 +39,7 @@ Pro is checked at three layers: the template, the GNOME desktop, and the install
 - An attended install of a non-Pro Ojuny template succeeds.
 - An encrypted install prompts correctly and boots.
 
-## Support boundary
+## Current state
 
-Pro offers no certification and no enterprise support. The core project has no support team, and support comes from the Ojuny community and the NixOS community.
-
-For the behavior of each security control, read the [security baseline](/pro/docs/security/). For platform and media constraints, read [requirements](/pro/docs/requirements/). For the install flow, read [Install Pro](/pro/docs/installation/).
-
-## Next
-
-- [Requirements](/pro/docs/requirements/)
-- [Security](/pro/docs/security/)
-- [Pro overview](/pro/docs/overview/)
+The repositories contain only a README, a draft, a license, and a gitignore. No
+flake, installer, session, or test can be run.

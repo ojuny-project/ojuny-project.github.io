@@ -43,7 +43,7 @@ export default defineConfig({
     starlight({
       title: "Ojuny",
       description:
-        "A ghost distribution of NixOS: one template shape, six products, and no paid infrastructure.",
+        "A ghost distribution of NixOS: one template shape, eight products, and no paid infrastructure.",
       favicon: "/favicon.svg",
       customCss: [
         "./src/styles/base16.css",
@@ -142,7 +142,10 @@ export default defineConfig({
         },
         {
           label: "Patches",
-          items: [{ autogenerate: { directory: "patches" } }],
+          items: [
+            { label: "Patch Creator", slug: "patch-creator" },
+            { autogenerate: { directory: "patches" } },
+          ],
         },
         {
           label: "Tools",
@@ -152,6 +155,7 @@ export default defineConfig({
         {
           label: "Project",
           items: [
+            { label: "Catalogue", slug: "catalogue" },
             { label: "Downloads", slug: "downloads" },
             { label: "Glossary", slug: "glossary" },
             { label: "Color schemes", slug: "color-schemes" },

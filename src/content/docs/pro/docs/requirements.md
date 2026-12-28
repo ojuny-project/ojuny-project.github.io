@@ -1,48 +1,48 @@
 ---
-title: Requirements
-description: The platform, media, network, and disk constraints for a Pro install.
+title: Pro requirements
+description: The draft assumptions for hardware, firmware, network, and accounts.
 sidebar:
-  order: 4
+  order: 6
 type: reference
-audience: operator
-appliesTo: ojuny-pro-installer
-source: ~/repos/ojuny-future-repos/ojuny-pro-installer/DRAFT.md
+audience: user
+appliesTo: ojuny-pro-installer, ojuny-pro-template
+source: ~/repos/pro/ojuny-pro-installer/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-## Platform
+Nothing in the Pro repositories is implemented. These are the assumptions stated
+in the draft scope.
 
-The Pro installer is limited to `x86_64-linux`.
+## Hardware
 
-## Install media
+- `x86_64-linux`.
+- A disk with a bootloader mode choice.
+- Support for launching the GNOME session, which is a planned desktop layer.
+- Disk space for an optional offline closure.
 
-Pro provides four images:
+## Firmware and boot
 
-- An attended online ISO, which downloads the template inputs during install.
-- An attended offline ISO, which carries the full Pro closure.
-- An attended discovery ISO, which uses local Ojuny cache peers.
-- An unattended ISO with a declarative answer file.
+- UEFI is the expected path for Secure Boot.
+- The installer draft does not fix BIOS versus UEFI behavior beyond the
+  bootloader mode choice.
+- Secure Boot enrollment is offered after install within the documented
+  hardware limits, not automatically.
 
-The offline image installs without the network access the online image needs. The unattended image does not configure Wi-Fi, so use a wired connection.
+## Security choices at install
 
-## Disk and encryption
+- LUKS2 root encryption is offered and recommended.
+- Firewall, SSH, remote desktop, and update policy are reviewed before install.
+- There is no remote management, cloud account, or Fleet enrollment.
 
-The install flow asks for a disk, optional LUKS2 encryption, and a bootloader mode. Encryption is recommended but not silently forced.
+## Network
 
-Pro does not resize NTFS partitions and does not handle Windows BitLocker.
+- The online and discovery paths need network access during install.
+- The offline path is intended to carry the full Pro closure.
+- Wi-Fi is not part of the unattended install path.
 
-## Secure Boot
+## Accounts
 
-Secure Boot enrollment is offered after install, within the documented hardware limits. Pro uses the existing post-install path and has the same limits as the core template. It does not enroll keys automatically.
-
-## Account and login
-
-The install flow creates the administrator account and hostname. GDM is the display manager, with the same account and login contract as the core template.
-
-## Next
-
-- [Install Pro](/pro/docs/installation/)
-- [Security](/pro/docs/security/)
-- [Troubleshooting](/pro/docs/troubleshooting/)
+- One administrator account is created during install.
+- No domain join, SSO, or enrolled endpoint identity is part of the plan.

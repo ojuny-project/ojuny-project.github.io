@@ -30,39 +30,65 @@ const variants = VARIANTS.map((variant) => ({
 }));
 ---
 
-<nav class="ojuny-variant-tabs" aria-label="Ojuny products">
-  <a
-    class:list={["ojuny-variant-tab", { "is-active": !current }]}
-    href={ojunyHref}
-    aria-current={!current ? "page" : undefined}
-    title="Ojuny"
-  >
-    <span
-      class="ojuny-variant-tab-dot"
-      style="--tab-accent: var(--base0d)"
-      aria-hidden="true"
-    />
-    <span class="ojuny-variant-tab-label-full">Ojuny</span>
-    <span class="ojuny-variant-tab-label-short">Ojuny</span>
-  </a>
+<details class="ojuny-variant-menu" data-variant-menu>
+  <summary class="ojuny-variant-menu-toggle">
+    <span class="ojuny-variant-menu-current">
+      {current ? current.name : "Ojuny"}
+    </span>
+    <span class="ojuny-variant-menu-caret" aria-hidden="true">▾</span>
+  </summary>
 
-  {variants.map((variant) => (
+  <nav class="ojuny-variant-menu-panel" aria-label="Ojuny products">
     <a
-      class:list={[
-        "ojuny-variant-tab",
-        { "is-active": current?.slug === variant.slug },
-      ]}
-      href={hrefFor(variant.slug)}
-      aria-current={current?.slug === variant.slug ? "page" : undefined}
-      title={variant.name}
+      class:list={["ojuny-variant-menu-item", { "is-active": !current }]}
+      href={ojunyHref}
+      aria-current={!current ? "page" : undefined}
     >
       <span
-        class="ojuny-variant-tab-dot"
-        style={`--tab-accent: ${variant.scheme?.palette.base0d ?? "currentColor"}`}
+        class="ojuny-variant-menu-dot"
+        style="--tab-accent: var(--base0d)"
         aria-hidden="true"
-      />
-      <span class="ojuny-variant-tab-label-full">{variant.name}</span>
-      <span class="ojuny-variant-tab-label-short">{variant.shortName}</span>
+      ></span>
+      <span>Ojuny</span>
+      <small>Base desktop</small>
     </a>
-  ))}
-</nav>
+
+    {variants.map((variant) => (
+      <a
+        class:list={[
+          "ojuny-variant-menu-item",
+          { "is-active": current?.slug === variant.slug },
+        ]}
+        href={hrefFor(variant.slug)}
+        aria-current={current?.slug === variant.slug ? "page" : undefined}
+      >
+        <span
+          class="ojuny-variant-menu-dot"
+          style={`--tab-accent: ${variant.scheme?.palette.base0d ?? "currentColor"}`}
+          aria-hidden="true"
+        ></span>
+        <span>{variant.name}</span>
+        <small>{variant.tagline}</small>
+      </a>
+    ))}
+  </nav>
+</details>
+
+<script>
+  const menus = Array.from(
+    document.querySelectorAll<HTMLDetailsElement>("[data-variant-menu]"),
+  );
+  for (const menu of menus) {
+    document.addEventListener("click", (event) => {
+      if (!menu.open) return;
+      const target = event.target;
+      if (target instanceof Node && !menu.contains(target)) menu.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector<HTMLElement>("summary")?.focus();
+      }
+    });
+  }
+</script>

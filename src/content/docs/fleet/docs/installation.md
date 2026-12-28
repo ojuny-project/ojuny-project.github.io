@@ -1,36 +1,50 @@
 ---
-title: Installing and enrolling
-description: Deployment paths, install media, and endpoint enrollment for Fleet.
+title: Fleet installation
+description: The planned controller and endpoint install paths.
 sidebar:
-  order: 2
+  order: 8
 type: how-to
-audience: operator
-appliesTo: ojuny-fleet-controller
-source: ~/repos/ojuny-future-repos/ojuny-fleet-controller/DRAFT.md
+audience: user
+appliesTo: ojuny-fleet-controller, ojuny-fleet-manager
+source: ~/repos/fleet/ojuny-fleet-controller/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Fleet is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Fleet installs endpoints through two paths: deploy-rs handles an existing NixOS target that already runs and can be reached over the network. Nixos-anywhere handles a machine that boots a prepared live ISO and needs a first installation. The controller owns both deployment paths and queues the work, while the manager shows the build result and asks the controller to push it to the target.
+No controller or endpoint can be installed yet. The repositories contain no
+flake, scripts, ISO, or service code.
 
-## Install media
+## Planned controller install
 
-The install-media builder produces pre-addressed live bootable ISOs, one per concurrent deployment target. Each ISO carries a unique identifier and a controller address. Reusing one USB device for a different deployment target is retargeting rather than reflashing, which avoids writing a new image for every machine.
+1. Prepare a headless NixOS host and the controller repository.
+2. Serve OFM behind the internal reverse proxy.
+3. Configure the VPN, cache, storage, DNS, and deployment engine.
+4. Declare the administrator, operator, auditor, and read-only accounts.
+5. Apply the controller configuration.
 
-## Enrollment
+## Planned endpoint paths
 
-An endpoint joins the fleet, trusts the controller CA and receives its first configuration. Endpoints connect out to the controller over the VPN, and the controller deploys over the VPN address, so an enrolled endpoint does not need a public address. The reverse proxy terminates TLS with a controller-generated CA that enrolled endpoints trust.
+- **Prepared live ISO**: the controller generates an install image addressed to
+  the controller. One USB device can be retargeted for a different endpoint.
+- **Existing NixOS**: deploy-rs pushes the managed configuration to a running
+  machine over the VPN or LAN.
+- **Fresh machine**: nixos-anywhere installs over SSH from a prepared
+  repository.
 
-## Deployment order
+## Planned enrollment
 
-1. Prepare the controller host and its shared services, including the VPN, internal DNS and reverse proxy.
-2. Confirm that a test endpoint can reach the controller over the VPN and trust its CA.
-3. Build an install image for one target, or deploy to an existing NixOS machine.
-4. Enroll the endpoint, pull a configuration and record the first deployment.
+An endpoint joins the fleet, trusts the controller CA, resolves controller
+services through internal DNS, and receives its first configuration. Controlled
+devices are managed through the endpoint template in the controller repository.
 
-The endpoint file set carries the NixOS system, hardware data and device-bound policies. Account and network details come from the controller configuration rather than a separate endpoint image.
+## Planned tests
 
-## Related pages
+The drafts list VM checks for controller evaluation, service startup, endpoint
+enrollment and deployment, failure rollback, cache serving, backup restore,
+queue and audit persistence, and ISO targeting. None exist.
 
-The [requirements page](/fleet/docs/requirements/) lists the service dependencies and network expectations. The [endpoints page](/fleet/docs/endpoints/) covers what an enrolled machine receives, and [troubleshooting](/fleet/docs/troubleshooting/) records the failure behavior.
+## Not available
+
+There is no `provision` or `install` app, no ISO, no controller service, and no
+manager package in the current repositories.

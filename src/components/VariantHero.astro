@@ -6,6 +6,8 @@ import FleetHero from "./variant-heroes/FleetHero.astro";
 import MinimalHero from "./variant-heroes/MinimalHero.astro";
 import HomeServerHero from "./variant-heroes/HomeServerHero.astro";
 import InfrastructureHero from "./variant-heroes/InfrastructureHero.astro";
+import ObunnyHero from "./variant-heroes/ObunnyHero.astro";
+import ClusterHero from "./variant-heroes/ClusterHero.astro";
 import VariantNotice from "./VariantNotice.astro";
 import VariantLanding from "./VariantLanding.astro";
 
@@ -28,5 +30,7 @@ if (!variantBySlug(slug)) {
 {slug === "minimal" && <MinimalHero slug={slug} />}
 {slug === "home-server" && <HomeServerHero slug={slug} />}
 {slug === "infrastructure" && <InfrastructureHero slug={slug} />}
+{slug === "obunny" && <ObunnyHero slug={slug} />}
+{slug === "cluster" && <ClusterHero slug={slug} />}
 
 <VariantLanding slug={slug} />

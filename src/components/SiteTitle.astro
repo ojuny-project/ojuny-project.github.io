@@ -1,15 +1,20 @@
 ---
 import logo from "../assets/ojuny-logo.png";
 import BrandImage from "./BrandImage.astro";
+import { variantForPath } from "../data/variants";
 
 const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+const base = import.meta.env.BASE_URL;
+const currentVariant = variantForPath(Astro.url.pathname, base);
+const logoTarget = currentVariant ? `${base}${currentVariant.slug}/` : siteTitleHref;
+const logoLabel = currentVariant ? `Ojuny ${currentVariant.name}` : siteTitle;
 ---
 
 <a
-  href={siteTitleHref}
+  href={logoTarget}
   class="site-title ojuny-site-title"
-  aria-label={siteTitle}
-  title={siteTitle}
+  aria-label={logoLabel}
+  title={logoLabel}
 >
   <BrandImage
     src={logo.src}

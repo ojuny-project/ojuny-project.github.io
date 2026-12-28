@@ -1,77 +1,74 @@
 ---
 title: Infrastructure tools
-description: The Ojuny-specific tools included with Ojuny Infrastructure.
+description: The Ojuny-specific tools included with the CI server and CI workflows.
 sidebar:
-  order: 10
+  order: 9
 type: reference
-audience: operator
-appliesTo: ojuny-ci-server
-source: ~/repos/ojuny-ci-server/README.md
+audience: user
+appliesTo: ojuny-ci-server, ojuny-ci-workflows, ojuny-pentest-server
+source: ~/repos/infra/ojuny-ci-server/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Infrastructure is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Infrastructure includes two tool sets: the pentest lab and the CI server. Both are headless, and neither uses the desktop settings tools on the server itself.
+## CI server tools
 
-## Pentest tools
+### Hydra
 
-### Pentest controller and verifier
+Hydra runs the server on port 3000, the queue runner on gRPC port 50051, and a
+local builder on the same host. Declarative jobsets are generated from the
+flake settings.
 
-Starts the lab, validates tool requests, records the action log, verifies reports, and destroys the VMs. It is not reachable from the agent.
+- [CI server](/infrastructure/docs/ci-server/)
+- [Configuration](/infrastructure/docs/configuration/)
 
-- [Pentest server](/infrastructure/docs/pentest-server/)
-- [Repository](https://github.com/ojuny-project/ojuny-pentest-server)
+### nix-web-gui
 
-### Mediated tool runner
+The browser settings panel on port 8787 with widgets for repositories, Hydra,
+builder, cache, storage, network, and nix-connect.
 
-Runs one requested package in a network namespace that can reach only the target. Arguments go directly to `execve`, never through a shell.
+- [Configuration](/infrastructure/docs/configuration/)
 
-- [Pentest server](/infrastructure/docs/pentest-server/)
+### nix-connect
 
-### AI VM agent
+LAN discovery, pairing, install, and update service on ports 5060 and 5061.
 
-Runs the local model, the agent loop, the web client, and the write-only report channel. It has no internet, no Nix, and no host mounts.
+- [Installation](/infrastructure/docs/installation/)
 
-- [Pentest server](/infrastructure/docs/pentest-server/)
+### nix-cache-discovery
 
-### Report view
+The LAN binary cache on port 5055 with peer discovery and public fallback.
 
-Presents verified findings for human triage. It never discloses findings automatically.
+- [CI server](/infrastructure/docs/ci-server/)
 
-- [Pentest server](/infrastructure/docs/pentest-server/)
-- [Security](/infrastructure/docs/security/)
+### nix-settings-gui and ojuny
 
-## CI tools
+The settings GUI can edit the flake from a workstation. The `ojuny` CLI is
+installed on the server for `ojuny rebuild` and system checks.
 
-### Ojuny CI runner
+- [ojuny CLI](/cli/ojuny/)
 
-Runs the fast, Nix, and heavy tiers from the repository manifest, with flake, script, and meta checks.
+### Template apps
+
+`setup`, `check`, `generate-hw`, `generate-user`, `create-new-system`,
+`prepare-repo`, `regenerate-hardware`, and `proxmox-image` are the template
+apps. The older `provision`, `install`, and remote scripts are removed.
+
+- [Installation](/infrastructure/docs/installation/)
+
+## CI workflow tools
+
+### CI runner
+
+`nix run .#ci -- list|explain|run|check` runs the manifest checks by tier with
+JSON, JUnit, and GitHub annotation output.
 
 - [CI workflows](/infrastructure/docs/ci-workflows/)
 - [Repository](https://github.com/ojuny-project/ojuny-ci-workflows)
 
-### `nix-cache-discovery`
+## Pentest tools, draft only
 
-Publishes and discovers the Hydra cache for the trusted LAN.
-
-- [Site guide](/configuration/updates/#lan-cache)
-- [Options reference](https://github.com/ojuny-project/nix-cache-discovery/blob/main/OPTIONS.md)
-
-### `nix-settings-gui`
-
-Edits the CI server flake on a workstation. The server has no graphical interface.
-
-- [Site guide](/configuration/settings-gui/)
-- [Options reference](https://github.com/ojuny-project/nix-settings-gui/blob/main/OPTIONS.md)
-
-## Install tools
-
-### CI install media
-
-`nixos-anywhere`, existing-device, and Proxmox install paths generated from the server flake.
-
-- [CI server](/infrastructure/docs/ci-server/)
-- [Installation](/infrastructure/docs/installation/)
-
-The CI host has no web settings GUI and no SSH proxy. Nix Web GUI is not part of the CI server, and the pentest lab uses its own controller instead.
+The draft plans a controller and verifier, a mediated tool runner, an AI VM, a
+report view, a Nix fetch proxy, and a web search service. None is implemented
+yet.

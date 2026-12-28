@@ -1,72 +1,60 @@
 ---
 title: Fleet tools
-description: The Ojuny-specific tools included with Ojuny Fleet.
+description: The planned controller, manager, and shared Ojuny tooling.
 sidebar:
   order: 10
 type: reference
-audience: operator
-appliesTo: ojuny-fleet-controller
-source: ~/repos/ojuny-future-repos/ojuny-fleet-manager/DRAFT.md
+audience: user
+appliesTo: ojuny-fleet-controller, ojuny-fleet-manager
+source: ~/repos/fleet/ojuny-fleet-manager/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Fleet is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Fleet includes the controller host, the web manager, the workstation tools, and the install media. The controller uses Ojuny Fleet Manager as its browser interface.
+No Fleet-specific tool exists yet.
 
-## Fleet tools
+## Planned components
 
-### `ojuny-fleet-manager`
+### OFC controller
 
-The browser interface for users, groups, endpoints, servers, applications, policies, templates, deployments, and logs. It edits the Nix files, shows diffs, and queues deployments.
+The headless NixOS controller template with deployment queue, VPN, cache,
+storage, DNS, proxy, audit, and install media builder.
 
-- [Manager reference](/fleet/docs/manager/)
-- [Repository](https://github.com/ojuny-project/ojuny-fleet-manager)
-
-### Fleet controller
-
-The headless host that owns the deployment queue, VPN, cache, DNS, NFS, backup targets, and install media. It serves the manager behind the internal proxy.
-
-- [Controller reference](/fleet/docs/controller/)
+- [Controller](/fleet/docs/controller/)
 - [Repository](https://github.com/ojuny-project/ojuny-fleet-controller)
 
-## Desktop tools
+### OFM manager
 
-These tools run on the administrator workstation and edit the managed flake.
+The browser interface for users, groups, endpoints, servers, applications,
+policies, templates, deployments, and logs. It is planned as the enterprise
+version of nix-web-gui over the shared nix-settings-gui backend.
 
-### `nix-settings-gui`
+- [Manager](/fleet/docs/manager/)
+- [Repository](https://github.com/ojuny-project/ojuny-fleet-manager)
 
-Renders `@menu` and `@option` comments as an editable settings window. It uses the same write path as the manager.
+### Endpoint template
 
-- [Site guide](/configuration/settings-gui/)
-- [Options reference](https://github.com/ojuny-project/nix-settings-gui/blob/main/OPTIONS.md)
+The planned integrated endpoint template shipped inside the controller
+repository.
 
-### `nix-regedit`
-
-Presents the managed flake as a registry-editor tree and edits selected values in place.
-
-- [Options reference](https://github.com/ojuny-project/nix-regedit/blob/main/OPTIONS.md)
-
-### `nix-shell-gui`
-
-Browses nixpkgs and launches a package with `nix run` or `nix shell` from the workstation.
-
-- [Options reference](https://github.com/ojuny-project/nix-shell-gui/blob/main/OPTIONS.md)
-
-### `simple-nix-update-gui`
-
-Checks whether the managed flake matches its remote and starts a rebuild from the result.
-
-- [Site guide](/configuration/updates/)
-- [Options reference](https://github.com/ojuny-project/simple-nix-update-gui/blob/main/OPTIONS.md)
-
-## Install tools
-
-### Fleet install media
-
-Controller and endpoint images, including pre-addressed live media for enrollment and the `nixos-anywhere` path for a fresh machine.
-
-- [Installation](/fleet/docs/installation/)
 - [Endpoints](/fleet/docs/endpoints/)
 
-Fleet does not use the standalone Nix Web GUI. Ojuny Fleet Manager is the controller UI and the fleet-specific descendant of that surface.
+### Deployment engine
+
+The planned deploy-rs and nixos-anywhere orchestration with pre-addressed live
+ISO generation and USB retargeting.
+
+- [Configuration](/fleet/docs/configuration/)
+
+## Shared Ojuny tooling
+
+The shared desktop and command-line tools exist in their own repositories. The
+Fleet draft does not claim that Fleet bundles workstation tools such as
+nix-settings-gui, nix-regedit, nix-shell-gui, or simple-nix-update-gui, and no
+Fleet code wires them.
+
+## Not included
+
+There is no separate endpoint repository, no standalone endpoint tool, no
+Windows management tool, no SSO integration, and no public control plane.

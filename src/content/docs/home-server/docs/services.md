@@ -1,48 +1,57 @@
 ---
-title: Services
-description: The optional service stack and what each toggle enables.
+title: Home Server services
+description: Core services, optional template services, and the server-modules catalogue.
 sidebar:
-  order: 6
+  order: 3
 type: reference
 audience: operator
-appliesTo: ojuny-home-server-template
-source: ~/repos/ojuny-future-repos/ojuny-home-server-template/DRAFT.md
+appliesTo: ojuny-home-server-template, ojuny-modular-server, ojuny-server-modules
+source: ~/repos/homeserver/ojuny-server-modules/CATALOGUE.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Home Server is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Every service below is optional and off by default. The only required parts are the panel, the base system, the firewall and the first administrator account, so a fresh server runs almost nothing until you enable a service from the dashboard that [configuration](/home-server/docs/configuration/) describes.
+## Core services
 
-| Service | What it does |
-| --- | --- |
-| DNS server | Configured automatically from the services you enable |
-| Ad blocking DNS | AdGuard Home or Pi-hole |
-| Reverse proxy | Generated virtual hosts for enabled services |
-| VPN | WireGuard, with a documented port-forward requirement |
-| Hydra | Build server that enables `nix-serve-ng` when a cache is not already present |
-| `nix-cache-discovery` | A cache for a home LAN |
-| ARR stack | Media services with Jellyfin and Jellyseerr |
-| NFS shares | Exports plus a generated Ojuny patch that enables them on a device |
-| ownCloud Infinite Scale | Cloud storage |
-| Backup | Automatic, with retention and scope |
+- **Panel and manual**: nix-web-gui on port 8787 and the web manual on port 8083.
+- **Dashboard**: Glance on port 8082, with service health and links from the
+  service registry.
+- **DNS**: dnsmasq on port 53, always enabled.
+- **Reverse proxy**: Caddy on ports 80 and 443 with generated virtual hosts.
+- **Authentication**: loopback OpenLDAP on port 3893, used by Nextcloud, Grafana,
+  Jellyfin, and wg-portal.
+- **Device management**: nix-connect on ports 5060 and 5061.
+- **Storage services**: mounts, NFS, and SFTP shares.
+- **Databases and build**: PostgreSQL and MariaDB are always on in the template.
+  The modular server runs Docker as an always-on engine.
 
-## DNS and proxy
+## Optional template services
 
-DNS and the proxy are the two services other services depend on. DNS is generated from what you enable, and the proxy gets generated virtual hosts for the same set. When both are on, the dashboard uses a generated DNS name per service, and when DNS is off it uses an IP and port link instead.
+Docker, monitoring with Glances, Prometheus and Grafana, Pi-hole, Nextcloud,
+Collabora Office, CVE scanning, Hydra and cache discovery, the media stack with
+qBittorrent, Prowlarr, Bazarr, Radarr, Sonarr, Lidarr, Jellyfin, and Seerr, NFS
+and SFTP shares, wg-portal, and restic backup. Most are off until enabled from
+their pages. Media rescan is on by default in the template.
 
-Either AdGuard Home or Pi-hole covers ad blocking DNS.
+## Server modules
 
-## Media
+The modular server installs optional services from module repositories. The
+canonical `ojuny-server-modules` catalogue contains:
 
-The ARR stack gets a web page per service. Jellyfin and Jellyseerr are wired to the same library and indexers, and optional hardware transcoding appears when the GPU supports it. Storage paths belong to the media service accounts, and two rules apply to this group: no media is bundled, and no indexer credentials live in tracked files.
+- Services: `cve`, `databases`, `hydra`, `media-stack`, `media-downloads`,
+  `media-movies`, `media-shows`, `media-music`, `media-jellyfin`,
+  `media-rescan`, `monitoring`, `nextcloud`, `office`, `pihole`.
+- Reusable: `nginx`.
+- Meta: `media`, which installs its member pages.
 
-## Build services
+Dependencies are resolved automatically: Nextcloud needs Databases, Office needs
+Nextcloud, the media pages need `media-stack`, and media rescan needs the media
+pages. Install a module from the Server modules page or the CLI; the page lands
+under `modules/server/` and is staged with `git add`.
 
-Hydra brings `nix-serve-ng` as the cache when no cache is already present, and `nix-cache-discovery` serves a LAN cache when enabled. A precedence rule keeps only one cache as the primary substituter, and cache signing and trust are documented alongside it.
+## Not provided
 
-## Limits
-
-Central authentication is not guaranteed for every service. GlusterFS, etcd, Patroni and Galera are outside the product, as are public multi-tenant hosting and media acquisition automation that bypasses licensing.
-
-[Storage and shares](/home-server/docs/storage/) covers the shares, and [troubleshooting](/home-server/docs/troubleshooting/) lists the checks a working service layer satisfies.
+No AdGuard Home, OnlyOffice, or Samba shares. The modular server has no backup
+pages by design. There is no arbitrary repository URL field; a server-modules
+repository is added as a flake input.

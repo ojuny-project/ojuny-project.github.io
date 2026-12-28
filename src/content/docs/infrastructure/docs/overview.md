@@ -1,66 +1,59 @@
 ---
 title: Infrastructure overview
-description: The server line for automated pentesting and CI, and the workflows that run its checks.
+description: The CI server, the CI workflows runner, and the draft pentest server.
 sidebar:
   order: 1
 type: explanation
-audience: operator
-appliesTo: ojuny-pentest-server, ojuny-ci-server, ojuny-ci-workflows
-source: ~/repos/ojuny-future-repos/ojuny-pentest-server/DRAFT.md; ~/repos/ojuny-ci-server/README.md; ~/repos/ojuny-ci-workflows/README.md
+audience: user
+appliesTo: ojuny-ci-server, ojuny-ci-workflows, ojuny-pentest-server
+source: ~/repos/infra/ojuny-ci-server/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Infrastructure is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Ojuny Infrastructure is the server line. It holds two servers and the
-repository that describes their CI workflows. The line is kept apart from the
-desktop and home-server variants.
+Infrastructure covers two server roles kept apart from the desktop and
+home-server variants: a self-hosted CI server and an automated pentest lab.
 
-## The three repositories
-
-| Repository | Role |
-| --- | --- |
-| `ojuny-pentest-server` | Automated security testing lab for Ojuny configurations. |
-| `ojuny-ci-server` | One headless NixOS host running Hydra and `nix-cache-discovery`. |
-| `ojuny-ci-workflows` | Runner tiers, manifest and shared workflows for Ojuny CI. |
-
-## Pentest server
-
-The pentest server builds an isolated lab, boots a target Ojuny system, lets a
-local AI agent probe it, and produces verified findings for a person to triage.
-It is not a service for testing third-party systems, and it does not disclose
-findings automatically.
-
-Read [Pentest server](/infrastructure/docs/pentest-server/) for the lab
-components, the target variants and the stated limits.
+The CI server and workflow runner are implemented. The pentest server repository
+contains only a README and a draft scope document; nothing is built there.
 
 ## CI server
 
-The CI server runs Hydra and `nix-cache-discovery` on one host. You configure it
-with `nix-settings-gui` on a workstation, then provision or update the server.
-It has no graphical interface and no SSH proxy for the settings GUI.
+`ojuny-ci-server` is a headless NixOS host running Hydra, nix-cache-discovery,
+nix-web-gui, nix-connect, PostgreSQL, a local PSI-aware Hydra builder, and
+optional storage mounts. Hydra jobsets are declarative and generated from the
+flake settings.
 
-Its documentation covers deploy methods, settings, jobs, cache, storage,
-operations, sizing, security and troubleshooting. Read
-[CI server](/infrastructure/docs/ci-server/) for the service list.
+The server is configured in the browser with nix-web-gui on port 8787, managed
+over the LAN with nix-connect, or edited from a workstation with
+nix-settings-gui. It supports a setup app, the standard installer applets, an
+installer ISO, and a Proxmox image. It also defines an optional aarch64 builder
+VM.
 
 ## CI workflows
 
-The workflows repository defines three runner tiers and a manifest at
-`repos.json`. Fast checks run on every pull request and push, Nix checks build
-packages and run unit tests, and heavy checks cover system builds, VM tests, ISO
-builds and reproducibility. Heavy checks run on Hydra, nightly and on tags, and
-they are advisory.
+`ojuny-ci-workflows` holds the shared runner and GitHub workflows. The manifest
+lists the standard repositories and their checks per tier: fast formatting,
+evaluation, and static checks; Nix builds and unit tests; heavy system, VM, ISO,
+and reproducibility work on Hydra and tags. Fast and Nix are the required
+statuses; heavy is advisory.
 
-The coverage matrix pairs each surface with the fast, Nix and heavy tiers. Read
-[CI workflows](/infrastructure/docs/ci-workflows/) for the tier table and the
-manifest commands.
+## Pentest server
 
-## Where to start
+`ojuny-pentest-server` is draft scope only. The draft describes an isolated lab
+with a controller, a local AI VM, a mediated tool runner, a disposable target,
+a Nix fetch proxy, a web search service, and verified findings for human triage.
+There is no flake, host profile, or test in the repository yet.
 
-- [Installation](/infrastructure/docs/installation/) for the CI server paths.
-- [Configuration](/infrastructure/docs/configuration/) for the settings
-  workflow.
-- [Requirements](/infrastructure/docs/requirements/) for sizing and KVM.
-- [Security](/infrastructure/docs/security/) for the exposure defaults and the
-  lab boundaries.
+## Limits
+
+The pentest server is not built. The CI server has no SSH proxy, no public Hydra
+by default, and no auto-update. The cache is LAN-only and unsigned. Heavy checks
+are advisory and not all heavy-testing work has been executed.
+
+## Next
+
+Read [CI server](/infrastructure/docs/ci-server/),
+[CI workflows](/infrastructure/docs/ci-workflows/), or the
+[draft pentest server](/infrastructure/docs/pentest-server/).

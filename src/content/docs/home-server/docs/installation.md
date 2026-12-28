@@ -1,61 +1,65 @@
 ---
-title: Installation
-description: The install journey and install media for the home server.
+title: Home Server installation
+description: The setup app, provisioning paths, and the draft installer state.
 sidebar:
   order: 2
-type: tutorial
-audience: operator
-appliesTo: ojuny-home-server-installer
-source: ~/repos/ojuny-future-repos/ojuny-home-server-installer/DRAFT.md
+type: how-to
+audience: user
+appliesTo: ojuny-home-server-template, ojuny-modular-server, ojuny-home-server-installer
+source: ~/repos/homeserver/ojuny-home-server-template/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Home Server is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The installer turns a blank machine into a running server without a shell: you burn the image to a USB, boot the machine, answer a small number of questions, and arrive at the web panel login.
+## Before you begin
 
-Check [requirements](/home-server/docs/requirements/) before you pick a machine, then read [configuration](/home-server/docs/configuration/) for what the panel does after the handoff.
+The server needs `x86_64-linux`, NixOS with `nix-command` and `flakes`, `git`
+on `PATH`, and a fork or clone of the server repository. The modular server also
+needs at least one server-modules flake input; the default is
+`github:ojuny-project/ojuny-server-modules`.
 
-## Install media
+No minimum hardware sizing is documented in the repositories. Choose the
+storage, CPU, and RAM for the services you intend to enable.
 
-Five images cover different machines and networks:
+## Install with setup
 
-- Attended online ISO.
-- Attended offline ISO with the Home Server closure.
-- Attended discovery ISO using local Ojuny cache peers.
-- Unattended ISO with a declarative answer file.
-- A raw disk image for dedicated small-form-factor hardware.
+1. Fork or clone `ojuny-home-server-template` or `ojuny-modular-server`.
+2. On the target, run `nix run .#setup`.
+3. Enter the fork URL. The setup app lists the branches in the fork and asks
+   for the branch; press Enter for the default, or pass `--branch` or
+   `OJUNY_BRANCH`.
+4. Pick the clone location, generate the hardware, host, and user modules, and
+   accept the rebuild prompt.
 
-## The install flow
+The setup app writes the generated modules and the flake path configuration. It
+does not partition disks or create storage pools.
 
-The install flow follows ten numbered steps, from the boot menu to the panel dashboard.
+## Provision a blank machine
 
-1. Boot the media and select the Home Server template.
-2. Select the system disk, and never select a data disk by accident.
-3. Optionally encrypt the system disk before the install writes to it.
-4. Configure the hostname and the network settings for the machine.
-5. Create the first administrator account for the panel.
-6. Optionally select the data disks that will join the storage pool.
-7. Install the system on the selected disk and reboot the machine.
-8. Print or display the panel URL and a one-time setup token.
-9. Complete the first-run wizard in the browser.
-10. Enable services from the panel, where nothing beyond the panel is on by default.
+The Ojuny ISO and nix-connect are the supported provisioning routes. They use
+the template preparation apps:
 
-## First-run wizard
+- `prepare-repo` writes the host, network, user, and system settings.
+- `regenerate-hardware` writes the hardware and bootloader modules.
+- `setup` clones a fork, generates the modules, and offers a rebuild.
+- `check` validates the template contract.
 
-The wizard confirms the administrator account and password, then creates the storage pool and first share if a data disk was selected. It shows every optional service as disabled and enables them one at a time, with DNS and the proxy offered as options.
+## Modular server
 
-The wizard also configures the VPN and shows the port-forward requirement where one applies. It ends on the service dashboard with every enabled service linked, and it explains how to add an Ojuny client share patch to a desktop or server.
+Clone `ojuny-modular-server`, run `nix run .#setup`, and confirm the
+`ojuny-server-modules` input is locked in the flake. After the rebuild, open
+`nix-web-gui` and use the Server modules page to enable repositories and install
+service pages.
 
-## Limits
+## Installer image
 
-The installer targets `x86_64-linux` only, and the unattended path wipes the selected system disk and leaves Wi-Fi unconfigured.
+`ojuny-home-server-installer` is draft scope only. Its draft describes attended,
+offline, discovery, unattended, and raw image media, a first-run wizard, pool
+creation, and a panel handoff. None of those files exist in the repository yet.
 
-Automatic port forwarding is not part of the install, and there is no high-availability or cluster install. No cloud account and no remote install service are involved.
+## First boot
 
-## Next
-
-- [Requirements](/home-server/docs/requirements/)
-- [Configuration](/home-server/docs/configuration/)
-- [Storage and shares](/home-server/docs/storage/)
-- [Recovery](/home-server/docs/recovery/)
+Open `http://<host>:8787` on the trusted LAN and sign in with a `wheel`
+account. The base services are already running; optional services stay off until
+enabled from their pages or installed as modules.

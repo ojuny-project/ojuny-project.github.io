@@ -1,6 +1,5 @@
 ---
 import { variantBySlug } from "../../data/variants";
-import { schemeById } from "../../scripts/theme";
 
 interface Props {
   slug: string;
@@ -11,76 +10,1144 @@ const variant = variantBySlug(slug);
 
 if (!variant) throw new Error(`Unknown Ojuny variant: ${slug}`);
 
-const scheme = schemeById(variant.defaultScheme);
 const base = import.meta.env.BASE_URL;
-const swatches = scheme
-  ? ["base08", "base0a", "base0b", "base0c", "base0d", "base0e"].map(
-      (key) => scheme.palette[key],
-    )
-  : [];
 
-const roles = [
+const workflowDetail =
+  "ojuny-ci-workflows defines fast, Nix, and heavy tiers with one runner; fast and Nix run on pull requests and pushes, and heavy runs on Hydra, nightly, and tags.";
+
+const templates = [
   {
-    code: "01 / PENTEST",
-    name: "Security lab",
-    detail: "A disposable target, a mediated tool runner, and verified findings for human triage.",
-    href: `/infrastructure/docs/pentest-server/`,
+    id: "ci",
+    tabName: "CI server",
+    name: "CI server",
+    detail:
+      "Hydra, nix-cache-discovery, nix-web-gui, and nix-connect on one headless host.",
+    tags: ["Hydra", "nix-cache-discovery", "nix-web-gui", "nix-connect"],
+    linkLabel: "Open the CI server docs",
+    href: `${base}${slug}/docs/ci-server/`,
   },
   {
-    code: "02 / CI",
-    name: "Build server",
-    detail: "Hydra and nix-cache-discovery on one headless host, configured from a workstation.",
-    href: `/infrastructure/docs/ci-server/`,
+    id: "pentest",
+    tabName: "Pentest server",
+    name: "Pentest server",
+    detail:
+      "Isolated pentesting for Ojuny templates: a disposable target, a mediated tool runner, and verified findings for human triage.",
+    tags: ["Disposable target", "Mediated tool runner", "Human triage"],
+    linkLabel: "Open the pentest server docs",
+    href: `${base}${slug}/docs/pentest-server/`,
+  },
+  {
+    id: "workflows",
+    tabName: "Workflows",
+    name: "CI workflows",
+    detail: workflowDetail,
+    tags: ["Fast", "Nix", "Heavy"],
+    linkLabel: "Open the workflows docs",
+    href: `${base}${slug}/docs/ci-workflows/`,
   },
 ];
 ---
 
 <section
-  class="ojuny-variant-hero ojuny-hero-infra"
+  class="ojuny-variant-hero ojuny-hero-infra not-content"
   aria-labelledby={`ojuny-variant-${slug}-title`}
 >
-  <div class="infra-shell">
-    <header class="infra-top">
-      <span>Ojuny / Infrastructure</span>
-      <span>Pentest + CI</span>
-    </header>
-
-    <div class="infra-body">
-      <div class="infra-copy">
-        <p class="infra-kicker">Server line</p>
-
+  <div class="inf-shell">
+    <div class="inf-layout">
+      <div class="inf-intro">
+        <p class="inf-kicker">Ojuny / Infrastructure</p>
         <h1 id={`ojuny-variant-${slug}-title`}>{variant.name}</h1>
+        <p class="inf-tagline">{variant.tagline}</p>
+        <p class="inf-lead">{variant.description}</p>
 
-        <p class="infra-tagline">{variant.tagline}</p>
-        <p class="infra-lead">{variant.description}</p>
-
-        <div class="infra-actions">
-          <a class="infra-button" href={`${base}${slug}/docs/overview/`}>
+        <div class="inf-actions">
+          <a class="inf-button" href={`${base}${slug}/docs/overview/`}>
             Read the server docs
           </a>
-          <a class="infra-link" href={base}>Ojuny</a>
+          <a class="inf-back" href={base}>Ojuny</a>
         </div>
       </div>
 
-      <div class="infra-roles">
-        {roles.map((role) => (
-          <a class="infra-role" href={`${base}${role.href.replace(/^\//, "")}`}>
-            <span class="infra-role-code">{role.code}</span>
-            <strong>{role.name}</strong>
-            <p>{role.detail}</p>
-          </a>
-        ))}
-      </div>
-    </div>
+      <aside class="inf-templates" aria-label="Infrastructure templates">
+        <h2 class="inf-templates-title">Templates</h2>
 
-    <footer class="infra-foot">
-      <div class="infra-scheme">
-        <span>Default scheme</span>
-        <strong>{scheme?.name ?? variant.defaultScheme}</strong>
-        <span class="ojuny-scheme-swatches" aria-hidden="true">
-          {swatches.map((color) => <span style={`--swatch: ${color}`}></span>)}
-        </span>
-      </div>
-    </footer>
+        <div
+          class="inf-tabs"
+          role="radiogroup"
+          aria-label="Infrastructure templates"
+        >
+          {
+            templates.map((template) => (
+              <input
+                class="inf-tab-radio"
+                type="radio"
+                name="infra-template"
+                id={`inf-tab-${template.id}`}
+                value={template.id}
+                aria-controls={`inf-panel-${template.id}`}
+                checked={template.id === "ci"}
+              />
+            ))
+          }
+
+          <div class="inf-tablist">
+            {
+              templates.map((template) => (
+                <label class="inf-tab" for={`inf-tab-${template.id}`}>
+                  {template.tabName}
+                </label>
+              ))
+            }
+          </div>
+
+          <div class="inf-tab-panels">
+            {
+              templates.map((template) => (
+                <article class="inf-tab-panel" id={`inf-panel-${template.id}`}>
+                  <a class="inf-role" href={template.href}>
+                    <strong class="inf-role-title">{template.name}</strong>
+                    <p class="inf-role-detail">{template.detail}</p>
+                    <ul class="inf-role-tags">
+                      {template.tags.map((tag) => (
+                        <li>{tag}</li>
+                      ))}
+                    </ul>
+                    <span class="inf-role-link">
+                      {template.linkLabel}
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  </a>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
 </section>
+
+<style is:global>
+  /* Infrastructure: restrained server-template product page. */
+
+  .ojuny-hero-infra,
+  .ojuny-landing[data-variant="infrastructure"] {
+    --inf-bg: var(--base00);
+    --inf-surface: color-mix(in srgb, var(--base01) 55%, var(--base00));
+    --inf-surface-strong: color-mix(in srgb, var(--base01) 78%, var(--base00));
+    --inf-heading: var(--base06);
+    --inf-ink: var(--base05);
+    --inf-body: var(--base04);
+    --inf-muted: var(--base03);
+    --inf-accent: var(--base0d);
+    --inf-accent-soft: color-mix(in srgb, var(--base0d) 55%, var(--base0c));
+    --inf-line-strong: color-mix(in srgb, var(--base03) 52%, var(--base02));
+    --inf-line: color-mix(in srgb, var(--base03) 32%, var(--base02));
+    --inf-line-soft: color-mix(in srgb, var(--base03) 16%, var(--base02));
+    --inf-blueprint-grid: color-mix(in srgb, var(--base0d) 9%, transparent);
+    --inf-blueprint-grid-soft: color-mix(in srgb, var(--base0d) 4.5%, transparent);
+    --inf-blueprint-panel: color-mix(in srgb, var(--inf-accent) 38%, var(--inf-line));
+  }
+
+  /* Hero. */
+
+  .ojuny-variant-hero.ojuny-hero-infra {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - var(--sl-nav-height));
+    padding: clamp(2.25rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--inf-blueprint-panel);
+    background-color: var(--inf-bg);
+    background-image:
+      linear-gradient(var(--inf-blueprint-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--inf-blueprint-grid) 1px, transparent 1px),
+      linear-gradient(var(--inf-blueprint-grid-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--inf-blueprint-grid-soft) 1px, transparent 1px);
+    background-size: 8rem 8rem, 8rem 8rem, 2rem 2rem, 2rem 2rem;
+    background-position: center;
+    color: var(--inf-ink);
+    font-family: var(--__sl-font);
+  }
+
+  .ojuny-hero-infra .inf-shell {
+    width: min(78rem, 100%);
+    margin-inline: auto;
+  }
+
+  .ojuny-hero-infra .inf-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(21rem, 0.92fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .ojuny-hero-infra .inf-intro {
+    min-width: 0;
+    max-width: 39rem;
+  }
+
+  .ojuny-hero-infra .inf-kicker {
+    margin: 0;
+    color: var(--inf-accent);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-infra .inf-intro h1 {
+    margin: 0.85rem 0 0;
+    color: var(--inf-heading);
+    font-family: var(--__sl-font);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    overflow-wrap: break-word;
+  }
+
+  .ojuny-hero-infra .inf-tagline {
+    max-width: 32rem;
+    margin: 1.35rem 0 0;
+    color: var(--inf-ink);
+    font-family: var(--__sl-font);
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .ojuny-hero-infra .inf-lead {
+    max-width: 36rem;
+    margin: 0.85rem 0 0;
+    color: var(--inf-body);
+    font-family: var(--__sl-font);
+    font-size: 0.97rem;
+    line-height: 1.72;
+  }
+
+  .ojuny-hero-infra .inf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.25rem;
+    margin-top: 1.8rem;
+  }
+
+  .ojuny-hero-infra .inf-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.72rem 1.05rem;
+    border: 1px solid var(--inf-accent);
+    border-radius: 0;
+    background: var(--inf-accent);
+    color: var(--base00);
+    font-family: var(--__sl-font);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .ojuny-hero-infra .inf-button::after {
+    content: "→";
+  }
+
+  .ojuny-hero-infra .inf-button:hover,
+  .ojuny-hero-infra .inf-button:focus-visible {
+    border-color: var(--inf-heading);
+    background: var(--inf-heading);
+    color: var(--base00);
+  }
+
+  .ojuny-hero-infra .inf-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid transparent;
+    color: var(--inf-body);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .ojuny-hero-infra .inf-back::before {
+    content: "←";
+  }
+
+  .ojuny-hero-infra .inf-back:hover,
+  .ojuny-hero-infra .inf-back:focus-visible {
+    border-color: var(--inf-line-strong);
+    color: var(--inf-heading);
+  }
+
+  .ojuny-hero-infra a:focus-visible {
+    outline: 2px solid var(--inf-accent);
+    outline-offset: 3px;
+  }
+
+  /* Templates panel. */
+
+  .ojuny-hero-infra .inf-templates {
+    position: relative;
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.35rem);
+    border: 1px solid var(--inf-blueprint-panel);
+    border-radius: 0;
+    background: var(--inf-surface);
+    box-shadow: inset 0 0 0 1px var(--inf-line-soft);
+  }
+
+  .ojuny-hero-infra .inf-templates::before,
+  .ojuny-hero-infra .inf-templates::after {
+    position: absolute;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-color: var(--inf-accent);
+    border-style: solid;
+    content: "";
+    pointer-events: none;
+  }
+
+  .ojuny-hero-infra .inf-templates::before {
+    top: -1px;
+    left: -1px;
+    border-width: 2px 0 0 2px;
+  }
+
+  .ojuny-hero-infra .inf-templates::after {
+    right: -1px;
+    bottom: -1px;
+    border-width: 0 2px 2px 0;
+  }
+
+  .ojuny-hero-infra .inf-templates-title {
+    margin: 0;
+    color: var(--inf-body);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .ojuny-hero-infra .inf-tabs {
+    position: relative;
+    margin-top: 0.85rem;
+  }
+
+  .ojuny-hero-infra .inf-tab-radio {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ojuny-hero-infra .inf-tablist {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--inf-line);
+  }
+
+  .ojuny-hero-infra .inf-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    margin-bottom: -1px;
+    padding: 0.65rem 0.45rem 0.7rem;
+    border-bottom: 2px solid transparent;
+    color: var(--inf-body);
+    cursor: pointer;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-align: center;
+    text-transform: uppercase;
+    user-select: none;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .ojuny-hero-infra .inf-tab:hover {
+    background: color-mix(in srgb, var(--base0d) 4%, transparent);
+    color: var(--inf-heading);
+  }
+
+  .ojuny-hero-infra
+    #inf-tab-ci:checked
+    ~ .inf-tablist
+    label[for="inf-tab-ci"],
+  .ojuny-hero-infra
+    #inf-tab-pentest:checked
+    ~ .inf-tablist
+    label[for="inf-tab-pentest"],
+  .ojuny-hero-infra
+    #inf-tab-workflows:checked
+    ~ .inf-tablist
+    label[for="inf-tab-workflows"] {
+    border-bottom-color: var(--inf-accent);
+    color: var(--inf-heading);
+  }
+
+  .ojuny-hero-infra
+    #inf-tab-ci:focus-visible
+    ~ .inf-tablist
+    label[for="inf-tab-ci"],
+  .ojuny-hero-infra
+    #inf-tab-pentest:focus-visible
+    ~ .inf-tablist
+    label[for="inf-tab-pentest"],
+  .ojuny-hero-infra
+    #inf-tab-workflows:focus-visible
+    ~ .inf-tablist
+    label[for="inf-tab-workflows"] {
+    outline: 2px solid var(--inf-accent);
+    outline-offset: -3px;
+  }
+
+  .ojuny-hero-infra .inf-tab-panels {
+    display: grid;
+    padding-top: 1rem;
+  }
+
+  .ojuny-hero-infra .inf-tab-panel {
+    display: none;
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .ojuny-hero-infra
+    #inf-tab-ci:checked
+    ~ .inf-tab-panels
+    #inf-panel-ci,
+  .ojuny-hero-infra
+    #inf-tab-pentest:checked
+    ~ .inf-tab-panels
+    #inf-panel-pentest,
+  .ojuny-hero-infra
+    #inf-tab-workflows:checked
+    ~ .inf-tab-panels
+    #inf-panel-workflows {
+    display: block;
+    animation: inf-panel-in 140ms ease both;
+  }
+
+  .ojuny-hero-infra .inf-role {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    height: 100%;
+    padding: 1rem 1.05rem 1.05rem;
+    border: 1px solid var(--inf-line);
+    border-top: 2px solid var(--inf-accent-soft);
+    border-radius: 0;
+    background: var(--inf-bg);
+    color: inherit;
+    text-decoration: none;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .ojuny-hero-infra .inf-role:hover {
+    border-color: var(--inf-line-strong);
+    background: color-mix(in srgb, var(--base01) 72%, var(--base00));
+  }
+
+  .ojuny-hero-infra .inf-role:focus-visible {
+    outline: 2px solid var(--inf-accent);
+    outline-offset: 2px;
+  }
+
+  .ojuny-hero-infra .inf-role-title {
+    color: var(--inf-heading);
+    font-family: var(--__sl-font);
+    font-size: clamp(1.1rem, 1.7vw, 1.25rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .ojuny-hero-infra .inf-role-detail {
+    margin: 0.1rem 0 0;
+    color: var(--inf-body);
+    font-family: var(--__sl-font);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .ojuny-hero-infra .inf-role-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ojuny-hero-infra .inf-role-tags li {
+    padding: 0.16rem 0.45rem;
+    border: 1px solid var(--inf-line);
+    background: transparent;
+    color: var(--inf-body);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+    line-height: 1.45;
+  }
+
+  .ojuny-hero-infra .inf-role-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--inf-line-soft);
+    color: var(--inf-accent);
+    font-family: var(--__sl-font);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .ojuny-hero-infra .inf-role-link > span {
+    transition: transform 140ms ease;
+  }
+
+  .ojuny-hero-infra .inf-role:hover .inf-role-link > span {
+    transform: translateX(3px);
+  }
+
+  @keyframes inf-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Landing sections. */
+
+  .ojuny-landing[data-variant="infrastructure"] {
+    --landing-radius: 0;
+    --landing-card-bg: var(--inf-surface);
+    --landing-section-alt: transparent;
+    --landing-border: var(--inf-line);
+    --inf-w: 74rem;
+    --inf-gutter: clamp(1.25rem, 4vw, 2.5rem);
+    background-color: var(--inf-bg);
+    background-image:
+      linear-gradient(var(--inf-blueprint-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--inf-blueprint-grid) 1px, transparent 1px),
+      linear-gradient(var(--inf-blueprint-grid-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--inf-blueprint-grid-soft) 1px, transparent 1px);
+    background-size: 8rem 8rem, 8rem 8rem, 2rem 2rem, 2rem 2rem;
+    background-position: center;
+    color: var(--inf-ink);
+    font-family: var(--__sl-font);
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-section {
+    padding: clamp(3rem, 6vw, 5rem) var(--inf-gutter);
+    border-top: 0;
+    border-bottom: 1px solid var(--inf-line-soft);
+    background: transparent;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-section:last-child {
+    border-bottom: 0;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-inner {
+    width: min(var(--inf-w), 100%);
+    margin-inline: auto;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-head {
+    max-width: 58rem;
+    margin: 0 0 clamp(1.75rem, 3.5vw, 2.5rem);
+    padding: 0;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-kicker {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--inf-accent);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-head h2,
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-copy h2,
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-split h2 {
+    max-width: 50rem;
+    margin: 0.65rem 0 0;
+    color: var(--inf-heading);
+    font-family: var(--__sl-font);
+    font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.14;
+    text-transform: none;
+    text-wrap: balance;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-section
+    .ojuny-landing-lead {
+    max-width: 58rem;
+    margin: 0.9rem 0 0;
+    color: var(--inf-body);
+    font-family: var(--__sl-font);
+    font-size: 0.96rem;
+    line-height: 1.7;
+  }
+
+  /* Split. */
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 0;
+    border: 1px solid var(--inf-blueprint-panel);
+    background: var(--inf-surface);
+    box-shadow: inset 0 0 0 1px var(--inf-line-soft);
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(1.25rem, 2.5vw, 1.85rem);
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-column
+    + .ojuny-landing-column {
+    border-left: 1px solid var(--inf-line);
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-column h3 {
+    margin: 0;
+    color: var(--inf-heading);
+    font-family: var(--__sl-font);
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    text-transform: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-column-lead {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    border: 0;
+    color: var(--inf-body);
+    font-family: var(--__sl-font);
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.55;
+    text-transform: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-list {
+    margin: 1.1rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--inf-line-soft);
+    list-style: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-list li {
+    position: relative;
+    padding: 0.68rem 0 0.68rem 1rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--inf-line-soft);
+    color: var(--inf-ink);
+    font-family: var(--__sl-font);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-list
+    li:last-child {
+    padding-bottom: 0.1rem;
+    border-bottom: 0;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-list li::before {
+    position: absolute;
+    top: 0.95em;
+    left: 0;
+    width: 0.35rem;
+    height: 1px;
+    background: var(--base03);
+    content: "";
+  }
+
+  /* Cards. */
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    border: 0;
+    background: transparent;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: clamp(1.2rem, 2.4vw, 1.65rem);
+    border: 1px solid var(--inf-line);
+    border-top: 2px solid var(--inf-accent-soft);
+    border-radius: 0;
+    background: var(--inf-surface);
+    box-shadow: inset 0 0 0 1px var(--inf-line-soft);
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-card::before,
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-doc::before {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-top: 1px solid var(--inf-accent-soft);
+    border-right: 1px solid var(--inf-accent-soft);
+    content: "";
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-card:hover {
+    border-color: var(--inf-line-strong);
+    border-top-color: var(--inf-accent);
+    background: var(--inf-surface-strong);
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-card
+    .ojuny-landing-index {
+    display: block;
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--inf-accent);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-card h3 {
+    margin: 0;
+    color: var(--inf-heading);
+    font-family: var(--__sl-font);
+    font-size: clamp(1.05rem, 1.7vw, 1.22rem);
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+    text-transform: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-card p {
+    margin: 0;
+    color: var(--inf-body);
+    font-family: var(--__sl-font);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  /* Steps. */
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    max-width: 58rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-steps li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    min-width: 0;
+    padding: 1rem 0;
+    border-top: 1px solid var(--inf-line);
+    border-bottom: 0;
+    background: transparent;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-steps
+    li:last-child {
+    border-bottom: 1px solid var(--inf-line);
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-steps
+    .ojuny-landing-index {
+    align-self: start;
+    padding: 0.08rem 0 0;
+    border: 0;
+    background: transparent;
+    color: var(--inf-accent);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-steps
+    li
+    > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-steps h3 {
+    margin: 0;
+    color: var(--inf-heading);
+    font-family: var(--__sl-font);
+    font-size: clamp(1rem, 1.5vw, 1.1rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    text-transform: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-steps p {
+    margin: 0.35rem 0 0;
+    color: var(--inf-body);
+    font-family: var(--__sl-font);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  /* Prose. */
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-prose {
+    max-width: 62rem;
+    margin: 0;
+    padding: 1rem 0 1rem 1.15rem;
+    border: 0;
+    border-left: 2px solid var(--inf-blueprint-panel);
+    background: color-mix(in srgb, var(--inf-surface) 65%, transparent);
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-prose p {
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+    color: var(--inf-ink);
+    font-family: var(--__sl-font);
+    font-size: 0.95rem;
+    line-height: 1.75;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-prose
+    p
+    + p {
+    margin-top: 0.85rem;
+  }
+
+  /* List. */
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-feature-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--inf-line);
+    list-style: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-feature-list
+    li {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.32fr) minmax(0, 1fr);
+    gap: clamp(0.75rem, 2.5vw, 2rem);
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--inf-line-soft);
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-feature-list
+    h3 {
+    margin: 0;
+    color: var(--inf-heading);
+    font-family: var(--__sl-font);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.5;
+    text-transform: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-feature-list
+    p {
+    margin: 0;
+    color: var(--inf-body);
+    font-family: var(--__sl-font);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  /* Links. */
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-docs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-doc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: clamp(1.1rem, 2.2vw, 1.45rem);
+    border: 1px solid var(--inf-line);
+    border-top: 2px solid var(--inf-accent-soft);
+    border-radius: 0;
+    background: var(--inf-surface);
+    box-shadow: inset 0 0 0 1px var(--inf-line-soft);
+    color: inherit;
+    text-decoration: none;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-doc:hover {
+    border-color: var(--inf-line-strong);
+    border-top-color: var(--inf-accent);
+    background: var(--inf-surface-strong);
+    transform: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-doc:focus-visible {
+    outline: 2px solid var(--inf-accent);
+    outline-offset: 2px;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-doc h3 {
+    margin: 0;
+    color: var(--inf-heading);
+    font-family: var(--__sl-font);
+    font-size: clamp(1.04rem, 1.6vw, 1.18rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-transform: none;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-doc p {
+    margin: 0;
+    color: var(--inf-body);
+    font-family: var(--__sl-font);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-doc
+    .ojuny-landing-card-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.7rem;
+    color: var(--inf-accent);
+    font-family: var(--__sl-font);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-doc
+    .ojuny-landing-card-link
+    > span {
+    transition: transform 140ms ease;
+  }
+
+  .ojuny-landing[data-variant="infrastructure"]
+    .ojuny-landing-doc:hover
+    .ojuny-landing-card-link
+    > span {
+    transform: translateX(3px);
+  }
+
+  .ojuny-landing[data-variant="infrastructure"] a:focus-visible {
+    outline: 2px solid var(--inf-accent);
+    outline-offset: 2px;
+  }
+
+  /* Responsive. */
+
+  @media (max-width: 64rem) {
+    .ojuny-hero-infra .inf-layout {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .ojuny-hero-infra .inf-intro {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-columns {
+      grid-template-columns: 1fr;
+    }
+
+    .ojuny-landing[data-variant="infrastructure"]
+      .ojuny-landing-column
+      + .ojuny-landing-column {
+      border-top: 1px solid var(--inf-line);
+      border-left: 0;
+    }
+
+    .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .ojuny-landing[data-variant="infrastructure"]
+      .ojuny-landing-steps
+      li {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .ojuny-landing[data-variant="infrastructure"]
+      .ojuny-landing-feature-list
+      li {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+  }
+
+  @media (max-width: 44rem) {
+    .ojuny-variant-hero.ojuny-hero-infra {
+      padding: 1.75rem 1rem 2.5rem;
+    }
+
+    .ojuny-hero-infra .inf-intro h1 {
+      font-size: clamp(2.1rem, 11vw, 3rem);
+    }
+
+    .ojuny-hero-infra .inf-actions {
+      gap: 0.75rem 1rem;
+    }
+
+    .ojuny-hero-infra .inf-templates {
+      padding: 1rem;
+    }
+
+    .ojuny-hero-infra .inf-tab {
+      padding: 0.6rem 0.25rem 0.65rem;
+      font-size: 0.75rem;
+    }
+
+    .ojuny-hero-infra .inf-role {
+      padding: 0.9rem 0.95rem 1rem;
+    }
+
+    .ojuny-landing[data-variant="infrastructure"] {
+      --inf-gutter: 1rem;
+    }
+
+    .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-section {
+      padding-top: 2.75rem;
+      padding-bottom: 2.5rem;
+    }
+
+    .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-head {
+      margin-bottom: 1.5rem;
+    }
+
+    .ojuny-landing[data-variant="infrastructure"] .ojuny-landing-head h2 {
+      font-size: clamp(1.55rem, 7.5vw, 2rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ojuny-hero-infra *,
+    .ojuny-hero-infra *::before,
+    .ojuny-hero-infra *::after,
+    .ojuny-landing[data-variant="infrastructure"] *,
+    .ojuny-landing[data-variant="infrastructure"] *::before,
+    .ojuny-landing[data-variant="infrastructure"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>

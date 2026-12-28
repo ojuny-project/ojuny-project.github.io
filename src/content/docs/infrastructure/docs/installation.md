@@ -1,104 +1,77 @@
 ---
-title: Install the CI server
-description: Provision a fresh host, install on an existing device, or deploy over SSH.
+title: Infrastructure installation
+description: The setup app, nix-connect, installer ISOs, and Proxmox.
 sidebar:
-  order: 2
+  order: 5
 type: how-to
-audience: operator
+audience: user
 appliesTo: ojuny-ci-server
-source: ~/repos/ojuny-ci-server/docs/setup.md; ~/repos/ojuny-ci-server/docs/pre-deployment.md
+source: ~/repos/infra/ojuny-ci-server/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Infrastructure is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The CI server installs from its own flake, driven from a workstation. A fresh
-machine uses `nixos-anywhere` through the `provision` app, while an existing
-NixOS or Ojuny device uses `install`, which runs `nixos-rebuild switch`. Both
-paths read the target disk and the host settings from the flake, and the
-optional `--disk` flag only confirms the disk value.
+## Requirements first
 
-## Prepare the flake
+The CI server needs `x86_64-linux` for the default host, Nix with flakes
+enabled, a trusted LAN, PSI support at `/proc/pressure` for the dynamic builder
+scheduler, KVM for VM tests, and enough disk for artifacts, ISOs, and the store.
+The repository docs suggest at least four CPU cores, 16 GiB RAM, and a 256 GiB
+SSD.
 
-1. Fork the repository and run the setup app with `nix run .#setup`. The app
-   clones the fork, writes the admin account and SSH keys, sets the hostname and
-   target disk, and prints the provision and install commands.
-2. Pin the inputs with `nix flake lock` and commit `flake.lock`.
-3. Open the flake in `nix-settings-gui` on the workstation and fill in the
-   required settings. The
-   [configuration page](/infrastructure/docs/configuration/) lists them.
-4. Evaluate with `nix run .#check` and `nix flake check`, then build with
-   `nix build .#nixosConfigurations.ci.config.system.build.toplevel`. A failure
-   here is cheaper to fix than a failure during provisioning.
+## Install with setup
 
-## Provision a fresh server
+1. Fork `ojuny-ci-server`.
+2. On the target, run `nix run .#setup`.
+3. Enter the fork URL, choose a branch, and pick a clone location.
+4. The setup app generates the user and system modules, sets the flake repo
+   path, writes the nix-connect registration, and offers a rebuild and reboot.
 
-The disk comes from `ci.disk.device` in the flake. The optional `--disk` flag
-confirms that value, and a mismatch aborts the run.
+After reboot, open `http://<host>:8787` for nix-web-gui and sign in with a
+`wheel` account. Set `ci.git.username` and the Hydra admin password hash, then
+rebuild.
 
-```console
-$ nix run .#provision -- --target root@server --dry-run
-$ nix run .#provision -- --target root@server
+## Install with nix-connect
+
+Pair the target with nix-connect from another Ojuny machine and install or
+update the fork over the LAN. No SSH provisioning script is required.
+
+## Installer ISO
+
+The template follows the Ojuny module contract, so an ojuny-installer ISO or
+the CLI installer can install it. The installer-facing applets are
+`prepare-repo` and `regenerate-hardware`.
+
+## Proxmox
+
+```sh
+nix run .#proxmox-image -- --output result
 ```
 
-The script prints the target and disk, asks for the word `PROVISION`, and then
-runs `nixos-anywhere`. The target disk is destroyed. Provisioning needs SSH
-access to the target and the real disk name, which the
-[requirements page](/infrastructure/docs/requirements/) covers.
+Import the resulting image on the Proxmox host and boot the VM.
 
-## Install on an existing device
+## Check before deploy
 
-Run this from the device or from the workstation:
-
-```console
-$ nix run .#install -- --target root@server
+```sh
+nix run .#check
+nix run .#ci
 ```
 
-The script asks for the word `INSTALL` and then runs
-`nixos-rebuild switch --flake .#ci` against the existing machine. The install
-path uses the `ci` configuration from the same flake.
+`nix run .#ci` runs the flake checks. `deploy.nodes` defines `ci` and
+`ci-aarch64`; the aarch64 builder guest is excluded.
 
-## Deploy and prepare over SSH
+## First boot checks
 
-Two more apps follow the standard Ojuny deploy surfaces, so the same commands
-work on the other Ojuny templates:
+- `hydra-server`, `hydra-builder`, `nix-cache-discovery`, `nix-web-gui`, and
+  `nix-connect` are running.
+- The Hydra project and declarative jobsets were created by the jobsets timer or
+  service.
+- The cache answers on port 5055.
+- The web panel answers on port 8787 on the trusted LAN.
 
-```console
-$ nix run .#remote-setup -- --target root@server
-$ nix run .#remote-install -- --target root@server --disk /dev/vda
-$ nix run .#prepare-remote-repository -- --disk /dev/vda
-```
+## Removed scripts
 
-`remote-setup` updates a machine that already runs NixOS or Ojuny through
-deploy-rs. `remote-install` prepares a disko repository with
-`prepare-remote-repository` first, then installs a fresh machine.
-
-## Proxmox image
-
-```console
-$ nix run .#proxmox-image -- --output result
-```
-
-Import the image into Proxmox and boot it. The image uses the same disk layout
-and the same settings as the other paths.
-
-## First boot
-
-SSH in with the configured key, then check the services:
-
-```console
-$ systemctl status hydra hydra-queue-runner nix-cache-discovery ojuny-ci-jobsets
-$ curl http://127.0.0.1:3000
-$ curl http://127.0.0.1:5055/nix-cache-info
-```
-
-Open `http://<host>:3000` from the LAN and confirm that the `ojuny` project and
-its jobset exist. If the jobset is missing, start `ojuny-ci-jobsets` and read
-its journal, as the
-[troubleshooting page](/infrastructure/docs/troubleshooting/) describes.
-
-## Next
-
-- [Configuration](/infrastructure/docs/configuration/)
-- [Requirements](/infrastructure/docs/requirements/)
-- [Troubleshooting](/infrastructure/docs/troubleshooting/)
+`provision`, `install`, `remote-setup`, `remote-install`, and
+`prepare-remote-repository` are not part of the repository. Remote setup is
+handled by nix-connect.

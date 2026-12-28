@@ -426,7 +426,7 @@ test("build.21.1", () => {
   const result = checkVariants();
   const text = output(result);
   assertOk(result);
-  assert.match(text, /variant check: 6 variants OK/);
+  assert.match(text, /variant check: 8 variants OK/);
 });
 
 // INVENTORY: build.21.2

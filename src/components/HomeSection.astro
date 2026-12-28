@@ -7,7 +7,7 @@ interface Props {
 const { id, alt = false } = Astro.props;
 ---
 
-<section id={id} class:list={["ojuny-section", { alt }]}>
+<section id={id} class:list={["ojuny-section", "not-content", { alt }]}>
   <div class="ojuny-section-inner">
     <slot />
   </div>

@@ -1,57 +1,50 @@
 ---
 title: Console controllers
-description: The settings frontend key map, the input path through libmanette, and the input features that are not available.
+description: Controller support through Steam Input, xpadneo, udev rules, and the browser pages.
 sidebar:
-  order: 7
+  order: 4
 type: reference
 audience: user
-appliesTo: ojuny-console-desktop
-source: ~/repos/ojuny-future-repos/ojuny-console-desktop/docs/controllers.md
+appliesTo: ojuny-console-template, ojuny-console-desktop
+source: ~/repos/console/ojuny-console-template/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Console is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The console settings frontend is GTK4 and libadwaita, and it is designed to be used with a controller. The key map, the input path and the gaps are below.
+Console has no local controller settings frontend. Controllers are configured from
+the Controllers page in `nix-web-gui`, and mappings are handled by Steam Input
+and the controller firmware.
 
-## Frontend key map
+## Controllers page
 
-| Input | Action |
-| --- | --- |
-| D-pad or left stick | Move focus |
-| A | Activate the focused row or cycle a dropdown |
-| B | Move focus to the page buttons, then close the window |
-| Start | Open the apply flow |
-| LB / RB | Previous or next page |
+- Steam controller support is enabled by default.
+- `xpadneo` is optional, with rumble attenuation.
+- Steam Input on Wayland (extest) is optional.
+- Extra udev rules can be added for a specific controller.
+- The Blueman Bluetooth manager is enabled by default for pairing.
 
-The movement path uses `Gtk.Window.child_focus`, so it follows the same focus order as keyboard navigation.
+## Pairing and mappings
 
-## Where the input comes from
+Pair a controller through Steam Big Picture, the desktop's Bluetooth stack, or
+Blueman. Steam Input owns button mappings, layout, and per-game action sets; the
+template does not define per-controller dead-zone or profile tables.
 
-The frontend reads gamepads through libmanette. Manette monitors evdev and raw HID devices, applies the SDL controller database, and reports standard button and axis events.
+## Gamepad desktop translation
 
-Inside a Steam Big Picture session, Steam Input usually grabs the physical controller and exposes a virtual controller. Manette sees the virtual device. This is also why the frontend does not manage controller layouts: Steam Input owns the mapping.
+The template includes `ojuny-console-gamepad-desktop` for desktop-mode input.
+It maps the gamepad to mouse and keyboard events; A sends Escape and B sends
+Enter. It is a helper outside the removed settings frontend.
 
-## Text fields
+## Phone input
 
-Text, path and multiline rows need a keyboard. Steam's on-screen keyboard is available with Steam+X. The frontend shows a hint when A is pressed on a text row.
+KDE Connect is enabled on the Phone connect page and runs on gamescope's
+Xwayland display so phone Remote input can control Big Picture and games. It
+opens the KDE Connect ports and is limited to that display path.
 
-## Numeric rows
+## Limits
 
-Spin and slider rows are rendered with a `Gtk.SpinButton`. A increments the value. The backend does not expose per-record minimum or maximum values, so the button uses a wide range. The widget in the desktop settings window remains the source of truth for bounds.
-
-## Not available
-
-Three input features are not available:
-
-- Held-direction repeat for the stick. Movement is rate-limited to 120 ms and fires on each axis event.
-- Per-controller profiles in the frontend. Steam Input owns the controller mapping.
-- Rumble and LED feedback.
-
-The console template's controller page covers pairing, layout, dead zones and per-controller profiles. The frontend itself does not implement those profiles.
-
-## Next
-
-- [Configuration](/console/docs/configuration/)
-- [Sessions](/console/docs/sessions/)
-- [Steam state](/console/docs/steam/)
+- Controller behavior still depends on the kernel, Bluetooth, Steam Input, and
+  the specific controller.
+- The template does not ship controller calibration profiles or dead-zone
+  presets.

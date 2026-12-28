@@ -1,53 +1,55 @@
 ---
-title: Install Pro
-description: The Pro install media, the guided install flow, and the choices presented during install.
+title: Pro installation
+description: Draft install media and flow for the workplace edition.
 sidebar:
   order: 2
 type: how-to
-audience: operator
-appliesTo: ojuny-pro-installer
-source: ~/repos/ojuny-future-repos/ojuny-pro-installer/DRAFT.md
+audience: user
+appliesTo: ojuny-pro-installer, ojuny-pro-template
+source: ~/repos/pro/ojuny-pro-installer/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The Pro installer installs the Pro template by default and keeps the generic installer behavior, so an organization can point it at another Ojuny template.
+Nothing in this page is implemented. `ojuny-pro-installer` contains only a
+README, a draft, a license, and a gitignore. There is no ISO, installer engine,
+or build output.
 
-## Install media
+## Planned media
 
-Pro provides four images:
+- Attended online ISO.
+- Attended offline ISO with the full Pro closure.
+- Attended discovery ISO using local Ojuny cache peers.
+- Unattended ISO with a declarative answer file.
 
-- An attended online ISO.
-- An attended offline ISO with the full Pro closure.
-- An attended discovery ISO that uses local Ojuny cache peers.
-- An unattended ISO with a declarative answer file.
+The draft intends to reuse the terminal installer engine and to allow another
+Ojuny template to be installed from the same media.
 
-The image reuses the install engine from the terminal installer. It does not own a separate partitioning or user-generation path.
+## Planned install flow
 
-## Install flow
-
-1. Choose the template. Pro is the default; another Ojuny template is allowed.
+1. Choose the template, Pro by default.
 2. Choose the GNOME layout preset: default, Windows-like, or macOS-like.
-3. Choose the disk, optional LUKS2 encryption, and bootloader mode.
+3. Choose disk, optional LUKS2 encryption, and bootloader mode.
 4. Create the administrator account and hostname.
 5. Review the security baseline and any disabled control.
-6. Install, then reboot into GDM.
+6. Install and reboot into GDM.
 
-The preset choice is also changeable after install from the settings GUI. See [GNOME layout presets](/pro/docs/gnome-presets/) for what each preset changes.
+## Planned security choices
 
-## Security choices
+Encryption is recommended rather than silently forced. Secure Boot enrollment
+is offered after install within the documented hardware limits. The summary
+lists firewall, SSH, remote desktop, and update policy. There is no telemetry,
+cloud account, or Fleet enrollment.
 
-Encryption is presented as recommended, not silently forced. Secure Boot enrollment is offered after install, within the documented hardware limits. The install summary lists firewall, SSH, remote desktop, and update policy.
+## Limits in the draft
 
-The installer makes no telemetry, cloud account, or remote management connection. A Pro install is not enrolled in Fleet.
+`x86_64-linux` only, no Wi-Fi in unattended installs, no NTFS resizing or
+BitLocker handling, no automatic Secure Boot enrollment, no Fleet enrollment,
+no custom package repository, and no certification or enterprise support claim.
 
-## Limits
+## Open questions
 
-The installer is limited to `x86_64-linux`. Unattended installs do not configure Wi-Fi. There is no NTFS resizing and no Windows BitLocker handling.
-
-## Next
-
-- [Requirements](/pro/docs/requirements/)
-- [Security](/pro/docs/security/)
-- [Troubleshooting](/pro/docs/troubleshooting/)
+The draft leaves open whether the installer is graphical or terminal, whether
+presets are fixed at install or changeable after first boot, and whether the
+offline image includes a local cache server.

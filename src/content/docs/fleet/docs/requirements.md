@@ -1,49 +1,52 @@
 ---
-title: Requirements
-description: The service dependencies, network expectations, and test boundary for a Fleet deployment.
+title: Fleet requirements
+description: The hardware, network, storage, and account assumptions in the draft.
 sidebar:
-  order: 4
+  order: 7
 type: reference
-audience: operator
-appliesTo: ojuny-fleet-controller
-source: ~/repos/ojuny-future-repos/ojuny-fleet-controller/DRAFT.md
+audience: user
+appliesTo: ojuny-fleet-controller, ojuny-fleet-manager
+source: ~/repos/fleet/ojuny-fleet-controller/DRAFT.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Fleet is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-A Fleet deployment runs on a headless NixOS host with Nix flakes, Git, and a set of shared services for connectivity, naming, caching, storage and deployment. The controller repository carries the host configuration and the service modules that provide those dependencies.
+The Fleet repositories are draft scope only. These are the assumptions stated in
+the drafts, not tested requirements.
 
-## Dependencies
+## Host assumptions
 
-| Dependency | Role in the deployment |
-| --- | --- |
-| NixOS host | The controller repository is a template flake that provides a headless NixOS system |
-| Nix flakes and Git | The managed configuration is a multi-system flake or one flake per endpoint, stored in Git |
-| VPN | Endpoints connect out to the controller, and the controller deploys over the VPN address |
-| Internal DNS | Controller services get stable names for enrolled endpoints |
-| Reverse proxy and CA | TLS terminates at the proxy with a controller-generated CA that enrolled endpoints trust |
-| Binary cache | Hydra and `nix-serve-ng` serve the fleet cache over the VPN |
-| Storage and backup | NFS shares plus centralized incremental backup of endpoint home directories |
-| Deployment tools | Deploy-rs for existing NixOS targets, nixos-anywhere for a machine booting a prepared ISO |
-| Git host | An optional service for the managed flake and endpoint repositories |
+- A headless server host for the controller.
+- A trusted LAN for the controller and endpoints.
+- A VPN path for endpoint connectivity, with a documented forwarded port only
+  when the chosen VPN requires one.
+- Disk for the fleet cache, home backups, and install media.
+- Internal DNS or stable addresses for controller services.
 
-## Network expectations
+## Network assumptions
 
-The controller prefers a closed-port design with no port forwarding. If the chosen VPN technology requires a forwarded port, the requirement is documented per deployment. Firewall defaults deny inbound traffic except the documented service ports.
+- Endpoints reach the controller over the VPN; the controller deploys over that
+  VPN address.
+- The reverse proxy terminates TLS with a controller-generated CA.
+- Firewall defaults deny inbound traffic except the documented service ports.
+- The draft prefers a closed-port setup.
 
-Endpoints do not need a public address under this model. They connect out to the controller over the VPN, and deployment traffic returns over the same path. Not every network permits a port-free VPN, so the network is a deployment-specific constraint rather than a fixed fleet assumption.
+## Storage assumptions
 
-## Test boundary
+- NFS shares with device-level and user-level access.
+- Centralized incremental backup of endpoint home directories, excluding hidden
+  state directories, with retention and scope policies.
+- Shared cache through Hydra and nix-serve-ng.
 
-The test set is a VM and service checklist, not a hardware certification program. It requires the server flake to evaluate and build, each service to start in a VM and answer on its expected address, and an endpoint to enroll, pull a configuration and receive a deployment. Backup and restore must round-trip a home directory, and a generated install ISO must target the correct controller address.
+## Account assumptions
 
-## Deployment constraints
+- Accounts, groups, and roles declared in Nix.
+- Roles for administrator, operator, auditor, and read-only.
+- Secrets stored outside the Nix store.
 
-- One controller manages one fleet.
-- Multi-controller high availability is outside the first scope.
-- Windows endpoints are not managed.
-- A VPN that needs a forwarded port requires that port to be documented for the deployment.
-- The fleet uses either one multi-system flake or a repository per endpoint, chosen for the deployment.
+## Open assumptions
 
-See [Installation](/fleet/docs/installation/) for the deployment paths and [Security](/fleet/docs/security/) for the trust boundary. The [controller page](/fleet/docs/controller/) lists the services behind these dependencies.
+Architecture (`x86_64-linux`) is not stated in the Fleet drafts. The VPN
+technology, secrets backend, repository shape, and whether a Git host is
+mandatory are open questions. No minimum hardware sizing is documented.
