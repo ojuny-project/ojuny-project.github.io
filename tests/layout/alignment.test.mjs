@@ -432,6 +432,23 @@ test("patch creator generates annotated patches and suggests definitions", { tim
 
         setField('[data-field="name"]', 'Zed Clock');
         const slugValue = document.querySelector('[data-field="slug"]').value;
+        const nativeFetch = window.fetch.bind(window);
+        const flakeSource = [
+          '{ outputs = { self }: {',
+          '  nixosModules = { default = ./default.nix; sops = ./sops.nix; };',
+          '  homeManagerModules.default = ./home.nix;',
+          '}; }',
+        ].join('\\n');
+        window.fetch = async (input, init) => {
+          const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+          if (url.startsWith('https://raw.githubusercontent.com/Mic92/sops-nix/HEAD/flake.nix')) {
+            return new Response(flakeSource, { status: 200, headers: { 'content-type': 'text/plain' } });
+          }
+          if (url.startsWith('https://api.github.com/repos/Mic92/sops-nix/git/trees/HEAD')) {
+            return new Response(JSON.stringify({ tree: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+          }
+          return nativeFetch(input, init);
+        };
         document.querySelector('[data-add-input]').click();
         const inputRow = document.querySelectorAll('.ojuny-pc-input-row')[1];
         const inputName = inputRow.querySelector('[data-input-field="name"]');
@@ -440,6 +457,18 @@ test("patch creator generates annotated patches and suggests definitions", { tim
         const inputUrl = inputRow.querySelector('[data-input-field="url"]');
         inputUrl.value = 'github:Mic92/sops-nix';
         inputUrl.dispatchEvent(new Event('input', { bubbles: true }));
+        await wait(() => document.querySelectorAll('.ojuny-pc-module-toggle').length >= 3);
+        const resolvedModuleAttrs = Array.from(document.querySelectorAll('.ojuny-pc-module-toggle')).map((button) => button.dataset.moduleGroup + ':' + button.dataset.moduleAttr);
+        const moduleToggle = (group, attr) => Array.from(document.querySelectorAll('.ojuny-pc-module-toggle')).find((button) => button.dataset.moduleGroup === group && button.dataset.moduleAttr === attr);
+        moduleToggle('nixosModules', 'default')?.click();
+        const moduleWithNixosImport = document.querySelector('[data-preview-code="module"]').textContent;
+        const nixosImportCount = (moduleWithNixosImport.match(/inputs\\.sops-nix\\.nixosModules\\.default/g) ?? []).length;
+        moduleToggle('nixosModules', 'default')?.click();
+        const moduleWithoutNixosImport = document.querySelector('[data-preview-code="module"]').textContent;
+        moduleToggle('homeManagerModules', 'default')?.click();
+        const moduleWithHomeManagerImport = document.querySelector('[data-preview-code="module"]').textContent;
+        const activeModuleToggles = Array.from(document.querySelectorAll('.ojuny-pc-module-toggle.is-active')).map((button) => button.dataset.moduleGroup + ':' + button.dataset.moduleAttr);
+        window.fetch = nativeFetch;
         const categoryFieldAbsent = document.querySelector('[data-field="category"]') === null;
 
         const pageTabs = Array.from(document.querySelectorAll('[data-page-tab]')).map((tab) => tab.dataset.pageTab);
@@ -764,9 +793,17 @@ test("patch creator generates annotated patches and suggests definitions", { tim
         cardFoldButton.click();
         const unfoldedBackendLabel = card.querySelector('.ojuny-pc-assignment-backend')?.textContent ?? '';
         await sleep(80);
+        await wait(() => {
+          const panel = document.querySelector('[data-assignments]');
+          const editors = document.querySelector('.ojuny-pc-editors');
+          if (!panel || !editors) return false;
+          return Math.abs(panel.getBoundingClientRect().height - editors.getBoundingClientRect().height) <= 2;
+        }, 1000);
         const assignmentsPanel = document.querySelector('[data-assignments]');
         const editorsColumn = document.querySelector('.ojuny-pc-editors');
-        const assignmentsHeightMatchesEditors = Math.abs(assignmentsPanel.getBoundingClientRect().height - editorsColumn.getBoundingClientRect().height) <= 2;
+        const assignmentsHeight = assignmentsPanel.getBoundingClientRect().height;
+        const editorsHeight = editorsColumn.getBoundingClientRect().height;
+        const assignmentsHeightMatchesEditors = Math.abs(assignmentsHeight - editorsHeight) <= 2;
         const assignmentsStatic = getComputedStyle(assignmentsPanel).position === 'relative' && ['hidden', 'auto'].includes(getComputedStyle(document.querySelector('[data-assignments-body]')).overflowY);
         document.querySelector('[data-code="nixos"] .ojuny-pc-plus[data-plus-path="services.nginx.enable"]')?.click();
         const hiddenByPlus = card.hidden && getComputedStyle(card).display === 'none';
@@ -835,6 +872,12 @@ test("patch creator generates annotated patches and suggests definitions", { tim
           iconOptionCount,
           slugValue,
           categoryFieldAbsent,
+          resolvedModuleAttrs,
+          moduleWithNixosImport,
+          nixosImportCount,
+          moduleWithoutNixosImport,
+          moduleWithHomeManagerImport,
+          activeModuleToggles,
           pageTabs,
           configureVisible,
           assignmentsWidth,
@@ -926,6 +969,8 @@ test("patch creator generates annotated patches and suggests definitions", { tim
           foldedLabel,
           foldedGridHidden,
           unfoldedBackendLabel,
+          assignmentsHeight,
+          editorsHeight,
           assignmentsHeightMatchesEditors,
           assignmentsStatic,
           hiddenByPlus,
@@ -966,6 +1011,22 @@ test("patch creator generates annotated patches and suggests definitions", { tim
     assert.ok(value.iconOptionCount >= 10);
     assert.equal(value.slugValue, "zed-clock");
     assert.equal(value.categoryFieldAbsent, true);
+    assert.deepEqual(value.resolvedModuleAttrs, [
+      "nixosModules:default",
+      "nixosModules:sops",
+      "homeManagerModules:default",
+    ]);
+    assert.equal(value.nixosImportCount, 1);
+    assert.match(
+      String(value.moduleWithNixosImport),
+      /flake\.modules\.nixos\.zed-clock-backend =[\s\S]*\{\s*imports = \[\s*inputs\.sops-nix\.nixosModules\.default\s*\];\s*options = \{/,
+    );
+    assert.doesNotMatch(String(value.moduleWithoutNixosImport), /inputs\.sops-nix\.nixosModules\.default/);
+    assert.match(
+      String(value.moduleWithHomeManagerImport),
+      /flake\.modules\.homeManager\.zed-clock-backend =[\s\S]*\{\s*imports = \[\s*inputs\.sops-nix\.homeManagerModules\.default\s*\];\s*options = \{/,
+    );
+    assert.deepEqual(value.activeModuleToggles, ["homeManagerModules:default"]);
     assert.deepEqual(value.pageTabs, ["details", "configure", "preview", "metadata", "install"]);
     assert.equal(value.configureVisible, true);
     assert.ok(value.assignmentsWidth > 400, `GUI assignments panel should be wide (${value.assignmentsWidth}px)`);
@@ -1147,7 +1208,11 @@ test("patch creator generates annotated patches and suggests definitions", { tim
     assert.equal(value.foldedLabel, "Enable Nginx");
     assert.equal(value.foldedGridHidden, true);
     assert.equal(value.unfoldedBackendLabel, "NixOS");
-    assert.equal(value.assignmentsHeightMatchesEditors, true);
+    assert.equal(
+      value.assignmentsHeightMatchesEditors,
+      true,
+      `assignments ${value.assignmentsHeight}px vs editors ${value.editorsHeight}px`,
+    );
     assert.equal(value.assignmentsStatic, true);
     assert.equal(value.hiddenByPlus, true);
     assert.equal(value.countAfterHide, "1");
@@ -1166,6 +1231,10 @@ test("patch creator generates annotated patches and suggests definitions", { tim
     assert.match(moduleText, /\(self\.modules\.nixos\.zed-clock-backend args\)/);
     assert.match(moduleText, /self\.modules\.homeManager\.zed-clock-backend/);
     assert.match(moduleText, /ojuny\.patch\.zedClock\.enable = false;/);
+    assert.match(
+      moduleText,
+      /flake\.modules\.homeManager\.zed-clock-backend =[\s\S]*\{\s*imports = \[\s*inputs\.sops-nix\.homeManagerModules\.default\s*\];\s*options = \{/,
+    );
     assert.match(moduleText, /# @option widget = "switch"; label = "Enable Nginx"/);
     assert.match(moduleText, /services\.nginx\.enable = true;/);
     assert.match(moduleText, /config\.ojuny\.patches or true/);
@@ -1244,6 +1313,8 @@ test("patch creator generates annotated patches and suggests definitions", { tim
         slug: document.querySelector('[data-field="slug"]').value,
         inputName: sopsRow?.querySelector('[data-input-field="name"]')?.value ?? '',
         inputUrl: sopsRow?.querySelector('[data-input-field="url"]')?.value ?? '',
+        selectedModuleToggles: Array.from(document.querySelectorAll('.ojuny-pc-module-toggle.is-active')).map((button) => button.dataset.moduleGroup + ':' + button.dataset.moduleAttr),
+        modulePreview: document.querySelector('[data-preview-code="module"]').textContent,
         nixos: document.querySelector('[data-logic="nixos"]').value,
         assignmentCount: document.querySelector('[data-assignment-count]').textContent,
         activeTab: document.querySelector('[data-page-tab].is-active')?.dataset.pageTab ?? '',
@@ -1271,6 +1342,7 @@ test("patch creator generates annotated patches and suggests definitions", { tim
         '',
         'let',
         '  sharedDemoUrl = "https://demo.example";',
+        '  demoAlias = inputs.demo-input.homeManagerModules.default;',
         'in',
         '',
         '{',
@@ -1289,6 +1361,10 @@ test("patch creator generates annotated patches and suggests definitions", { tim
         '      cfg = config.ojuny.patch.demo-tools;',
         '    in',
         '    {',
+        '      imports = [',
+        '        inputs.demo-input.nixosModules.default',
+        '        demoAlias',
+        '      ];',
         '      options.ojuny.patch.demo-tools = {',
         '        importedFlag = lib.mkOption {',
         '          type = lib.types.bool;',
@@ -1406,6 +1482,7 @@ test("patch creator generates annotated patches and suggests definitions", { tim
           name: row.querySelector('[data-global-let-field="name"]')?.value ?? '',
           value: row.querySelector('[data-global-let-field="value"]')?.value ?? '',
         })),
+        selectedModuleToggles: Array.from(document.querySelectorAll('.ojuny-pc-module-toggle.is-active')).map((button) => button.dataset.moduleGroup + ':' + button.dataset.moduleAttr),
         assignmentCount: document.querySelector('[data-assignment-count]').textContent,
         assignmentPaths: Array.from(document.querySelectorAll('.ojuny-pc-assignment-head code')).map((code) => code.textContent),
         allFolded: assignmentCards.every((card) => card.classList.contains('is-folded')),
@@ -1510,6 +1587,11 @@ test("patch creator generates annotated patches and suggests definitions", { tim
     assert.equal(restored.restoredSnapshot.slug, "zed-clock");
     assert.equal(restored.restoredSnapshot.inputName, "sops-nix");
     assert.equal(restored.restoredSnapshot.inputUrl, "github:Mic92/sops-nix");
+    assert.deepEqual(restored.restoredSnapshot.selectedModuleToggles, ["homeManagerModules:default"]);
+    assert.match(
+      String(restored.restoredSnapshot.modulePreview),
+      /flake\.modules\.homeManager\.zed-clock-backend =[\s\S]*inputs\.sops-nix\.homeManagerModules\.default/,
+    );
     assert.match(restored.restoredSnapshot.nixos, /services\.nginx\.enable = true;/);
     assert.equal(restored.restoredSnapshot.assignmentCount, "0");
     assert.equal(restored.restoredSnapshot.activeTab, "install");
@@ -1535,7 +1617,10 @@ test("patch creator generates annotated patches and suggests definitions", { tim
     assert.equal(imported.enableLabel, "Demo Tools patch");
     assert.equal(imported.enableGroup, "Patches");
     assert.equal(imported.enableDescription, "Enable demo tools.");
-    assert.deepEqual(imported.inputRows, [{ name: "demo-input", url: "github:example/demo" }]);
+    assert.deepEqual(
+      imported.inputRows.map((row) => ({ name: row.name, url: row.url })),
+      [{ name: "demo-input", url: "github:example/demo" }],
+    );
     assert.match(imported.nixos, /^lib\.mkIf cfg\.enable \{/);
     assert.doesNotMatch(imported.nixos, /ojuny\.patch\.demo-tools/);
     assert.match(imported.nixos, /services\.demo\.enable = true;/);
@@ -1559,7 +1644,13 @@ test("patch creator generates annotated patches and suggests definitions", { tim
     assert.equal(imported.optionPanelSeparate, true);
     assert.deepEqual(imported.globalLetRows, [
       { name: "sharedDemoUrl", value: '"https://demo.example"' },
+      { name: "demoAlias", value: "inputs.demo-input.homeManagerModules.default" },
     ]);
+    assert.deepEqual(imported.selectedModuleToggles, ["nixosModules:default"]);
+    assert.match(
+      imported.moduleText,
+      /flake\.modules\.nixos\.demo-tools-backend =[\s\S]*\{\s*imports = \[\s*demoAlias\s+inputs\.demo-input\.nixosModules\.default\s*\];\s*options = \{/,
+    );
     assert.equal(imported.assignmentCount, "3");
     assert.deepEqual(imported.assignmentPaths, [
       "services.demo.enable",
@@ -1661,6 +1752,7 @@ test("patch creator generates annotated patches and suggests definitions", { tim
           name: row.querySelector('[data-input-field="name"]')?.value ?? '',
           url: row.querySelector('[data-input-field="url"]')?.value ?? '',
         })),
+        selectedModuleToggles: Array.from(document.querySelectorAll('.ojuny-pc-module-toggle.is-active')).map((button) => button.dataset.moduleGroup + ':' + button.dataset.moduleAttr),
         nixos: document.querySelector('[data-logic="nixos"]').value,
         homeManager: document.querySelector('[data-logic="homeManager"]').value,
         assignmentCount: document.querySelector('[data-assignment-count]').textContent,
@@ -1718,6 +1810,11 @@ test("patch creator generates annotated patches and suggests definitions", { tim
     assert.deepEqual(afterImport.persistedSnapshot.inputRows, [
       { name: "demo-input", url: "github:example/demo" },
     ]);
+    assert.deepEqual(afterImport.persistedSnapshot.selectedModuleToggles, ["nixosModules:default"]);
+    assert.match(
+      afterImport.persistedSnapshot.moduleText,
+      /flake\.modules\.nixos\.demo-tools-backend =[\s\S]*\{\s*imports = \[\s*demoAlias\s+inputs\.demo-input\.nixosModules\.default\s*\];\s*options = \{/,
+    );
     assert.match(afterImport.persistedSnapshot.nixos, /lib\.mkIf cfg\.enable/);
     assert.match(afterImport.persistedSnapshot.homeManager, /programs\.demo\.enable = true;/);
     assert.equal(afterImport.persistedSnapshot.assignmentCount, "3");

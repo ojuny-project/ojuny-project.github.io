@@ -681,10 +681,22 @@ const optionsUrl = `${base}patch-options.json`;
 
   type AnnotationFlag = "advanced" | "hidden" | "nullable" | "gateOnEnable";
 
+  type ModuleGroup = "nixosModules" | "homeManagerModules" | "homeModules";
+
+  interface InputModuleExport {
+    backend: Backend;
+    group: ModuleGroup;
+    attrPath: string;
+  }
+
   interface PatchInput {
     id: number;
     name: string;
     url: string;
+    selectedModules: InputModuleExport[];
+    availableModules: InputModuleExport[];
+    resolveState: "idle" | "loading" | "ok" | "error";
+    resolveMessage: string;
   }
 
   interface AnnotationBox {
@@ -764,6 +776,7 @@ const optionsUrl = `${base}patch-options.json`;
     nextAnnotationId: number;
     customOptions: Record<Backend, CustomOption[]>;
     backendPrelude: Record<Backend, string>;
+    backendImports: Record<Backend, string[]>;
     globalLetBindings: GlobalLetBinding[];
     nextCustomOptionId: number;
     nextGlobalLetId: number;
@@ -953,6 +966,7 @@ const optionsUrl = `${base}patch-options.json`;
     const moduleCode: Record<Backend, string> = { nixos: "", homeManager: "" };
     const customOptions: Record<Backend, CustomOption[]> = { nixos: [], homeManager: [] };
     const backendPrelude: Record<Backend, string> = { nixos: "", homeManager: "" };
+    const backendImports: Record<Backend, string[]> = { nixos: [], homeManager: [] };
     const globalLetBindings: GlobalLetBinding[] = [];
     const baseOptionRecords: Record<Backend, OptionRecord[]> = { nixos: [], homeManager: [] };
     let nextCustomOptionId = 1;
@@ -1546,6 +1560,57 @@ const optionsUrl = `${base}patch-options.json`;
       return `let\n${lines.join("\n")}\nin\n\n`;
     };
 
+    const moduleBackendForGroup = (group: ModuleGroup): Backend =>
+      group === "nixosModules" ? "nixos" : "homeManager";
+
+    const moduleKey = (module: InputModuleExport): string =>
+      `${module.group}:${module.attrPath}`;
+
+    const normalizeInputModuleExport = (raw: Partial<InputModuleExport>): InputModuleExport | null => {
+      const group = raw.group;
+      if (group !== "nixosModules" && group !== "homeManagerModules" && group !== "homeModules") {
+        return null;
+      }
+      const attrPath = typeof raw.attrPath === "string" ? raw.attrPath.trim() : "";
+      if (!/^(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_'-]*)(?:\.(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_'-]*))*$/.test(attrPath)) {
+        return null;
+      }
+      return { backend: moduleBackendForGroup(group), group, attrPath };
+    };
+
+    const inputModuleExpression = (inputName: string, module: InputModuleExport): string =>
+      `inputs.${nixAttrPath(inputName.trim())}.${module.group}.${nixAttrPath(module.attrPath)}`;
+
+    const collectBackendImports = (backend: Backend, validInputs: PatchInput[]): string[] => {
+      const entries: string[] = [];
+      const seen = new Set<string>();
+      const add = (expression: string): void => {
+        const trimmed = expression.trim();
+        if (!trimmed) return;
+        const key = cleanLine(trimmed);
+        if (seen.has(key)) return;
+        seen.add(key);
+        entries.push(trimmed);
+      };
+      for (const expression of backendImports[backend]) add(expression);
+      for (const input of validInputs) {
+        for (const module of input.selectedModules) {
+          if (module.backend !== backend) continue;
+          add(inputModuleExpression(input.name, module));
+        }
+      }
+      return entries;
+    };
+
+    const renderImportsSection = (entries: string[], spaces: number): string => {
+      if (entries.length === 0) return "";
+      const pad = " ".repeat(spaces);
+      const body = entries
+        .map((entry) => reindent(entry, spaces + 2))
+        .join("\n");
+      return `${pad}imports = [\n${body}\n${pad}];\n\n`;
+    };
+
     const buildModule = (slug: string, namespace: string, validInputs: PatchInput[]): string => {
       const inputLines = validInputs
         .map((input) => `# @inputs name = ${nixString(input.name.trim())}; url = ${nixString(input.url.trim())};`)
@@ -1584,7 +1649,7 @@ ${globalLetBlock}{
   flake.modules.nixos.${slug}-backend =
     { config, lib, pkgs, options, ... }:
 ${renderBackendPrelude("nixos", 4)}    {
-${renderOptionsSection("nixos", namespace, 6)}
+${renderImportsSection(collectBackendImports("nixos", validInputs), 6)}${renderOptionsSection("nixos", namespace, 6)}
 
 ${renderConfigSection(moduleCode.nixos, 6)}
     };
@@ -1592,7 +1657,7 @@ ${renderConfigSection(moduleCode.nixos, 6)}
   flake.modules.homeManager.${slug}-backend =
     { config, lib, pkgs, osConfig ? { }, options, ... }:
 ${renderBackendPrelude("homeManager", 4)}    {
-${renderOptionsSection("homeManager", namespace, 6)}
+${renderImportsSection(collectBackendImports("homeManager", validInputs), 6)}${renderOptionsSection("homeManager", namespace, 6)}
 
 ${renderConfigSection(moduleCode.homeManager, 6)}
     };
@@ -1873,7 +1938,13 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
         const url = input.url.trim();
         if (!name && !url) continue;
         if (!name || !url) {
-          warnings.push(`Input "${name || url}" needs both a name and a URL and was left out.`);
+          const selectionNote =
+            input.selectedModules.length > 0
+              ? ` Its ${input.selectedModules.length} selected module${
+                  input.selectedModules.length === 1 ? "" : "s"
+                } ${input.selectedModules.length === 1 ? "was" : "were"} left out.`
+              : "";
+          warnings.push(`Input "${name || url}" needs both a name and a URL and was left out.${selectionNote}`);
           continue;
         }
         if (seenInputs.has(name)) {
@@ -1882,6 +1953,18 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
         }
         seenInputs.add(name);
         validInputs.push(input);
+      }
+      const seenImportExpressions = new Set<string>();
+      for (const input of validInputs) {
+        for (const module of input.selectedModules) {
+          const expression = inputModuleExpression(input.name, module);
+          const key = cleanLine(expression);
+          if (seenImportExpressions.has(key)) {
+            warnings.push(`Import expression "${expression}" is selected more than once and was left out.`);
+            continue;
+          }
+          seenImportExpressions.add(key);
+        }
       }
       for (const box of annotations) {
         if (findOptionLine(box.backend, box.optionPath) === -1) {
@@ -2429,6 +2512,75 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       if (target instanceof Node && !iconPicker.contains(target)) closeIconMenu();
     });
 
+    const renderInputModules = (input: PatchInput, rowElement?: HTMLElement): void => {
+      const row =
+        rowElement ??
+        inputList?.querySelector<HTMLElement>(`.ojuny-pc-input-row[data-input-id="${input.id}"]`);
+      const box = row?.querySelector<HTMLElement>("[data-input-modules]");
+      if (!box) return;
+      box.replaceChildren();
+      box.dataset.resolveState = input.resolveState;
+      const selected = new Set(input.selectedModules.map((module) => moduleKey(module)));
+      const displayed = new Map<string, InputModuleExport>();
+      for (const module of input.availableModules) displayed.set(moduleKey(module), module);
+      for (const module of input.selectedModules) {
+        if (!displayed.has(moduleKey(module))) displayed.set(moduleKey(module), module);
+      }
+      if (input.resolveState !== "idle" || input.resolveMessage) {
+        const status = document.createElement("p");
+        status.className = "ojuny-pc-input-modules-status";
+        status.dataset.resolveState = input.resolveState;
+        status.setAttribute("role", "status");
+        status.textContent =
+          input.resolveMessage ||
+          (input.resolveState === "loading" ? "Resolving modules..." : "");
+        box.append(status);
+      }
+      if (displayed.size === 0) return;
+      for (const backend of ["nixos", "homeManager"] as Backend[]) {
+        const modules = [...displayed.values()]
+          .filter((module) => module.backend === backend)
+          .sort((left, right) => left.attrPath.localeCompare(right.attrPath));
+        if (modules.length === 0) continue;
+        const group = document.createElement("div");
+        group.className = "ojuny-pc-input-module-group";
+        group.dataset.moduleBackend = backend;
+        const label = document.createElement("span");
+        label.className = "ojuny-pc-input-module-label";
+        label.textContent = backend === "nixos" ? "NixOS modules" : "Home Manager modules";
+        const buttons = document.createElement("div");
+        buttons.className = "ojuny-pc-input-module-buttons";
+        for (const module of modules) {
+          const active = selected.has(moduleKey(module));
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `ojuny-pc-module-toggle${active ? " is-active" : ""}`;
+          button.dataset.inputModule = moduleKey(module);
+          button.dataset.moduleGroup = module.group;
+          button.dataset.moduleAttr = module.attrPath;
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+          button.textContent = module.attrPath;
+          button.title = active
+            ? `Disable import of ${module.group}.${module.attrPath}`
+            : `Enable import of ${module.group}.${module.attrPath}`;
+          button.addEventListener("click", () => toggleInputModule(input, module));
+          buttons.append(button);
+        }
+        group.append(label, buttons);
+        box.append(group);
+      }
+    };
+
+    const toggleInputModule = (input: PatchInput, module: InputModuleExport): void => {
+      const key = moduleKey(module);
+      const index = input.selectedModules.findIndex((entry) => moduleKey(entry) === key);
+      if (index >= 0) input.selectedModules.splice(index, 1);
+      else input.selectedModules.push({ ...module });
+      renderInputModules(input);
+      renderPreview();
+      scheduleSave();
+    };
+
     const createInputRow = (input: PatchInput): HTMLElement => {
       const row = document.createElement("div");
       row.className = "ojuny-pc-input-row";
@@ -2464,30 +2616,47 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       remove.className = "ojuny-pc-button ojuny-pc-button-small ojuny-pc-button-danger";
       remove.dataset.removeInput = "";
       remove.textContent = "Remove";
-      row.append(nameLabel, urlLabel, remove);
+      const modules = document.createElement("div");
+      modules.className = "ojuny-pc-input-modules";
+      modules.dataset.inputModules = "";
+      row.append(nameLabel, urlLabel, remove, modules);
 
       for (const control of [nameInput, urlInput]) {
         control.addEventListener("input", () => {
           const fieldName = control.dataset.inputField as "name" | "url";
           input[fieldName] = control.value;
+          if (fieldName === "url") scheduleInputModuleResolution(input);
+          renderInputModules(input, row);
           renderPreview();
         });
       }
       remove.addEventListener("click", () => {
         const index = inputs.findIndex((entry) => entry.id === input.id);
         if (index >= 0) inputs.splice(index, 1);
+        cancelInputModuleResolution(input);
         row.remove();
         renderPreview();
       });
+      renderInputModules(input, row);
       return row;
     };
 
     const addInput = (initial?: Partial<PatchInput>): void => {
       const id = nextInputId;
       nextInputId += 1;
-      const input: PatchInput = { id, name: "", url: "", ...initial };
+      const input: PatchInput = {
+        id,
+        name: "",
+        url: "",
+        selectedModules: [],
+        availableModules: [],
+        resolveState: "idle",
+        resolveMessage: "",
+        ...initial,
+      };
       inputs.push(input);
       inputList?.append(createInputRow(input));
+      if (input.url.trim()) scheduleInputModuleResolution(input);
       renderPreview();
     };
 
@@ -5355,6 +5524,91 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       return statements.filter(Boolean);
     };
 
+    const splitTopLevelListItems = (raw: string): string[] | null => {
+      const trimmed = raw.trim();
+      if (!trimmed.startsWith("[") || !trimmed.endsWith("]")) return null;
+      const inner = trimmed.slice(1, -1);
+      const items: string[] = [];
+      let depth = 0;
+      let quote = "";
+      let escaped = false;
+      let current = "";
+      let index = 0;
+      const flush = (): void => {
+        const cleaned = current.trim();
+        if (cleaned) items.push(cleaned);
+        current = "";
+      };
+      while (index < inner.length) {
+        const character = inner[index];
+        if (character === "#") {
+          while (index < inner.length && inner[index] !== "\n") {
+            current += inner[index];
+            index += 1;
+          }
+          continue;
+        }
+        if (inner.startsWith("/*", index)) {
+          const end = inner.indexOf("*/", index + 2);
+          const stop = end === -1 ? inner.length : end + 2;
+          current += inner.slice(index, stop);
+          index = stop;
+          continue;
+        }
+        if (escaped) {
+          current += character;
+          escaped = false;
+          index += 1;
+          continue;
+        }
+        if (character === "\\" && quote === '"') {
+          current += character;
+          escaped = true;
+          index += 1;
+          continue;
+        }
+        if (quote) {
+          current += character;
+          if (character === quote) quote = "";
+          index += 1;
+          continue;
+        }
+        if (character === '"') {
+          quote = '"';
+          current += character;
+          index += 1;
+          continue;
+        }
+        if (character === "'" && inner[index + 1] === "'") {
+          const end = skipNixIndentedString(inner, index);
+          current += inner.slice(index, end);
+          index = end;
+          continue;
+        }
+        if ("{[(".includes(character)) {
+          depth += 1;
+          current += character;
+          index += 1;
+          continue;
+        }
+        if ("}])".includes(character)) {
+          depth = Math.max(0, depth - 1);
+          current += character;
+          index += 1;
+          continue;
+        }
+        if (/\s/.test(character) && depth === 0) {
+          flush();
+          index += 1;
+          continue;
+        }
+        current += character;
+        index += 1;
+      }
+      flush();
+      return items;
+    };
+
     const parseLetIn = (expression: string): { bindings: LetBinding[]; inner: string } | null => {
       const trimmed = expression.trim();
       if (!/^let\b/.test(trimmed)) return null;
@@ -7178,7 +7432,15 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
     const buildSavedState = (): SavedPatchState => ({
       version: 1,
       meta: { ...meta },
-      inputs: inputs.map((input) => ({ ...input })),
+      inputs: inputs.map((input) => ({
+        id: input.id,
+        name: input.name,
+        url: input.url,
+        selectedModules: input.selectedModules.map((module) => ({ ...module })),
+        availableModules: [],
+        resolveState: "idle",
+        resolveMessage: "",
+      })),
       nextInputId,
       moduleCode: { nixos: moduleCode.nixos, homeManager: moduleCode.homeManager },
       annotations: annotations.map((box) => ({ ...box })),
@@ -7188,6 +7450,10 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
         homeManager: customOptions.homeManager.map((option) => ({ ...option })),
       },
       backendPrelude: { nixos: backendPrelude.nixos, homeManager: backendPrelude.homeManager },
+      backendImports: {
+        nixos: [...backendImports.nixos],
+        homeManager: [...backendImports.homeManager],
+      },
       globalLetBindings: globalLetBindings.map((binding) => ({ ...binding })),
       nextCustomOptionId,
       nextGlobalLetId,
@@ -7278,14 +7544,25 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       inputList?.replaceChildren();
       nextInputId = 1;
       for (const raw of savedInputs) {
+        const selectedModules = Array.isArray(raw.selectedModules)
+          ? raw.selectedModules.flatMap((module) => {
+              const normalized = normalizeInputModuleExport(module as Partial<InputModuleExport>);
+              return normalized ? [normalized] : [];
+            })
+          : [];
         const input: PatchInput = {
           id: typeof raw.id === "number" && raw.id > 0 ? raw.id : nextInputId,
           name: typeof raw.name === "string" ? raw.name : "",
           url: typeof raw.url === "string" ? raw.url : "",
+          selectedModules,
+          availableModules: [],
+          resolveState: "idle",
+          resolveMessage: "",
         };
         nextInputId = Math.max(nextInputId, input.id + 1);
         inputs.push(input);
         inputList?.append(createInputRow(input));
+        if (input.url.trim()) scheduleInputModuleResolution(input);
       }
       nextInputId = Math.max(nextInputId, typeof savedNextId === "number" ? savedNextId : 1);
     };
@@ -7315,23 +7592,31 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       let maxCustomOptionId = 0;
       for (const backend of ["nixos", "homeManager"] as Backend[]) {
         customOptions[backend] = [];
+        backendImports[backend] = [];
         const savedOptions = saved.customOptions?.[backend];
-        if (!Array.isArray(savedOptions)) continue;
-        for (const raw of savedOptions) {
-          const option: CustomOption = {
-            id: typeof raw.id === "number" && raw.id > 0 ? raw.id : maxCustomOptionId + 1,
-            key: typeof raw.key === "string" ? raw.key : "",
-            type: typeof raw.type === "string" ? raw.type : "lib.types.bool",
-            choices: typeof raw.choices === "string" ? raw.choices : "",
-            customType: typeof raw.customType === "string" ? raw.customType : "",
-            defaultValue: typeof raw.defaultValue === "string" ? raw.defaultValue : "",
-            description: typeof raw.description === "string" ? raw.description : "",
-          };
-          maxCustomOptionId = Math.max(maxCustomOptionId, option.id);
-          customOptions[backend].push(option);
+        if (Array.isArray(savedOptions)) {
+          for (const raw of savedOptions) {
+            const option: CustomOption = {
+              id: typeof raw.id === "number" && raw.id > 0 ? raw.id : maxCustomOptionId + 1,
+              key: typeof raw.key === "string" ? raw.key : "",
+              type: typeof raw.type === "string" ? raw.type : "lib.types.bool",
+              choices: typeof raw.choices === "string" ? raw.choices : "",
+              customType: typeof raw.customType === "string" ? raw.customType : "",
+              defaultValue: typeof raw.defaultValue === "string" ? raw.defaultValue : "",
+              description: typeof raw.description === "string" ? raw.description : "",
+            };
+            maxCustomOptionId = Math.max(maxCustomOptionId, option.id);
+            customOptions[backend].push(option);
+          }
         }
         backendPrelude[backend] =
           typeof saved.backendPrelude?.[backend] === "string" ? saved.backendPrelude[backend] : "";
+        const savedImports = saved.backendImports?.[backend];
+        if (Array.isArray(savedImports)) {
+          backendImports[backend] = savedImports.filter(
+            (entry): entry is string => typeof entry === "string" && entry.trim() !== "",
+          ).map((entry) => entry.trim());
+        }
       }
       nextCustomOptionId = Math.max(
         typeof saved.nextCustomOptionId === "number" ? saved.nextCustomOptionId : 1,
@@ -7641,11 +7926,12 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       enableLabel: string;
       enableGroup: string;
       enableDescription: string;
-      inputs: { name: string; url: string }[];
+      inputs: { name: string; url: string; selectedModules: InputModuleExport[] }[];
       nixos: string;
       homeManager: string;
       customOptions: Record<Backend, Omit<CustomOption, "id">[]>;
       backendPrelude: Record<Backend, string>;
+      backendImports: Record<Backend, string[]>;
       globalLetBindings: Omit<GlobalLetBinding, "id">[];
       annotations: Omit<AnnotationBox, "id">[];
       warnings: string[];
@@ -7869,11 +8155,11 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       body: string,
       backend: Backend,
       warnings: string[],
-    ): { prelude: string; options: Omit<CustomOption, "id">[]; config: string } => {
+    ): { prelude: string; options: Omit<CustomOption, "id">[]; config: string; imports: string[] } => {
       const trimmed = body.trim();
-      if (!trimmed) return { prelude: "", options: [], config: "" };
+      if (!trimmed) return { prelude: "", options: [], config: "", imports: [] };
       const { prelude, rest } = splitLetExpression(trimmed);
-      if (!rest) return { prelude, options: [], config: "" };
+      if (!rest) return { prelude, options: [], config: "", imports: [] };
       const restTrimmed = rest.trim();
       let inner = "";
       let isAttrset = false;
@@ -7885,16 +8171,17 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
         }
       }
       if (!isAttrset) {
-        return { prelude, options: [], config: restTrimmed };
+        return { prelude, options: [], config: restTrimmed, imports: [] };
       }
       const statements = splitTopLevelSemicolons(inner);
       if (!statements) {
         warnings.push(`Could not split ${backend} backend module; imported the body as config.`);
-        return { prelude, options: [], config: inner.trim() };
+        return { prelude, options: [], config: inner.trim(), imports: [] };
       }
       let config = "";
       let hasConfigBinding = false;
       const options: Omit<CustomOption, "id">[] = [];
+      const imports: string[] = [];
       const leftover: string[] = [];
       for (const statement of statements) {
         const cleaned = statement
@@ -7910,6 +8197,15 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
         if (name === "config") {
           hasConfigBinding = true;
           config = value;
+          continue;
+        }
+        if (name === "imports") {
+          const items = splitTopLevelListItems(value);
+          if (items) {
+            imports.push(...items);
+          } else {
+            warnings.push(`Could not parse the ${backend} imports block; it was skipped.`);
+          }
           continue;
         }
         if (name === "options") {
@@ -7960,12 +8256,12 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
             .join(", ");
           warnings.push(`Skipped extra top-level attributes in the ${backend} backend: ${names}.`);
         }
-      } else if (options.length === 0) {
+      } else if (options.length === 0 && imports.length === 0) {
         config = inner.trim();
       } else {
         config = leftover.join("\n").trim();
       }
-      return { prelude, options, config };
+      return { prelude, options, config, imports };
     };
 
     const parseModuleGlobalLet = (
@@ -8004,6 +8300,26 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
         bindings.push({ name: match[1], value: match[2].trim() });
       }
       return bindings;
+    };
+
+    const parseInputModuleExpression = (
+      expression: string,
+    ): { inputName: string; module: InputModuleExport } | null => {
+      const trimmed = expression.trim();
+      const match = trimmed.match(
+        /^inputs\.([A-Za-z_][A-Za-z0-9_'-]*)\.(nixosModules|homeManagerModules|homeModules)\.((?:"(?:\\.|[^"])+"|[A-Za-z_][A-Za-z0-9_'-]*)(?:\.(?:"(?:\\.|[^"])+"|[A-Za-z_][A-Za-z0-9_'-]*))*)$/,
+      );
+      if (!match) return null;
+      const group = match[2] as ModuleGroup;
+      const attrPath = match[3]
+        .split(".")
+        .map((segment) => (segment.startsWith('"') ? decodeQuoted(segment) : segment))
+        .join(".");
+      if (!attrPath) return null;
+      return {
+        inputName: match[1],
+        module: { backend: moduleBackendForGroup(group), group, attrPath },
+      };
     };
 
     const buildImportedPatch = (
@@ -8057,7 +8373,28 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       ];
       const enableAnnotation = parseEnableAnnotation(moduleText, originalNamespace || targetNamespace);
       const name = metadataFields.name || menu.name || patchId;
-      const inputs = parseInputMarkers(moduleText, metadataFields.inputs ?? "", warnings);
+      const rawInputs = parseInputMarkers(moduleText, metadataFields.inputs ?? "", warnings);
+      const inputSelections = new Map<string, InputModuleExport[]>();
+      const backendImports: Record<Backend, string[]> = { nixos: [], homeManager: [] };
+      for (const backend of ["nixos", "homeManager"] as Backend[]) {
+        const parsed = backend === "nixos" ? parsedNixos : parsedHome;
+        for (const expression of parsed.imports) {
+          const direct = parseInputModuleExpression(expression);
+          if (direct && rawInputs.some((input) => input.name === direct.inputName)) {
+            const selections = inputSelections.get(direct.inputName) ?? [];
+            if (!selections.some((entry) => moduleKey(entry) === moduleKey(direct.module))) {
+              selections.push(direct.module);
+            }
+            inputSelections.set(direct.inputName, selections);
+            continue;
+          }
+          backendImports[backend].push(expression);
+        }
+      }
+      const inputs = rawInputs.map((input) => ({
+        ...input,
+        selectedModules: inputSelections.get(input.name) ?? [],
+      }));
       const menuOrder =
         menu.order && /^\d+$/.test(menu.order) ? menu.order : defaultMeta.menuOrder;
       const version =
@@ -8087,6 +8424,7 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
           nixos: parsedNixos.prelude,
           homeManager: parsedHome.prelude,
         },
+        backendImports,
         globalLetBindings: globalBindings,
         annotations,
         warnings,
@@ -8254,6 +8592,354 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       return genericAttempts(host, segments.join("/"), branch, patchId);
     };
 
+    interface FlakeSourceTarget {
+      label: string;
+      rawBase: string;
+      treeUrl?: string;
+    }
+
+    const buildFlakeSourceTargets = (rawInput: string): FlakeSourceTarget[] => {
+      let value = rawInput.trim();
+      if (!value) return [];
+      let branch = "";
+      const hashIndex = value.indexOf("#");
+      if (hashIndex !== -1) {
+        branch = value.slice(hashIndex + 1).trim();
+        value = value.slice(0, hashIndex).trim();
+      }
+      value = value.replace(/^git\+/, "").replace(/\/+$/, "").replace(/\.git$/i, "");
+      const targets: FlakeSourceTarget[] = [];
+      const addGithub = (owner: string, repo: string): void => {
+        for (const ref of branchRefs(branch)) {
+          targets.push({
+            label: `github.com/${owner}/${repo}@${ref}`,
+            rawBase: `https://raw.githubusercontent.com/${encodePathSegments(owner)}/${encodeURIComponent(repo)}/${encodePathSegments(ref)}`,
+            treeUrl: `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
+          });
+        }
+      };
+      const addGitlab = (ownerPath: string, repo: string): void => {
+        for (const ref of branchRefs(branch)) {
+          targets.push({
+            label: `gitlab.com/${ownerPath}/${repo}@${ref}`,
+            rawBase: `https://gitlab.com/${encodePathSegments(ownerPath)}/${encodeURIComponent(repo)}/-/raw/${encodePathSegments(ref)}`,
+            treeUrl: `https://gitlab.com/api/v4/projects/${encodeURIComponent(`${ownerPath}/${repo}`)}/repository/tree?recursive=true&per_page=100&ref=${encodeURIComponent(ref)}`,
+          });
+        }
+      };
+      const addCodeberg = (ownerPath: string, repo: string): void => {
+        for (const ref of branchRefs(branch)) {
+          targets.push({
+            label: `codeberg.org/${ownerPath}/${repo}@${ref}`,
+            rawBase: `https://codeberg.org/${encodePathSegments(ownerPath)}/${encodeURIComponent(repo)}/raw/branch/${encodePathSegments(ref)}`,
+            treeUrl: `https://codeberg.org/api/v1/repos/${encodePathSegments(ownerPath)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(ref)}?recursive=true`,
+          });
+        }
+      };
+      const addGeneric = (host: string, path: string): void => {
+        for (const ref of branchRefs(branch)) {
+          const base = `https://${host}/${encodePathSegments(path)}`;
+          for (const rawBase of [
+            `${base}/raw/${encodePathSegments(ref)}`,
+            `${base}/-/raw/${encodePathSegments(ref)}`,
+            `https://raw.${host}/${encodePathSegments(path)}/${encodePathSegments(ref)}`,
+          ]) {
+            targets.push({ label: `${host}/${path}@${ref}`, rawBase });
+          }
+        }
+      };
+      const shorthand = value.match(/^(github|gitlab|codeberg):(.+)$/i);
+      if (shorthand) {
+        const host = shorthand[1].toLowerCase();
+        const parts = shorthand[2].replace(/^\/+|\/+$/g, "").split("/");
+        if (parts.length < 2) return targets;
+        if (host === "github") {
+          if (parts.length > 2) branch = branch || parts.slice(2).join("/");
+          addGithub(parts[0], parts[1]);
+          return targets;
+        }
+        const repo = parts[parts.length - 1];
+        const ownerPath = parts.slice(0, -1).join("/");
+        if (host === "gitlab") addGitlab(ownerPath, repo);
+        else addCodeberg(ownerPath, repo);
+        return targets;
+      }
+      const scp = value.match(/^git@([^:]+):(.+)$/);
+      if (scp) value = `https://${scp[1]}/${scp[2]}`;
+      const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(value);
+      if (
+        !hasScheme &&
+        !/^[^/]+\.[^/]+\//.test(value) &&
+        /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(value)
+      ) {
+        const [owner, repo] = value.split("/");
+        addGithub(owner, repo);
+        return targets;
+      }
+      if (!hasScheme) value = `https://${value}`;
+      let url: URL;
+      try {
+        url = new URL(value);
+      } catch {
+        return targets;
+      }
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      const segments = url.pathname
+        .split("/")
+        .filter(Boolean)
+        .map((segment) => decodeURIComponent(segment));
+      if (segments.length < 2) return targets;
+      if (host === "github.com") {
+        const treeIndex = segments.indexOf("tree");
+        if (treeIndex !== -1 && segments[treeIndex + 1]) {
+          branch = branch || segments.slice(treeIndex + 1).join("/");
+        }
+        addGithub(segments[0], segments[1]);
+        return targets;
+      }
+      if (host === "gitlab.com") {
+        const dashIndex = segments.indexOf("-");
+        const repoPath = dashIndex === -1 ? segments : segments.slice(0, dashIndex);
+        const treeIndex = segments.indexOf("tree", dashIndex === -1 ? 0 : dashIndex);
+        if (treeIndex !== -1 && segments[treeIndex + 1]) {
+          branch = branch || segments.slice(treeIndex + 1).join("/");
+        }
+        if (repoPath.length < 2) return targets;
+        addGitlab(repoPath.slice(0, -1).join("/"), repoPath[repoPath.length - 1]);
+        return targets;
+      }
+      if (host === "codeberg.org") {
+        const branchMarker = segments.indexOf("branch");
+        if (branchMarker !== -1 && segments[branchMarker + 1]) {
+          branch = branch || segments[branchMarker + 1];
+        }
+        addCodeberg(segments[0], segments[1]);
+        return targets;
+      }
+      addGeneric(host, segments.join("/"));
+      return targets;
+    };
+
+    const moduleExportAttribute =
+      "(?:\"(?:\\\\.|[^\"\\\\])+\"|[A-Za-z_][A-Za-z0-9_'-]*)";
+
+    const parseModuleAttrPath = (raw: string): string =>
+      raw
+        .split(".")
+        .map((segment) => (segment.startsWith('"') ? decodeQuoted(segment) : segment))
+        .join(".");
+
+    const scanModuleExports = (source: string): InputModuleExport[] => {
+      const found = new Map<string, InputModuleExport>();
+      const add = (group: ModuleGroup, rawPath: string): void => {
+        const attrPath = parseModuleAttrPath(rawPath);
+        if (!attrPath) return;
+        const backend = moduleBackendForGroup(group);
+        const key = `${backend}:${attrPath}`;
+        const existing = found.get(key);
+        if (existing && existing.group === "homeManagerModules" && group === "homeModules") return;
+        found.set(key, { backend, group, attrPath });
+      };
+      const directPattern = new RegExp(
+        `(?:^|[;{\\s])(?:flake\\.)?(nixosModules|homeManagerModules|homeModules)\\.(${moduleExportAttribute}(?:\\.${moduleExportAttribute})*)\\s*=`,
+        "g",
+      );
+      for (const match of source.matchAll(directPattern)) {
+        add(match[1] as ModuleGroup, match[2]);
+      }
+      const blockPattern = new RegExp(
+        `(?:^|[;{\\s])(?:flake\\.)?(nixosModules|homeManagerModules|homeModules)\\s*=\\s*\\{`,
+        "g",
+      );
+      for (const match of source.matchAll(blockPattern)) {
+        const openIndex = (match.index ?? 0) + match[0].lastIndexOf("{");
+        const closeIndex = findMatchingBraceText(source, openIndex);
+        if (closeIndex === -1) continue;
+        const statements = splitTopLevelSemicolons(source.slice(openIndex + 1, closeIndex)) ?? [];
+        for (const statement of statements) {
+          const cleaned = statement
+            .replace(/^(?:\s*(?:#[^\n]*\n?|\/\*[\s\S]*?\*\/))+\s*/, "")
+            .trim();
+          const entry = cleaned.match(
+            new RegExp(`^(${moduleExportAttribute}(?:\\.${moduleExportAttribute})*)\\s*=`),
+          );
+          if (entry) add(match[1] as ModuleGroup, entry[1]);
+        }
+      }
+      return [...found.values()].sort((left, right) => {
+        if (left.backend !== right.backend) return left.backend === "nixos" ? -1 : 1;
+        return left.attrPath.localeCompare(right.attrPath);
+      });
+    };
+
+    const extractFlakeTreePaths = (payload: unknown): string[] => {
+      if (Array.isArray(payload)) return payload.flatMap((entry) => extractFlakeTreePaths(entry));
+      if (!payload || typeof payload !== "object") return [];
+      const record = payload as Record<string, unknown>;
+      const paths: string[] = [];
+      if (typeof record.path === "string") paths.push(record.path);
+      if (record.tree) paths.push(...extractFlakeTreePaths(record.tree));
+      return paths;
+    };
+
+    const fetchFlakeModuleExports = async (
+      target: FlakeSourceTarget,
+    ): Promise<{ found: boolean; modules: InputModuleExport[] }> => {
+      const texts: string[] = [];
+      let found = false;
+      try {
+        const flakeResponse = await fetch(`${target.rawBase}/flake.nix`);
+        if (flakeResponse.ok) {
+          texts.push(await flakeResponse.text());
+          found = true;
+        }
+      } catch {
+        // Fall through to try the tree listing or another URL form.
+      }
+      if (target.treeUrl) {
+        try {
+          const treeResponse = await fetch(target.treeUrl);
+          if (treeResponse.ok) {
+            const payload: unknown = await treeResponse.json();
+            const candidates = Array.from(new Set(extractFlakeTreePaths(payload)))
+              .filter((filePath) => {
+                const lower = filePath.toLowerCase();
+                return (
+                  lower.endsWith(".nix") &&
+                  lower !== "flake.nix" &&
+                  (lower.includes("flake") || lower.includes("export"))
+                );
+              })
+              .slice(0, 60);
+            const fetched = await Promise.all(
+              candidates.map(async (filePath) => {
+                try {
+                  const response = await fetch(
+                    `${target.rawBase}/${encodePathSegments(filePath)}`,
+                  );
+                  if (!response.ok) return "";
+                  found = true;
+                  return await response.text();
+                } catch {
+                  return "";
+                }
+              }),
+            );
+            for (const text of fetched) if (text) texts.push(text);
+          }
+        } catch {
+          // Repository APIs can be rate limited or unavailable; flake.nix is enough when present.
+        }
+      }
+      const foundModules = new Map<string, InputModuleExport>();
+      for (const text of texts) {
+        for (const module of scanModuleExports(text)) {
+          const key = module.backend === "nixos" ? `nixos:${module.attrPath}` : `homeManager:${module.attrPath}`;
+          const existing = foundModules.get(key);
+          if (existing && existing.group === "homeManagerModules" && module.group === "homeModules") {
+            continue;
+          }
+          foundModules.set(key, module);
+        }
+      }
+      return {
+        found,
+        modules: [...foundModules.values()].sort((left, right) => {
+          if (left.backend !== right.backend) return left.backend === "nixos" ? -1 : 1;
+          return left.attrPath.localeCompare(right.attrPath);
+        }),
+      };
+    };
+
+    const resolveInputModuleExports = async (url: string): Promise<InputModuleExport[]> => {
+      const targets = buildFlakeSourceTargets(url);
+      if (targets.length === 0) throw new Error("unsupported flake URL");
+      let lastError = "flake sources not found";
+      for (const target of targets) {
+        try {
+          const result = await fetchFlakeModuleExports(target);
+          if (result.found) return result.modules;
+        } catch (error) {
+          lastError = error instanceof Error ? error.message : "network error";
+        }
+      }
+      throw new Error(lastError);
+    };
+
+    const inputModuleResolutionCache = new Map<string, InputModuleExport[]>();
+    const inputModuleResolveTimers = new Map<number, number>();
+    const inputModuleResolveSequences = new Map<number, number>();
+
+    const cancelInputModuleResolution = (input: PatchInput): void => {
+      const timer = inputModuleResolveTimers.get(input.id);
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        inputModuleResolveTimers.delete(input.id);
+      }
+      inputModuleResolveSequences.set(
+        input.id,
+        (inputModuleResolveSequences.get(input.id) ?? 0) + 1,
+      );
+    };
+
+    const scheduleInputModuleResolution = (input: PatchInput): void => {
+      const url = input.url.trim();
+      const sequence = (inputModuleResolveSequences.get(input.id) ?? 0) + 1;
+      inputModuleResolveSequences.set(input.id, sequence);
+      const existingTimer = inputModuleResolveTimers.get(input.id);
+      if (existingTimer !== undefined) {
+        window.clearTimeout(existingTimer);
+        inputModuleResolveTimers.delete(input.id);
+      }
+      if (!url) {
+        input.availableModules = [];
+        input.resolveState = "idle";
+        input.resolveMessage = "";
+        renderInputModules(input);
+        return;
+      }
+      const cached = inputModuleResolutionCache.get(url);
+      if (cached) {
+        input.availableModules = cached.map((module) => ({ ...module }));
+        input.resolveState = "ok";
+        input.resolveMessage =
+          cached.length === 0
+            ? "No NixOS or Home Manager modules found."
+            : `Found ${cached.length} module${cached.length === 1 ? "" : "s"}.`;
+        renderInputModules(input);
+        return;
+      }
+      input.resolveState = "loading";
+      input.resolveMessage = "Resolving modules...";
+      renderInputModules(input);
+      const timer = window.setTimeout(() => {
+        inputModuleResolveTimers.delete(input.id);
+        void (async () => {
+          try {
+            const modules = await resolveInputModuleExports(url);
+            if (sequence !== (inputModuleResolveSequences.get(input.id) ?? 0)) return;
+            if (!inputs.includes(input)) return;
+            inputModuleResolutionCache.set(url, modules);
+            input.availableModules = modules.map((module) => ({ ...module }));
+            input.resolveState = "ok";
+            input.resolveMessage =
+              modules.length === 0 ? "No NixOS or Home Manager modules found." : "";
+            renderInputModules(input);
+          } catch (error) {
+            if (sequence !== (inputModuleResolveSequences.get(input.id) ?? 0)) return;
+            if (!inputs.includes(input)) return;
+            input.availableModules = [];
+            input.resolveState = "error";
+            input.resolveMessage = `Could not resolve modules: ${
+              error instanceof Error ? error.message : "network error"
+            }`;
+            renderInputModules(input);
+          }
+        })();
+      }, 300);
+      inputModuleResolveTimers.set(input.id, timer);
+    };
+
     const fetchImportedPatch = async (
       repoInput: string,
       patchId: string,
@@ -8303,6 +8989,7 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       enableLabelLinked = false;
       enableDescriptionLinked = false;
       writeMetaToFields();
+      for (const input of inputs) cancelInputModuleResolution(input);
       inputs.length = 0;
       inputList?.replaceChildren();
       nextInputId = 1;
@@ -8311,9 +8998,14 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
           id: nextInputId++,
           name: importedInput.name,
           url: importedInput.url,
+          selectedModules: importedInput.selectedModules.map((module) => ({ ...module })),
+          availableModules: [],
+          resolveState: "idle",
+          resolveMessage: "",
         };
         inputs.push(input);
         inputList?.append(createInputRow(input));
+        if (input.url.trim()) scheduleInputModuleResolution(input);
       }
       if (inputs.length === 0) addInput();
       setEditorCode("nixos", imported.nixos);
@@ -8334,6 +9026,8 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       }));
       backendPrelude.nixos = imported.backendPrelude.nixos;
       backendPrelude.homeManager = imported.backendPrelude.homeManager;
+      backendImports.nixos = [...imported.backendImports.nixos];
+      backendImports.homeManager = [...imported.backendImports.homeManager];
       syncPreludeEditors();
       nextGlobalLetId = 1;
       globalLetBindings.length = 0;
@@ -8401,6 +9095,7 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       slugLinked = true;
       enableLabelLinked = true;
       enableDescriptionLinked = true;
+      for (const input of inputs) cancelInputModuleResolution(input);
       inputs.length = 0;
       inputList?.replaceChildren();
       nextInputId = 1;
@@ -8412,6 +9107,8 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
       customOptions.homeManager = [];
       backendPrelude.nixos = "";
       backendPrelude.homeManager = "";
+      backendImports.nixos = [];
+      backendImports.homeManager = [];
       syncPreludeEditors();
       globalLetBindings.length = 0;
       nextCustomOptionId = 1;
@@ -9014,6 +9711,63 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
     border: 1px solid var(--base02);
     border-radius: 0.5rem;
     background: var(--base01);
+  }
+
+  .ojuny-pc-input-modules {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .ojuny-pc-input-modules:empty { display: none; }
+
+  .ojuny-pc-input-modules-status {
+    margin: 0;
+    color: var(--base04);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .ojuny-pc-input-modules-status[data-resolve-state="loading"] { color: var(--base09); }
+  .ojuny-pc-input-modules-status[data-resolve-state="error"] { color: var(--base08); }
+
+  .ojuny-pc-input-module-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .ojuny-pc-input-module-label {
+    color: var(--base04);
+    font-size: var(--sl-text-2xs);
+  }
+
+  .ojuny-pc-input-module-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .ojuny-pc-module-toggle {
+    padding: 0.22rem 0.55rem;
+    border: 1px solid var(--base03);
+    border-radius: 999px;
+    background: var(--base00);
+    color: var(--base05);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    overflow-wrap: anywhere;
+  }
+
+  .ojuny-pc-module-toggle:hover { border-color: var(--base0d); }
+
+  .ojuny-pc-module-toggle.is-active {
+    border-color: var(--base0d);
+    background: color-mix(in srgb, var(--base0d) 18%, var(--base01));
+    color: var(--base07);
   }
 
   .ojuny-pc-import-grid {
@@ -10353,6 +11107,11 @@ Enable the patch in the settings menu under Patches, then rebuild.${dependencyBo
     .ojuny-pc-input-row {
       grid-template-columns: minmax(0, 1fr);
       align-items: stretch;
+    }
+
+    .ojuny-pc-input-module-group {
+      align-items: flex-start;
+      flex-direction: column;
     }
 
     .ojuny-pc-input-row .ojuny-pc-button { justify-self: start; }

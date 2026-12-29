@@ -74,6 +74,14 @@ The default patch module has one wrapper module and up to two backend modules:
   Use the exact `<name>-backend` binding names; leave the sections empty when a
   backend has no work.
 
+A backend module can also declare top-level `imports = [ ... ];` beside
+`options` and `config` for modules from additional flake inputs, for example
+`imports = [ inputs.obunny-desktop.nixosModules.obunny-desktop-base ];`. Keep
+`imports` a top-level module attribute; do not put it inside `options` or
+`config`. In the Patch Creator, adding an input under Additional inputs resolves
+the NixOS and Home Manager module exports from its flake, and clicking an export
+toggles it into the matching backend's top-level `imports` list.
+
 `<namespace>` is the camelCase form of `<name>`; for example `my-patch` uses
 `myPatch`. Keep the `@menu` header before the first `flake.modules` binding and
 put `# @inputs` markers at the top of the file. The reference template is
