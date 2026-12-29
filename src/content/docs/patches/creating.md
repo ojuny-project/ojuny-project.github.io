@@ -166,15 +166,15 @@ The `@menu` header is file-level and must appear before the first
 `flake.modules.*` binding. `@option` binds to the assignment directly below it.
 In the default patch shape, the enable annotation lives above the enable
 assignment in the wrapper `config`. Every other annotated option assignment
-belongs in the matching backend `config = { ... };` set, next to the option it
-configures. Place annotated assignments directly in a plain `config = { ... }`
-set; a `lib.mkIf`-wrapped set is accepted, but keep controls that must remain
-editable directly in the plain set because annotations inside a conditional
-body can be dropped. Do not put them inside `lib.mkMerge`, a list literal,
-`map`, `forEach`, or `lib.optionalAttrs`; the scanner does not descend into
-those shapes. Inside an annotated submodule, an unannotated child is still
-rendered, so set `hidden = true` on that child when it must stay out of the
-GUI.
+belongs in the matching backend's plain `config = { ... };` set, next to the
+option it configures. Keep `config` a plain attribute set; do not merge it with
+`//` or `lib.optionalAttrs` around annotated assignments. Do not put annotated
+assignments inside a `lib.mkIf` body, `lib.mkMerge`, a list literal, `map`,
+`forEach`, or `lib.optionalAttrs`; the scanner does not descend into those
+shapes, so the control is missing or loses its annotation. Gate install logic
+with `lib.mkIf` on unannotated assignments or by conditionally importing the
+backend. Inside an annotated submodule, an unannotated child is still rendered,
+so set `hidden = true` on that child when it must stay out of the GUI.
 
 Editor patches declare an off-by-default `defaultEditor` switch instead of
 writing `EDITOR` unconditionally. The template owns the global editor default

@@ -153,7 +153,8 @@ backend imports and Home Manager shared-modules link, plus
 `flake.modules.nixos.<id>-backend` and
 `flake.modules.homeManager.<id>-backend` modules with `options = { ... };` and
 `config = { ... };` sections. Option assignments and `@option` annotations live
-in backend `config`, not in the wrapper.
+in the backend's plain `config` set, not in the wrapper or inside a `lib.mkIf`
+body.
 
 Additional patches are installed with `ojuny-patches install <id>`. The
 installed module lands in `modules/patches/` and is imported by `00-patches.nix`

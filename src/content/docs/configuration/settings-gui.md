@@ -83,11 +83,12 @@ An `@option` above an attribute set configures the whole subtree. Inside such a
 submodule, unannotated children are still scanned and rendered, so a child that
 should stay out of the menu needs `hidden = true`.
 
-Annotations inside `lib.mkMerge`, a list literal, `map`, `forEach`, or
-`lib.optionalAttrs` are dropped, so the control is missing or loses its label,
-group, order, and gate. That is intentional; fix the module shape instead of
-the scanner. `lib.mkIf` is supported, and an annotation may sit directly inside
-a `lib.mkIf`-wrapped attribute set.
+Annotations inside a `lib.mkIf` body, `lib.mkMerge`, a list literal, `map`,
+`forEach`, or `lib.optionalAttrs`, or in a `config` set merged with `//`, are
+dropped, so the control is missing or loses its label, group, order, and gate.
+That is intentional; fix the module shape instead of the scanner. Keep
+annotated assignments in a plain `config = { ... }` set and gate install logic
+on unannotated assignments with `lib.mkIf`.
 
 ## Option tiers
 
