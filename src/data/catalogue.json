@@ -218,11 +218,27 @@
       "dependencies": []
     },
     {
+      "id": "patch-obunny-desktop",
+      "name": "Obunny Desktop",
+      "version": 1,
+      "description": "Installs the Obunny desktop from the obunny-desktop flake input as an extra session alongside the normal Ojuny desktop, with controls for the greeter, session helpers, allowlisted applications and an optional nix-settings-gui launcher.",
+      "dependencies": []
+    },
+    {
       "id": "patch-ojuny-agent",
       "name": "Ojuny agent",
       "version": 2,
       "description": "Installs the ojuny-agent maintenance agent and ojuny-assist read-only assistant in OpenCode, plus ojuny-agent-cli with python3, git, nixfmt, pciutils and procps, offering path-scoped edits, validation and flake-only git sync through runtime actions, assistant and model options.",
-      "dependencies": ["patch-development"]
+      "dependencies": [
+        "patch-development"
+      ]
+    },
+    {
+      "id": "patch-ojuny-pro-desktop",
+      "name": "Ojuny Pro Desktop",
+      "version": 1,
+      "description": "Installs the Ojuny Pro GNOME desktop from the ojuny-pro-desktop flake input alongside the normal Ojuny session, with limited test controls for layout preset, wallpaper and Stylix theming while keeping the normal display manager and default session.",
+      "dependencies": []
     },
     {
       "id": "patch-password-manager",
@@ -339,6 +355,323 @@
   ],
   "serverModules": [
     {
+      "id": "actual",
+      "name": "Actual Budget",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight self-hosted budgeting app using local storage.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "airsonic",
+      "name": "Airsonic",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Java music streaming server for a shared music library.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "alerta",
+      "name": "Alerta",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Alert management UI and API with database-backed history.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "alerting",
+      "name": "Alerting stack bundle",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Meta bundle for the Prometheus/Grafana alerting stack.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "alertmanager",
+      "name": "Alertmanager",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Alert routing, deduplication, and silencing for existing monitoring.",
+      "dependencies": [
+        "monitoring"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "alloy",
+      "name": "Grafana Alloy",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Grafana Alloy collector for shipping logs and metrics.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "attic",
+      "name": "Attic binary cache",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Content-addressed Nix binary cache with token auth and local or S3 storage.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "audiobookshelf",
+      "name": "Audiobookshelf",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Self-hosted audiobook and podcast library server.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "authelia",
+      "name": "Authelia",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight authentication and MFA portal that can use base LDAP.",
+      "dependencies": [
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "authentik",
+      "name": "Authentik",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Full identity provider with web UI, workers, and OIDC/SAML support.",
+      "dependencies": [
+        "postgresql",
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "autobrr",
+      "name": "Autobrr",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Watches announce feeds and triggers downloads in existing clients.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "avahi",
+      "name": "Avahi",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Local network discovery service for printers, scanners, and devices.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "backrest",
+      "name": "Backrest",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Web UI and scheduler around restic repositories.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "bentopdf",
+      "name": "BentoPDF",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Package-only static client-side PDF editing toolkit.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "bitwarden-official",
+      "name": "Bitwarden (official)",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "OCI-only official Bitwarden server stack; heavier than Vaultwarden.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "bookstack",
+      "name": "BookStack",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "PHP wiki with books, chapters, and page permissions.",
+      "dependencies": [
+        "mariadb"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "buildbot-master",
+      "name": "Buildbot master",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Python CI controller with web UI and worker coordination.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "buildbot-worker",
+      "name": "Buildbot worker",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Buildbot worker node for running CI jobs.",
+      "dependencies": [
+        "buildbot-master"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "calibre-web",
+      "name": "Calibre-Web",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Web frontend for browsing and downloading books from an existing Calibre library.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Column-oriented analytics database for shared analytics workloads.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "commafeed",
+      "name": "CommaFeed",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "JVM-based RSS reader with embedded storage.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "coturn",
+      "name": "Coturn",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "TURN and STUN relay for NAT traversal and WebRTC traffic.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "cross-seed",
+      "name": "cross-seed",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Matches existing torrents against trackers and configured download clients.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "cryptpad",
+      "name": "CryptPad",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Encrypted collaborative documents with HTTPS and websocket support.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "cups",
+      "name": "CUPS",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Print server with shared printers and a web interface.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
       "id": "cve",
       "name": "CVE scanner",
       "kind": "service",
@@ -346,7 +679,9 @@
       "backendVersion": 1,
       "description": "Vulnerability scans of registered flakes with a web panel.",
       "dependencies": [],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "databases",
@@ -356,7 +691,604 @@
       "backendVersion": 1,
       "description": "Shared PostgreSQL and MariaDB instances for server modules.",
       "dependencies": [],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "deye-dummycloud",
+      "name": "Deye Dummycloud",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Local cloud emulator for supported Deye solar inverters.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "docspell",
+      "name": "Docspell",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "OCI-based document management and OCR alternative to Paperless.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "documents",
+      "name": "Documents",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Meta bundle for Paperless with conversion and text extraction helpers.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "domoticz",
+      "name": "Domoticz",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight home automation controller and dashboard.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "dovecot",
+      "name": "Dovecot",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "IMAP and POP3 mailbox server for a self-hosted mail stack.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "dufs",
+      "name": "Dufs",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight web file server with upload and WebDAV support.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "ebusd",
+      "name": "ebusd",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Reads and controls eBUS heating systems over MQTT and TCP.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "element-web",
+      "name": "Element Web",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Static Element web client served behind the base Caddy proxy.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "emby",
+      "name": "Emby",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "OCI-only proprietary media server alternative to Plex and Jellyfin.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "ente",
+      "name": "Ente",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "End-to-end encrypted photo backup and gallery stack.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "esphome",
+      "name": "ESPHome",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Dashboard and compiler for ESPHome device firmware.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "evcc",
+      "name": "EVCC",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Solar-aware EV charging controller for home energy setups.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "factorio",
+      "name": "Factorio",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Dedicated Factorio game server with a direct game port.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "filebrowser",
+      "name": "FileBrowser",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Browser-based file upload, download, and file management interface.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "firefly-iii",
+      "name": "Firefly III",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Full-featured personal finance and budgeting application.",
+      "dependencies": [
+        "mariadb or postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "firefly-iii-data-importer",
+      "name": "Firefly III Data Importer",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Companion importer service for Firefly III transaction data.",
+      "dependencies": [
+        "firefly-iii"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "flaresolverr",
+      "name": "FlareSolverr",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Internal browser proxy used by indexer managers.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "fluidd",
+      "name": "Fluidd",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Alternative Klipper control web interface.",
+      "dependencies": [
+        "moonraker"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "forgejo",
+      "name": "Forgejo",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Forgejo Git hosting with packages, registries, and actions support.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "forgejo-runner",
+      "name": "Forgejo Actions Runner",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "CI runner for Forgejo Actions with Docker or host executors.",
+      "dependencies": [
+        "forgejo"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "freshrss",
+      "name": "FreshRSS",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "PHP RSS aggregator with shared database support.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "frigate",
+      "name": "Frigate",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Camera recording and object detection NVR.",
+      "dependencies": [
+        "mosquitto"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "garage",
+      "name": "Garage",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Shared S3-compatible object store for module dependencies.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "gatus",
+      "name": "Gatus",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight YAML-configured uptime and health checker.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "ghostfolio",
+      "name": "Ghostfolio",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Privacy-focused investment and portfolio tracker.",
+      "dependencies": [
+        "postgresql",
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "gitea",
+      "name": "Gitea",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Gitea Git hosting and collaboration server.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "gitea-actions-runner",
+      "name": "Gitea Actions Runner",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Legacy-compatible Gitea Actions runner.",
+      "dependencies": [
+        "gitea"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Heavy GitLab server with integrated registry and CI surface.",
+      "dependencies": [
+        "postgresql",
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "gitlab-runner",
+      "name": "GitLab Runner",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Runner for GitLab CI jobs.",
+      "dependencies": [
+        "gitlab"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "go2rtc",
+      "name": "go2rtc",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "RTSP and WebRTC camera stream gateway.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "goatcounter",
+      "name": "GoatCounter",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Minimal privacy-friendly web analytics with embedded SQLite storage.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "gokapi",
+      "name": "Gokapi",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Simple expiring file sharing with admin management.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "gonic",
+      "name": "Gonic",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight Subsonic-compatible music streaming server.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "gotenberg",
+      "name": "Gotenberg",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Stateless document-to-PDF conversion API.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "gotify",
+      "name": "Gotify",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Self-hosted push notification server with application tokens.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "graylog",
+      "name": "Graylog",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Centralized log collection and analysis UI.",
+      "dependencies": [
+        "mongodb",
+        "opensearch"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "grocy",
+      "name": "Grocy",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Chores, stock, shopping and meal planning household management app.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "harmonia",
+      "name": "Harmonia",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight readonly Nix binary cache with optional signing keys.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "headplane",
+      "name": "Headplane",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Web administration UI for Headscale.",
+      "dependencies": [
+        "headscale"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "headscale",
+      "name": "Headscale",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Self-hosted control plane for Tailscale-compatible clients.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "healthchecks",
+      "name": "Healthchecks",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Monitors scheduled jobs and dead-man pings with alerts.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "hedgedoc",
+      "name": "HedgeDoc",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Real-time collaborative Markdown editor server.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "home-assistant",
+      "name": "Home Assistant",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Central home automation controller with integrations and dashboards.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "home-energy",
+      "name": "Home energy",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Meta bundle for solar, EV and heating telemetry and control.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "homebox",
+      "name": "Homebox",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Household inventory and asset tracking app.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "homebridge",
+      "name": "Homebridge",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Bridges non-HomeKit smart devices into Apple HomeKit.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "hydra",
@@ -366,7 +1298,366 @@
       "backendVersion": 1,
       "description": "Hydra build server with declarative jobsets.",
       "dependencies": [],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "immich",
+      "name": "Immich",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "High-performance self-hosted photo and video library server.",
+      "dependencies": [
+        "postgresql",
+        "redis",
+        "garage or rustfs or seaweedfs"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "jackett",
+      "name": "Jackett",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Torznab indexer proxy that connects trackers to media automation services.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "jenkins",
+      "name": "Jenkins",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Java CI automation server with plugin-based pipelines and local build tools.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "karakeep",
+      "name": "Karakeep",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Bookmark hoarding and web archiving app with PostgreSQL and Meilisearch search.",
+      "dependencies": [
+        "postgresql",
+        "meilisearch"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "karma",
+      "name": "Karma",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Alertmanager dashboard for grouping, silencing, and acknowledging alerts.",
+      "dependencies": [
+        "alertmanager"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "kavita",
+      "name": "Kavita",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Reading server for comics, manga, and ebooks with a web interface.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "kener",
+      "name": "Kener",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Self-hosted status page and uptime monitor backed by shared Redis.",
+      "dependencies": [
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "keycloak",
+      "name": "Keycloak",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Full OIDC and SAML identity provider backed by shared PostgreSQL.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "klipper",
+      "name": "Klipper",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Klipper 3D printer firmware host service exposing a local API socket.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "komga",
+      "name": "Komga",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Comics, manga, and ebook media server with library management.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "librechat",
+      "name": "LibreChat",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Multi-provider AI chat interface backed by shared MongoDB and Meilisearch.",
+      "dependencies": [
+        "mongodb",
+        "meilisearch"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "linkding",
+      "name": "Linkding",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight bookmark manager with SQLite storage and optional PostgreSQL.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "linkwarden",
+      "name": "Linkwarden",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Collaborative bookmark manager with webpage archiving and shared PostgreSQL.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "local-ai",
+      "name": "LocalAI",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Package-only local AI API server with an OpenAI-compatible inference endpoint.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "logging",
+      "name": "Logging stack bundle",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Meta bundle for Loki log storage with Alloy collection and optional monitoring integration.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "loki",
+      "name": "Loki",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Grafana Loki log aggregation store for existing monitoring and collectors.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "maddy",
+      "name": "Maddy",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "All-in-one SMTP and IMAP mail server with local mailbox storage.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "mainsail",
+      "name": "Mainsail",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Klipper control web frontend proxied to the shared Moonraker API.",
+      "dependencies": [
+        "moonraker"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "mariadb",
+      "name": "MariaDB",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Shared MariaDB database host for modules that require a MariaDB backend.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "matrix-bridge-discord",
+      "name": "Matrix Discord bridge",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Bridges Discord conversations and Matrix rooms.",
+      "dependencies": [
+        "matrix-synapse"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "matrix-bridge-signal",
+      "name": "Matrix Signal bridge",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Bridges Signal conversations and Matrix rooms.",
+      "dependencies": [
+        "matrix-synapse"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "matrix-bridge-whatsapp",
+      "name": "Matrix WhatsApp bridge",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Bridges WhatsApp conversations and Matrix rooms.",
+      "dependencies": [
+        "matrix-synapse"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "matrix-dendrite",
+      "name": "Matrix Dendrite",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Runs a Go-based Matrix homeserver with federation support.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "matrix-synapse",
+      "name": "Matrix Synapse",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Runs the reference Matrix homeserver with PostgreSQL storage.",
+      "dependencies": [
+        "postgresql",
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "matrix-tuwunel",
+      "name": "Matrix Tuwunel",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Runs a lightweight Rust Matrix homeserver with embedded storage.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "matter-server",
+      "name": "Matter server",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Controls smart-home Matter devices over a local API.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "mealie",
+      "name": "Mealie",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Manages recipes and meal plans with PostgreSQL storage.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "media",
@@ -376,7 +1667,21 @@
       "backendVersion": 1,
       "description": "Bundle of every individual media service page.",
       "dependencies": [],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "media-automation",
+      "name": "Media automation",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Bundles media acquisition and cleanup add-on services.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "media-downloads",
@@ -385,8 +1690,12 @@
       "version": 1,
       "backendVersion": 1,
       "description": "qBittorrent download client for the media stack.",
-      "dependencies": ["media-stack"],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "dependencies": [
+        "media-stack"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "media-jellyfin",
@@ -395,8 +1704,14 @@
       "version": 1,
       "backendVersion": 1,
       "description": "Jellyfin media server and the Seerr request manager.",
-      "dependencies": ["media-stack", "media-movies", "media-shows"],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "dependencies": [
+        "media-stack",
+        "media-movies",
+        "media-shows"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "media-movies",
@@ -405,8 +1720,12 @@
       "version": 1,
       "backendVersion": 1,
       "description": "Radarr movie management for the media stack.",
-      "dependencies": ["media-stack"],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "dependencies": [
+        "media-stack"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "media-music",
@@ -415,8 +1734,12 @@
       "version": 1,
       "backendVersion": 1,
       "description": "Lidarr music management for the media stack.",
-      "dependencies": ["media-stack"],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "dependencies": [
+        "media-stack"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "media-rescan",
@@ -425,8 +1748,15 @@
       "version": 1,
       "backendVersion": 1,
       "description": "Periodic re-search of monitored media that is missing on disk.",
-      "dependencies": ["media-stack", "media-movies", "media-shows", "media-music"],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "dependencies": [
+        "media-stack",
+        "media-movies",
+        "media-shows",
+        "media-music"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "media-shows",
@@ -435,8 +1765,12 @@
       "version": 1,
       "backendVersion": 1,
       "description": "Sonarr television management for the media stack.",
-      "dependencies": ["media-stack"],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "dependencies": [
+        "media-stack"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "media-stack",
@@ -446,7 +1780,95 @@
       "backendVersion": 1,
       "description": "Shared media paths, Prowlarr, Bazarr and stack provisioning.",
       "dependencies": [],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "meilisearch",
+      "name": "Meilisearch",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Provides shared full-text search for applications.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "memcached",
+      "name": "Memcached",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Provides a shared in-memory cache for applications.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "memos",
+      "name": "Memos",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Provides lightweight personal notes and memos.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "microbin",
+      "name": "MicroBin",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Hosts pastes and shared files with optional passwords.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "minecraft-server",
+      "name": "Minecraft server",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Runs a dedicated Minecraft Java server with a direct game port.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "miniflux",
+      "name": "Miniflux",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Reads RSS feeds with PostgreSQL storage.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Hosts a shared MongoDB document database.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "monitoring",
@@ -456,7 +1878,86 @@
       "backendVersion": 1,
       "description": "Glances, Prometheus and Grafana monitoring stack.",
       "dependencies": [],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "moonraker",
+      "name": "Moonraker",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Exposes the Klipper API and websocket layer.",
+      "dependencies": [
+        "klipper"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "mosquitto",
+      "name": "Mosquitto",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Provides a shared MQTT message broker.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "motioneye",
+      "name": "motionEye",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Motion camera web UI and recorder.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "navidrome",
+      "name": "Navidrome",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Subsonic-compatible music server for large libraries.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "ncps",
+      "name": "ncps",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Pull-through Nix binary cache proxy.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "netbird",
+      "name": "NetBird",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Overlay network control stack and optional client.",
+      "dependencies": [
+        "postgresql",
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "nextcloud",
@@ -465,8 +1966,67 @@
       "version": 1,
       "backendVersion": 1,
       "description": "Cloud storage, calendar, contacts and document service.",
-      "dependencies": ["databases"],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "dependencies": [
+        "databases"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "nextcloud-addons",
+      "name": "Nextcloud add-ons",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Meta bundle for Nextcloud push, whiteboard and Talk signaling add-ons.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "nextcloud-notify-push",
+      "name": "Nextcloud notify_push",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Push notification backend for existing Nextcloud.",
+      "dependencies": [
+        "nextcloud"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "nextcloud-spreed-signaling",
+      "name": "Nextcloud Talk signaling",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "High-performance signaling backend for Nextcloud Talk.",
+      "dependencies": [
+        "nextcloud",
+        "coturn"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "nextcloud-whiteboard-server",
+      "name": "Nextcloud Whiteboard",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Whiteboard backend service for existing Nextcloud.",
+      "dependencies": [
+        "nextcloud"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "nginx",
@@ -476,7 +2036,57 @@
       "backendVersion": 1,
       "description": "Reusable local web server for static sites and upstreams.",
       "dependencies": [],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "node-red",
+      "name": "Node-RED",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Visual flow automation server for home and integrations.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "ntfy-sh",
+      "name": "ntfy",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "HTTP and WebSocket push notification service for alerts.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "nvr",
+      "name": "NVR stack",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Meta bundle for Frigate with stream gateway and MQTT.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "nzbget",
+      "name": "NZBGet",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Usenet download client with web UI.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "office",
@@ -485,8 +2095,134 @@
       "version": 1,
       "backendVersion": 1,
       "description": "Collabora Online document editing for Nextcloud.",
-      "dependencies": ["nextcloud"],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "dependencies": [
+        "nextcloud"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Local model serving runtime with an HTTP API.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "open-webui",
+      "name": "Open WebUI",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Browser interface for Ollama and compatible LLM APIs.",
+      "dependencies": [
+        "ollama"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "opensearch",
+      "name": "OpenSearch",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "OpenSearch server for log and index workloads.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "opensearch-dashboards",
+      "name": "OpenSearch Dashboards",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Dashboard UI for OpenSearch.",
+      "dependencies": [
+        "opensearch"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "outline",
+      "name": "Outline",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Modern team knowledge base with S3-compatible storage.",
+      "dependencies": [
+        "postgresql",
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "pairdrop",
+      "name": "PairDrop",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "WebRTC file transfer service for local networks.",
+      "dependencies": [
+        "coturn"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "paperless",
+      "name": "Paperless-ngx",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Paperless-ngx document ingestion, OCR, and search.",
+      "dependencies": [
+        "postgresql",
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "passbolt",
+      "name": "Passbolt",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "OCI-only team password manager with GPG-based secrets.",
+      "dependencies": [
+        "mariadb"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "photoprism",
+      "name": "PhotoPrism",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Alternative AI-assisted photo management server.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     },
     {
       "id": "pihole",
@@ -496,7 +2232,649 @@
       "backendVersion": 1,
       "description": "Internal ad-blocking DNS service for the local network.",
       "dependencies": [],
-      "requiredRepositories": ["ojuny-server-modules"]
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "plausible",
+      "name": "Plausible",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight privacy-focused web analytics with ClickHouse.",
+      "dependencies": [
+        "postgresql",
+        "clickhouse"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "plex",
+      "name": "Plex",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Unfree media server with direct client ports and Plex account auth.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "postfix",
+      "name": "Postfix",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "SMTP server for self-hosted mail delivery and submission.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Shared PostgreSQL database host for module dependencies.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "printing",
+      "name": "Printing and scanning",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Meta bundle for CUPS, SANE, mDNS, and web scanning.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "privatebin",
+      "name": "PrivateBin",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Client-side encrypted pastebin with configurable storage.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "qdrant",
+      "name": "Qdrant",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Vector search database for AI/RAG workloads.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "readarr",
+      "name": "Readarr",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Book-focused *arr automation service.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "recyclarr",
+      "name": "Recyclarr",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Synchronizes quality profiles and custom formats for Radarr/Sonarr.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Shared cache and queue host with optional Valkey package override.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "resilio-sync",
+      "name": "Resilio Sync",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Unfree proprietary file synchronization alternative to Syncthing.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "restic-rest-server",
+      "name": "Restic REST server",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Standalone REST backend for restic repositories.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "rustfs",
+      "name": "RustFS",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Alternative S3 object store with built-in console.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "sabnzbd",
+      "name": "SABnzbd",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Usenet download client with web UI.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "saned",
+      "name": "SANE scanner daemon",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Local network scanner access service.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "scanservjs",
+      "name": "ScanServJS",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Web frontend for SANE scanners.",
+      "dependencies": [
+        "saned"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "seafile",
+      "name": "Seafile",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "OCI-based file sync and share server.",
+      "dependencies": [
+        "mariadb",
+        "memcached"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "seaweedfs",
+      "name": "SeaweedFS",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Distributed S3-compatible object storage with filer.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "send",
+      "name": "Send",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Simple expiring file sharing service.",
+      "dependencies": [
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "sftpgo",
+      "name": "SFTPGo",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Web admin and SFTP, WebDAV and FTP transfer server.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "silverbullet",
+      "name": "SilverBullet",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Markdown knowledge base backed by a filesystem space.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "smart-home",
+      "name": "Smart home",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Meta bundle for the Home Assistant smart-home stack.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "spoolman",
+      "name": "Spoolman",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Filament spool inventory and usage tracker for 3D printing.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "stalwart",
+      "name": "Stalwart",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "All-in-one mail and collaboration server with JMAP and web admin.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "stirling-pdf",
+      "name": "Stirling PDF",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Web PDF toolkit for merge, split, OCR and conversion.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "syncthing",
+      "name": "Syncthing",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Peer-to-peer continuous file synchronization daemon with web UI.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "tandoor-recipes",
+      "name": "Tandoor Recipes",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Recipe manager and meal planner backed by PostgreSQL.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "tdarr",
+      "name": "Tdarr",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Distributed media transcoding and library optimization server.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "teedy",
+      "name": "Teedy",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "OCI-based document management system alternative to Paperless.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "terraria",
+      "name": "Terraria",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Dedicated Terraria game server with a direct game port.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "tika",
+      "name": "Apache Tika",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Document text extraction API for document workflows.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "transmission",
+      "name": "Transmission",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight BitTorrent client with a web interface.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "trilium",
+      "name": "Trilium",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Rich hierarchical note-taking server with a web interface.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "typesense",
+      "name": "Typesense",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Shared full-text search engine backend.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "umami",
+      "name": "Umami",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight privacy-friendly web analytics.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "unpackerr",
+      "name": "Unpackerr",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Archive extraction daemon for completed downloads.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "uptime-kuma",
+      "name": "Uptime Kuma",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Uptime and status monitor for services and endpoints.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "vaultwarden",
+      "name": "Vaultwarden",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Lightweight Bitwarden-compatible password vault.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "voice-assistant",
+      "name": "Voice assistant stack",
+      "kind": "meta",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Local voice assistant stack bundle.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "wiki-js",
+      "name": "Wiki.js",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Node.js wiki with admin UI and database-backed pages.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "woodpecker-agent",
+      "name": "Woodpecker CI agent",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "CI agent for Woodpecker pipelines.",
+      "dependencies": [
+        "woodpecker-server"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "woodpecker-server",
+      "name": "Woodpecker CI server",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "SCM-integrated CI server with web UI.",
+      "dependencies": [
+        "postgresql"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "wyoming-faster-whisper",
+      "name": "Wyoming Faster-Whisper",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Local speech-to-text service for Home Assistant Assist.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "wyoming-openwakeword",
+      "name": "Wyoming OpenWakeWord",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "OpenWakeWord wakeword detection service for Home Assistant Assist.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "wyoming-piper",
+      "name": "Wyoming Piper",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Local text-to-speech service for Home Assistant Assist.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "wyoming-satellite",
+      "name": "Wyoming Satellite",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Voice satellite service for local voice assistants.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "yopass",
+      "name": "Yopass",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Client-side encrypted one-time secret sharing service.",
+      "dependencies": [
+        "redis"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "zerobyte",
+      "name": "Zerobyte",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Restic-based backup automation web UI.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "zerotierone",
+      "name": "ZeroTier One",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "ZeroTier overlay network agent and local controller.",
+      "dependencies": [],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "zigbee2mqtt",
+      "name": "Zigbee2MQTT",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Zigbee to MQTT bridge for smart-home devices.",
+      "dependencies": [
+        "mosquitto"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
+    },
+    {
+      "id": "zwave-js-ui",
+      "name": "Z-Wave JS UI",
+      "kind": "service",
+      "version": 1,
+      "backendVersion": 1,
+      "description": "Z-Wave JS web UI and MQTT integration.",
+      "dependencies": [
+        "mosquitto"
+      ],
+      "requiredRepositories": [
+        "ojuny-server-modules"
+      ]
     }
   ]
 }

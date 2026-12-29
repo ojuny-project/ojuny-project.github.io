@@ -36,6 +36,7 @@ npm run check          # Astro and TypeScript checks
 npm run og                # regenerate the OpenGraph image
 npm run wallpaper:preview # regenerate the wallpaper preview source
 npm run update:base16     # refresh the pinned base16 scheme data
+npm run update:catalogue  # refresh patches and server modules from the registry repositories
 ```
 
 ## Content
@@ -116,9 +117,10 @@ static CSS fallback is the same palette.
 
 ## Deployment
 
-The deploy workflow runs on every push to `main` and publishes `dist/` to
-GitHub Pages. In the repository settings, set **Pages > Build and deployment >
-Source** to **GitHub Actions**.
+The deploy workflow runs on manual dispatch and on a daily schedule, refreshes
+the patch and server-module catalogue from the registry repositories, and
+publishes `dist/` to GitHub Pages. In the repository settings, set **Pages >
+Build and deployment > Source** to **GitHub Actions**.
 
 The current deployment target is:
 
