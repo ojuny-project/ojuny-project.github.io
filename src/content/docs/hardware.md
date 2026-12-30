@@ -36,7 +36,7 @@ Both are untested here.
 
 The four unsupported rows are:
 
-| Vendor | Product pattern | Profile |
+| Vendor | Hardware pattern | Profile |
 | --- | --- | --- |
 | dell | `.*xps 13 9343.*` | `dell-xps-13-9343` |
 | dell | `.*xps 15 9550.*` | `dell-xps-15-9550` |

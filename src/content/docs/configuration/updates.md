@@ -9,7 +9,7 @@ sidebar:
 > **Unreleased.** Ojuny is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
 Updates are up to the user. Ojuny has no built-in auto-update. A patch could add
-auto-updating, but it is not core behavior. The templates ship an optional
+auto-updating. Core templates keep updates user-driven and ship an optional
 GitHub Actions workflow that updates `flake.lock` and opens a pull request; it
 is off by default and never rebuilds the system.
 

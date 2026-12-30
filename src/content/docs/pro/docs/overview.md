@@ -1,54 +1,52 @@
 ---
 title: Pro overview
-description: Draft scope for the workplace GNOME edition of Ojuny.
+description: The GNOME desktop layer for the Ojuny Pro template.
 sidebar:
   order: 1
 type: explanation
 audience: user
 appliesTo: ojuny-pro-template, ojuny-pro-desktop, ojuny-pro-installer
-source: ~/repos/pro/ojuny-pro-template/DRAFT.md
+source: ~/repos/pro/ojuny-pro-desktop/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Ojuny Pro is planned as the workplace edition of Ojuny. Its three repositories
-currently contain only a README, a license, a gitignore, and a draft scope
-document. Nothing is built: there is no flake, GNOME module, preset, installer,
-ISO, or test.
+Ojuny Pro is the workplace template. Its desktop layer is the implemented
+`ojuny-pro-desktop` flake: a GNOME session module that provides Ojuny Pro
+branding, three layout presets, reviewed GNOME extensions, and the Google Dark
+Stylix theme. The `ojuny-pro-template` and `ojuny-pro-installer` repositories are
+in progress and do not publish flake outputs or install media yet.
 
-## Draft scope
+## Repositories
 
-- **ojuny-pro-template**: a GNOME-only Ojuny template with GDM, three layout
-  presets, a reviewed extension allowlist, a readable security baseline, and
-  the same template contract and generated module paths as the core template.
-- **ojuny-pro-desktop**: a standalone GNOME desktop flake consumed by the
-  template, with layout presets, branding, security defaults, and an undecided
-  option namespace.
-- **ojuny-pro-installer**: a guided installer with attended online, offline,
-  discovery, and unattended media, reusing the terminal installer engine.
+- `ojuny-pro-desktop` is implemented. It exports a NixOS module, a Home Manager
+  module, preset metadata, the extension allowlist, wallpaper presets, and
+  runnable preset sessions.
+- `ojuny-pro-template` contains a design draft and has no flake yet.
+- `ojuny-pro-installer` contains a design draft and has no flake or ISO yet.
 
-## Security baseline in the draft
+## Desktop
 
-Nixpkgs stable targeting 26.11, trusted flake inputs, disk encryption offered at
-install, Secure Boot through the post-install path, firewall default deny, SSH
-off, no remote desktop listener, and one readable Security page. The draft
-leaves open whether Flatpak is allowed at all and whether the security page
-exposes a compliance report.
+- GNOME under GDM with Wayland enabled by default.
+- Three layout presets: `default`, `windows-like`, and `macos-like`, selected
+  with `desktop.ojuny.pro.preset`.
+- A reviewed extension allowlist for the preset extensions and their settings.
+- Stylix theming with the Google Dark base16 palette and recolored wallpaper
+  presets.
+- Screen locking, blanking, privacy defaults, and disabled remote-access
+  services.
 
-## Boundaries
+## Getting started
 
-Pro is individualized in the draft: no Fleet enrollment, no shared control
-plane, no tenant wiring, and no general-purpose MDM claim. Fleet deploys its own
-integrated endpoint template instead.
+Add `ojuny-pro-desktop` to a NixOS or Home Manager configuration, or run a
+preset session directly:
 
-## Open questions
-
-The desktop option namespace, whether the Windows-like and macOS-like presets
-need non-core extensions, the nested runner feasibility, whether presets are
-data or Nix, and who owns default applications are unresolved in the draft.
-
-## Next
+```sh
+nix run github:ojuny-project/ojuny-pro-desktop#default
+nix run github:ojuny-project/ojuny-pro-desktop#windows-like
+nix run github:ojuny-project/ojuny-pro-desktop#macos-like
+```
 
 Read [installation](/pro/docs/installation/),
 [configuration](/pro/docs/configuration/), and

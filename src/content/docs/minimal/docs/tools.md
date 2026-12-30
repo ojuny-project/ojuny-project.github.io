@@ -25,7 +25,8 @@ partitions and formats, prepares the home filesystem, generates hardware, runs
 
 ### Online and discovery media
 
-`ojuny-minimal-iso` and `ojuny-minimal-iso-discovery` are the two product ISOs.
+`ojuny-minimal-iso` and `ojuny-minimal-iso-discovery` are the two installer
+images.
 The discovery image uses `nix-cache-discovery` on the LAN.
 
 - [Installation](/minimal/docs/installation/)

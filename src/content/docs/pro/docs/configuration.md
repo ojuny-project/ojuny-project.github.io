@@ -1,53 +1,66 @@
 ---
 title: Pro configuration
-description: Draft settings pages and the open option questions.
+description: The desktop.ojuny.pro options shared by the NixOS and Home Manager modules.
 sidebar:
   order: 3
 type: reference
 audience: operator
 appliesTo: ojuny-pro-template, ojuny-pro-desktop
-source: ~/repos/pro/ojuny-pro-template/DRAFT.md
+source: ~/repos/pro/ojuny-pro-desktop/docs/options.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Nothing is implemented. The draft plans settings pages that follow the same
-`@menu` and `@option` annotation rules as the core template, but no Pro module
-or page file exists.
+The Pro desktop module exposes one shared option tree under `desktop.ojuny.pro.*`
+for both the NixOS and Home Manager modules. The complete option list and
+defaults are in `ojuny-pro-desktop/docs/options.md`.
 
-## Planned page areas
+## Top level
 
-- Users and shared user settings.
-- GNOME desktop, layout preset, displays, input, and appearance.
-- Browser, office, mail and calendar, VPN, and remote desktop.
-- Security baseline, firewall, disk encryption status, and update policy.
-- Networking, hardware report, boot, and recovery.
+- `desktop.ojuny.pro.enable` (bool, default `false`) enables the session.
+- `desktop.ojuny.pro.preset` selects `default`, `windows-like`, or `macos-like`.
 
-## Planned desktop options
+## Layout and keybindings
 
-The option namespace is undecided between `desktop.ojuny.pro.*` and
-`desktop.ojuny.gnome.*`. The draft intends one shared option surface for the
-NixOS and Home Manager modules covering:
+- `layout.dock.*` controls the dock: enable, position, and auto-hide.
+- `layout.panel.*` controls the dash-to-panel panel: enable, position,
+  application menu, and taskbar window list.
+- `layout.overview.hotCorner` controls the top-left hot corner.
+- `layout.workspaces.dynamic` switches between dynamic and fixed workspaces.
+- `keybindings.preset` overrides the keybinding preset independently of the
+  layout preset.
 
-- Layout preset selection.
-- Dock, panel, overview, and workspace behavior.
-- Keybinding presets.
-- GDM and login behavior.
-- Theme, accent color, wallpaper, fonts, and cursor.
-- Reviewed extension enablement and settings.
-- Default browser and default applications, whose ownership is an open question.
-- Lock screen, screen blanking, animation, and accessibility defaults.
+`null` values follow the selected layout preset. Explicit values override it.
 
-## Compatibility target
+## Display, theme, and wallpaper
 
-The template is planned to expose the same flake outputs, generated hardware,
-host, and user module paths, setup prompts, annotation rules, patch switch, and
-installer injection interface as the core template. The installer, settings GUI,
-CLI, and patch system should consume it without product-specific forks.
+- `gdm.enable` and `gdm.wayland` control GDM and its Wayland backend.
+- `theme.accentColor`, `theme.colorScheme`, fonts, cursor theme, and cursor size
+  control the GNOME appearance.
+- `wallpaper.preset` chooses one of `default`, `floyd`, `stripes`, `waves`,
+  `abstract`, `retro`, `logo`, or `city`.
+- `wallpaper.image` overrides the bundled wallpaper with a path.
+- `stylix.enable` enables the Stylix Google Dark defaults and recolors the
+  wallpaper with the active palette.
 
-## Not decided
+## Extensions and applications
 
-Whether the desktop layer or template owns default applications, whether
-presets ship as data or generated Nix, and whether a nested runner is feasible
-for GNOME remain open in the draft.
+- `extensions.enable` and `extensions.disable` add or remove reviewed extension
+  IDs from the preset.
+- `extensions.settings` sets per-extension dconf values keyed by allowlisted ID.
+- `defaultApps` installs desktop application packages for the session.
+- `defaultBrowser` installs a browser package for the session.
+
+## Screen and accessibility
+
+- `screenLock.enable` and `screenLock.delay` control automatic locking.
+- `screenBlank.delay` sets idle screen blanking in seconds.
+- `animations.enable` toggles GNOME animations.
+- `accessibility.largeText` enables large text.
+- `accessibility.alwaysShowScrollbars` always shows scrollbars.
+
+## Template settings pages
+
+`ojuny-pro-template` does not contain any settings pages or flake modules yet.
+Use the flake options above directly with `ojuny-pro-desktop`.

@@ -34,7 +34,7 @@ const properties = [
   <SectionHeading
     eyebrow="Ghost distribution"
     title="No company. No server. No single maintainer."
-    description="Ojuny is a ghost distribution: a metadistribution with no paid infrastructure, no permanent maintainer, and no privileged official repository. The template contract is the product."
+    description="Ojuny is a ghost distribution: a metadistribution with no paid infrastructure, no permanent maintainer, and no privileged official repository. Every template shares the same template contract."
   />
 
   <HomeCards items={properties} columns={2} />
@@ -64,7 +64,7 @@ const properties = [
 
     <div class="ojuny-ghost-layer">
       <span class="ojuny-ghost-layer-index">03</span>
-      <h3>Products</h3>
+      <h3>Templates</h3>
       <p>
         Base Ojuny, Pro, Console, Fleet, Minimal, Home Server, and
         Infrastructure. Each one is a template, not a new operating system.
@@ -77,8 +77,8 @@ const properties = [
     kernel, package repository, binary cache, or update channel of its own.
   </p>
 
-  <nav class="ojuny-ghost-products" aria-label="Ojuny products">
-    <span>Products built on the same contract</span>
+  <nav class="ojuny-ghost-templates" aria-label="Ojuny templates">
+    <span>Templates built on the same contract</span>
     <a href={base}>Ojuny</a>
     {VARIANTS.map((variant) => (
       <a href={`${base}${variant.slug}/`}>{variant.name}</a>

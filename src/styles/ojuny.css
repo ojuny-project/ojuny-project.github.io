@@ -58,6 +58,20 @@
   border-radius: 0.25rem;
 }
 
+.ojuny-header-nav a.ojuny-header-install {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--base0d);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--base0d) 16%, transparent);
+  color: var(--base07);
+}
+
+.ojuny-header-nav a.ojuny-header-install:hover,
+.ojuny-header-nav a.ojuny-header-install:focus-visible {
+  background: var(--base0d);
+  color: var(--base00);
+}
+
 @media (max-width: 30rem) {
   .ojuny-header-nav {
     gap: 0.5rem;

@@ -59,7 +59,7 @@ const paths = [
   <SectionHeading
     eyebrow="Ways in"
     title="Install the base desktop"
-    description="The base desktop is one product. The same template contract installs the eight products, each from its own repository and install media."
+    description="The base desktop is one template. The same template contract covers the eight template variants, each from its own repository and install media."
     action={{
       label: "Full installation guide",
       href: `${base}getting-started/installation/`,
@@ -84,8 +84,8 @@ const paths = [
     }
   </div>
 
-  <nav class="ojuny-ghost-products" aria-label="Product install paths" data-reveal>
-    <span>Product templates</span>
+  <nav class="ojuny-ghost-templates" aria-label="Template install paths" data-reveal>
+    <span>Templates</span>
     {VARIANTS.map((variant) => (
       <a href={`${base}${variant.slug}/`}>{variant.name}</a>
     ))}

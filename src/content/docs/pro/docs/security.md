@@ -1,54 +1,44 @@
 ---
 title: Pro security
-description: The draft security baseline, trusted inputs, and unresolved controls.
+description: Security defaults in the Pro desktop layer and the limits of the template.
 sidebar:
   order: 5
 type: reference
 audience: operator
-appliesTo: ojuny-pro-template, ojuny-pro-installer
-source: ~/repos/pro/ojuny-pro-template/DRAFT.md
+appliesTo: ojuny-pro-template, ojuny-pro-installer, ojuny-pro-desktop
+source: ~/repos/pro/ojuny-pro-desktop/docs/design.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-No security control in this page is implemented. The repository contains no
-code.
+## Implemented desktop defaults
 
-## Planned baseline
+The `ojuny-pro-desktop` module applies these defaults when the desktop module is
+enabled:
 
-- Nixpkgs stable by default, targeting the 26.11 release.
-- Flake inputs from trusted organizations; personal forks and arbitrary
-  third-party flakes are not allowed by default.
-- Disk encryption offered at install and recommended by the security page.
-- Secure Boot supported through the existing post-install path with the same
-  limits as the core template.
-- Firewall default deny, SSH off, and no remote desktop listener unless enabled.
-- One Security page for audit, update, and integrity settings.
-- Application sources limited to nixpkgs and an approved Flatpak remote, if
-  Flatpak is allowed at all.
+- Screen locking is enabled, with a configurable lock delay.
+- Screen blanking is enabled with a 300 second idle default.
+- Telemetry settings are disabled in the generated dconf configuration.
+- GNOME remote desktop, GNOME Online Accounts, GNOME User Share, and the GNOME
+  browser connector are disabled.
+- Extension installation is disabled. Only the reviewed allowlist in
+  `lib/extension-allowlist.nix` is available, resolved from the pinned nixpkgs
+  extension packages.
+- On NixOS, the enabled and disabled extension lists and the installation lock
+  are locked in the dconf profile.
 
-## Planned input and patch rules
+The allowlist contains `dash-to-panel`, `dash-to-dock`, `arcmenu`, and
+`just-perfection`. Preset runners and module evaluation are checked by the
+flake checks, including the allowlist pin check.
 
-The template draft plans a reviewed extension allowlist with pinned sources and
-a no-untrusted-input check. The patch switch follows the core template behavior.
-No Pro repository carries these checks yet.
+## Current template limit
 
-## Planned installer choices
+`ojuny-pro-template` has no flake yet, so the planned Pro template security
+baseline, installer choices, encryption flow, and Secure Boot flow are not
+available. The Pro desktop module does not define accounts, SSH, firewall rules,
+disk encryption, or boot settings. The template and installer draft documents
+remain the only source for those future controls.
 
-Encryption is recommended, not forced. Secure Boot enrollment is offered after
-install without automatic enrollment. The install summary lists firewall, SSH,
-remote desktop, and update policy. There is no telemetry or remote management
-connection.
-
-## Open questions
-
-Whether Flatpak is allowed or the application set is nixpkgs-only is unresolved
-in the draft. Whether the Security page exposes a compliance report or only
-configuration switches is also unresolved.
-
-## Project posture
-
-Ojuny itself is not a security-focused distribution and does not claim upstreams
-are secure by default. Patches are trusted code evaluated with full privileges.
-Pro's baseline is a draft plan, not a hardened product.
+Ojuny does not claim that upstream projects are secure by default. Patches are
+trusted code evaluated with full privileges.

@@ -1,52 +1,39 @@
 ---
 title: Obunny tools
-description: The Ojuny-specific tools included with Ojuny Obunny.
+description: Desktop helpers and flake outputs included with the Obunny desktop.
 sidebar:
   order: 7
 type: reference
 audience: user
 appliesTo: obunny-template, obunny-desktop
-source: ~/repos/obunny/obunny-desktop/README.md
+source: ~/repos/obunny/obunny-desktop/DESIGN.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Obunny is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Obunny keeps the template tools for the parent account and the family desktop for the child account. The child session does not include a terminal or a package manager.
+## Desktop helpers
 
-## Family desktop
+- `obunny-config` links the generated session configuration into the user
+  config directory. The NixOS module runs it as a user oneshot service.
+- `obunny-drawer` runs nwg-drawer with the allowlisted application data
+  directory.
+- `obunny-lock` starts the gtklock lock screen with the generated style.
+- `obunny-screenshot` starts slurp, grim, and satty for capture and annotation.
+- `obunny-clipboard` opens the clipboard history picker.
+- `obunny-osk` starts wvkbd with the generated palette colors.
+- `obunny-rotation` rotates outputs with iio-sensor-proxy and wlr-randr.
 
-### Obunny session
+## Flake outputs
 
-The child session with the app shelf, quiet bar, schedule handling, and friendly lock screen.
-
-- [Desktop](/obunny/docs/desktop/)
-- [Configuration](/obunny/docs/configuration/)
-- [Repository](https://github.com/ojuny-project/obunny-desktop)
-
-### Parent settings
-
-The parent settings pages for the shelf, schedule, session, and recovery. They follow the same `@menu` and `@option` comment rules as the rest of Ojuny.
-
-- [Configuration](/obunny/docs/configuration/)
-- [Repository](https://github.com/ojuny-project/obunny-desktop)
-
-## Template tools
-
-### Setup app
-
-`nix run .#setup` clones a fork, generates the machine modules, and offers a rebuild.
-
-- [Installation](/obunny/docs/installation/)
-- [Repository](https://github.com/ojuny-project/obunny-template)
-
-### Check app
-
-`nix run .#check` validates the template files, the required accounts, and the shelf declarations before an install.
-
-- [Requirements](/obunny/docs/requirements/)
-- [Troubleshooting](/obunny/docs/troubleshooting/)
+- `nixosModules.default` and `nixosModules.obunny-desktop`: the NixOS module.
+- `nixosModules.obunny-desktop-options`: the shared option module.
+- `nixosModules.obunny-desktop-base`: the module without Stylix for hosts that
+  import Stylix separately.
+- `packages.default` and `packages.obunny-desktop`: the `nix run` session runner.
 
 ## Not included
 
-Obunny does not include `nix-web-gui`, `nix-connect`, `ojuny-patches`, a terminal in the child session, or a remote monitoring service.
+The desktop layer does not include `nix-web-gui`, `nix-connect`,
+`ojuny-patches`, a terminal in the session, template setup apps, or an
+installer. `obunny-template` and `obunny-installer` contain README files only.

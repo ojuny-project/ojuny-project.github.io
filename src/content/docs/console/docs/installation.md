@@ -71,7 +71,7 @@ NixOS-only.
 
 ## Installer
 
-`ojuny-console-installer` is draft scope only. There are no ISO images, no raw
+`ojuny-console-installer` contains a design draft only. There are no ISO images, no raw
 disk image, and no first-boot flow. That repository currently contains only a
 README, a draft document, a license, and a gitignore.
 

@@ -1,6 +1,6 @@
 ---
 title: Fleet configuration
-description: The planned managed configuration model and open design choices.
+description: Current configuration state of the Fleet repositories.
 sidebar:
   order: 5
 type: reference
@@ -12,46 +12,21 @@ source: ~/repos/fleet/ojuny-fleet-controller/DRAFT.md
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Fleet is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Nothing in the Fleet configuration model is implemented.
+There are no Fleet configuration options, modules, or settings pages yet. The
+controller and manager repositories contain only README and DRAFT files.
 
-## Planned configuration shape
+## Intended scope
 
-The draft plans either one multi-system flake or one flake per endpoint, stored
-in Git and edited by the manager. That choice is an open question, not a
-supported option.
+The draft describes a Nix-file configuration model where users, groups,
+endpoints, servers, applications, policies, and templates are stored in Git and
+edited through the manager. Saves would show a diff before writing, and deploys
+would build from a recorded commit.
 
-Entities are users, groups, endpoints, servers, applications, policies, and
-templates. Each is a Nix file. Policies are Nix modules bound at user, group,
-device, or application level with explicit precedence. Endpoint configuration
-includes the NixOS system, hardware data, and device-bound policies. Server
-configuration uses the same model with a server-oriented default structure and
-container support.
+No option names, file paths, or commands are defined in code. Until the
+repositories publish a flake, there is no Fleet configuration to edit.
 
-## Planned editing rules
+## Related template
 
-- `@menu` and `@option` annotations drive pages and controls.
-- Options are declared at module top level. List, `lib.mkMerge`, `map`,
-  `forEach`, and `lib.optionalAttrs` shapes are not supported by the scanner.
-- Freeform values use descriptor sidecars.
-- Every page offers edit-raw-Nix.
-- Saves parse with `rnix`, format with `nixfmt`, write atomically, and commit.
-- A diff is shown before save and before deploy.
-- Conflicts are shown to a person rather than merged automatically.
-
-## Planned deployment
-
-A deploy builds the endpoint configuration, shows the result, and queues a push
-through the controller. deploy-rs serves an existing NixOS target; nixos-anywhere
-provisions a fresh machine from a prepared live ISO. Failed builds and
-deployments are recorded and the previous generation stays bootable.
-
-## Planned audit
-
-Every write, build, deployment, and login is recorded. Secrets never enter the
-Nix store, the managed repository, the browser, logs, or diffs.
-
-## Open questions
-
-The repository shape, policy evaluation location, conflict resolution, live
-statistics collection, remote SSH interface, and secrets backend remain open in
-the drafts.
+The [Cluster template](/cluster/) has a working flake, deployment definitions,
+and a web GUI for multi-node server management. Its options are documented on
+the [Cluster configuration](/cluster/docs/configuration/) page.

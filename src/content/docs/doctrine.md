@@ -30,11 +30,12 @@ templates after a while, and that is acceptable.
 
 Ojuny is also a metadistribution. It does not own the kernel, the package set,
 the binary cache, or the update channel. It owns the template contract and the
-product composition. The distribution underneath is NixOS. Remove the Ojuny
-template and the machine is still NixOS.
+template family. The distribution underneath is NixOS. Remove the Ojuny template
+and the machine is still NixOS.
 
-The products are the base desktop, Pro, Console, Fleet, Minimal, Home Server,
-and Infrastructure. Each one is a template, not a new operating system.
+The templates are the base desktop, Pro, Console, Fleet, Minimal, Home Server,
+Infrastructure, Obunny, and Cluster. Each one is a variant of the shared template
+shape.
 
 ## 1. Ghost distribution
 
@@ -49,13 +50,12 @@ wrong.
 
 ## 2. Template first
 
-The product is the flake and the template, not an Ojuny-owned image. The
-template defines the generated machine files, the settings annotations, the
-patch switch, and the installer interface. The base desktop and every product
-template follow the same behavioral contract.
+The template is the flake, the generated machine files, the settings
+annotations, the patch switch, and the installer interface. The base desktop
+and every template follow the same behavioral contract.
 
-A product is not a fork of NixOS. It is a composition of upstream projects
-behind one template shape.
+A template composes upstream projects behind one flake shape. The machine
+remains NixOS with an Ojuny configuration layer.
 
 ## 3. Generalized
 
@@ -70,17 +70,14 @@ made it.
 
 ## 4. The menu is the design surface
 
-The settings menu is the primary design surface where a product has a GUI. A
-setting a normal user would want is designed as a page and a control before the
-Nix is written.
+Where a template has a settings GUI, the menu is the primary settings surface.
+User-facing settings appear as pages and controls.
 
-Not every user-facing setting has a page. Some stay advanced, hidden, or
-unexposed, but everything a normal user would want as a setting is exposed.
-Normal options must never be able to break the system.
+Some settings stay advanced, hidden, or unexposed. Normal options must not be
+able to break the system.
 
-Headless products such as Fleet, Minimal, and Infrastructure expose the same
-options through their supported surfaces. A product without a GUI is still
-expected to have a readable option tree.
+Headless templates such as Minimal and Infrastructure expose the same options
+through their supported surfaces and keep a readable option tree.
 
 ## 5. One file per page, names carry ordering
 
@@ -122,8 +119,8 @@ tools. We configure and package upstream projects; we do not fork them, we do
 not pretend to have written them, and we do not grow a custom component to
 avoid reading their docs.
 
-Product-specific upstreams are allowed when the product requires them. The rule
-is still to use the upstream instead of a private replacement.
+Template-specific upstreams are allowed when a template requires them. Use the
+upstream project instead of a private replacement.
 
 ## 9. Agent-ready, not agent-run
 
@@ -188,18 +185,17 @@ does not claim to be 100 percent AI-free. It never ships AI-generated images,
 videos, animations, or audio.
 
 The optional agent patch is described in [Agentic Ojuny](/configuration/agentic/).
-The rule is not "trust the model"; it is "read the diff." For patches, security
-is the user's concern. Vibe-coded patches must be marked in the registry.
-Responsibility for an AI-assisted patch stays with the person who made it.
+Review the diff before accepting an AI-assisted change. For patches, security is
+the user's concern. AI-assisted patches must be marked in the registry, and
+responsibility stays with the person who made them.
 
 When Ojuny says "by SDG," it means by SDG, not by a model.
 
 ## Security
 
-Ojuny's upstreams are secure by default, and Ojuny does not mess that up. It is
-not a security-focused distribution and should not make bold security claims.
-Its promise is that it does not introduce new vulnerabilities through poor
-development choices.
+Ojuny keeps upstream security defaults intact and avoids introducing new
+vulnerabilities. Ojuny does not make bold security claims beyond secure defaults
+and rollback.
 
 Secure defaults include SSH server disabled, secure password requirements
 during install, a firewall enabled with no open ports, sandboxed builds,

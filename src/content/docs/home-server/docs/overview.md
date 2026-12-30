@@ -17,7 +17,7 @@ Ojuny Home Server is the headless server line. It has two implemented shapes and
 - `ojuny-home-server-template` is a forkable NixOS server flake with the full optional stack: backup, databases, media, Hydra, and service pages.
 - `ojuny-modular-server` is the newer base server. It keeps the panel, dashboard, manual, theme, DNS, Caddy, LDAP, nix-connect, and mounts, turns Docker on as the engine, and installs optional services as thin pages from server-modules repositories.
 - `ojuny-server-modules` is the canonical module registry and engine: metadata, page templates, backend factories, catalogue, and the `server-modules` CLI.
-- `ojuny-home-server-installer` is draft scope only. Nothing is built there.
+- `ojuny-home-server-installer` contains README and draft files only. No installer code exists yet.
 
 ## Base services
 

@@ -18,7 +18,7 @@ Ojuny Console is the living-room edition of Ojuny. It boots one account straight
 
 - `ojuny-console-template` is the implemented template: the account, console pages, Nix settings page, apps, casting, controllers, and theme.
 - `ojuny-console-desktop` is the implemented session layer: the `ojuny-console` session, dux greeter, optional Millennium theme, and shortcut reconciler.
-- `ojuny-console-installer` is draft scope only. It contains a README, a draft, and no installer code or media.
+- `ojuny-console-installer` contains README and draft files only, with no installer code or media.
 
 ## What it provides
 

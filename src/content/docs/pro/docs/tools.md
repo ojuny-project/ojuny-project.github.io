@@ -1,47 +1,40 @@
 ---
 title: Pro tools
-description: What the Pro draft expects from the shared Ojuny tools.
+description: Flake outputs and shared Ojuny tools for Ojuny Pro.
 sidebar:
   order: 8
 type: reference
 audience: user
 appliesTo: ojuny-pro-template, ojuny-pro-desktop, ojuny-pro-installer
-source: ~/repos/pro/ojuny-pro-template/DRAFT.md
+source: ~/repos/pro/ojuny-pro-desktop/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-No Pro-specific tool exists yet. The draft expects the shared Ojuny tooling to
-work with the Pro template once it is built.
+## Desktop flake outputs
 
-## Expected compatibility
+`ojuny-pro-desktop` exports:
 
-- The installer can install Pro through the generic template path and keeps its
-  own logic in the installer repositories.
-- The settings GUI reads Pro's `@menu` and `@option` pages once the template
-  declares them.
-- The CLI and lifecycle scripts consume the same generated module names as the
-  core template.
-- The patch switch follows the core template pattern; no Pro patch registry is
-  planned.
+- `packages.<system>.default`, `windows-like`, and `macos-like` for the nested
+  preset sessions.
+- `nixosModules.default`, the single NixOS module with
+  `desktop.ojuny.pro.preset`.
+- `homeManagerModules.default` and `homeModules.default`, the shared Home
+  Manager module.
+- `layoutPresets`, `extensionAllowlist`, and `wallpaperPresets` data used by the
+  template.
+- `apps.ci` and `checks.<system>` for preset, module, security, and headless
+  session checks.
 
-## Planned installer media
+## Shared tools
 
-Attended online, attended offline, attended discovery, and unattended images are
-planned in `ojuny-pro-installer`. The draft says the terminal installer engine
-is reused, so no separate installer binary or settings client is planned.
+The shared Ojuny tools such as `nix-settings-gui`, `ojuny`, and `ojuny-patches`
+are not wired into the Pro template because `ojuny-pro-template` has no flake
+yet. No Pro patch registry exists.
 
-## Shared Ojuny tools
+## Template and installer
 
-The desktop tools (`nix-settings-gui`, `nix-regedit`, `nix-shell-gui`,
-`simple-nix-update-gui`, `nix-cleaner`, `nix-cache-discovery`) and command-line
-tools (`ojuny`, `ojuny-patches`) exist in the shared repositories. Pro has not
-wired or packaged any of them yet.
-
-## Not planned in the draft
-
-- No Fleet enrollment or central management agent.
-- No custom Pro package repository.
-- No remote desktop listener by default.
-- No gaming or emulation stack.
+`ojuny-pro-template` provides no setup, check, or preparation apps yet.
+`ojuny-pro-installer` provides no ISO outputs or install commands yet. Both
+repositories currently contain only README and DRAFT files.

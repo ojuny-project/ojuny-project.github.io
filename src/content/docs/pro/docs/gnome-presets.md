@@ -1,48 +1,66 @@
 ---
 title: Pro GNOME presets
-description: The three planned layout presets and the remaining open questions.
+description: The default, Windows-like, and macOS-like Pro layout presets.
 sidebar:
   order: 4
 type: explanation
 audience: user
-appliesTo: ojuny-pro-desktop, ojuny-pro-template
-source: ~/repos/pro/ojuny-pro-desktop/DRAFT.md
+appliesTo: ojuny-pro-template, ojuny-pro-desktop
+source: ~/repos/pro/ojuny-pro-desktop/docs/presets.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The three layout presets are draft scope only. No preset files, dconf values, or
-tests exist yet.
+All three presets use nine workspaces with `<Super>1` through `<Super>9`
+switching workspaces. Select a preset with `desktop.ojuny.pro.preset`, then
+rebuild.
 
-## Planned presets
+## default
 
-- **Default**: stock GNOME behavior with Ojuny branding and defaults.
-- **Windows-like**: bottom panel, application menu, and a taskbar-style window
-  list.
-- **macOS-like**: top status bar, bottom dock, and a global menu if the
-  extension set supports it.
+Stock GNOME layout with Ojuny Pro branding and Google Dark defaults.
 
-A preset is intended to be a complete, versioned set of GNOME settings and
-extension configuration. Presets must not change the application set, security
-baseline, or account model.
+- No preset extensions.
+- Hot corner enabled; dynamic workspaces off.
+- Keybindings use `<Super>Tab` for application switching, `<Alt>Tab` for
+  windows, `<Alt>F4` to close, `<Super>Up` and `<Super>Down` to maximize and
+  unmaximize, and `<Super>` for overview.
 
-## Planned behavior
+## windows-like
 
-The draft intends presets to be selectable at install and changeable later from
-the settings GUI. The installer draft treats whether presets are fixed at
-install as an open question, so that behavior is not settled.
+Bottom panel with a Windows-style Start menu and taskbar window list.
 
-## Planned tests
+- Extensions: `dash-to-panel` and `arcmenu`.
+- Hot corner off; fixed workspaces.
+- ArcMenu opens a Windows-style launcher with pinned and frequent apps, an
+  update notifier, and the Start button on the left.
+- Keybindings cover window switching, `<Super>d` for show desktop, tiling with
+  `<Super>Left` and `<Super>Right`, and `<Super>Tab` for overview.
 
-The desktop draft lists planned tests for evaluation of both modules, valid
-dconf values for each preset, a headless GNOME session, an extension allowlist
-with no unpinned source, and a rebuild that changes the session without a new
-account. None of these tests exists yet.
+## macos-like
 
-## Open questions
+Top status bar with Activities hidden, a fixed bottom dock, and a Spotlight-style
+runner.
 
-Whether the Windows-like and macOS-like layouts need extensions outside the
-GNOME core set, whether a preset is an extension set, a shell theme, or both,
-whether presets are shipped as data files or generated from Nix, and whether
-the nested runner is feasible for GNOME are unresolved.
+- Extensions: `dash-to-dock`, `arcmenu`, and `just-perfection`.
+- Hot corner off; fixed workspaces.
+- ArcMenu opens as a standalone runner on `<Super>space` with list results.
+- Just Perfection hides Activities and moves the clock to the right.
+- Keybindings include `<Super>Tab` for applications, `<Alt>Tab` for windows,
+  `<Super>grave` for window groups, `<Super>w` to close, `<Super>m` to minimize,
+  `<Ctrl><Super>Left` and `<Ctrl><Super>Right` for workspaces, and `<Super>` for
+  overview.
+
+## Changing a preset
+
+Run the preset without installing it:
+
+```sh
+nix run github:ojuny-project/ojuny-pro-desktop#windows-like
+nix run github:ojuny-project/ojuny-pro-desktop#macos-like
+```
+
+With the NixOS or Home Manager module, set `desktop.ojuny.pro.preset` and
+rebuild. Presets change layout, keybindings, and the reviewed extension set.
+They do not change accounts, the application list, or the installed security
+services.

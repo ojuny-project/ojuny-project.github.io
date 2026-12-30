@@ -21,6 +21,7 @@ const PAGES = [
   "/cluster/",
   "/catalogue/",
   "/patch-creator/",
+  "/install/",
 ];
 const VIEWPORTS = [
   { width: 1440, height: 1000 },
@@ -334,6 +335,282 @@ test("page grids and catalogue panels stay aligned", { timeout: 180000 }, async 
       [],
       `${failures.length} layout alignment issue(s) found across ${PAGES.length} pages`,
     );
+  } finally {
+    browser.kill("SIGKILL");
+    server.close();
+    rmSync(profileDir, { recursive: true, force: true });
+  }
+});
+
+test("install walkthrough follows the choose-your-own-adventure flow", { timeout: 120000 }, async () => {
+  if (
+    process.env.LAYOUT_SKIP_BUILD !== "1" &&
+    !existsSync(path.join(DIST, "install", "index.html"))
+  ) {
+    execFileSync("npm", ["run", "build"], { cwd: ROOT, stdio: "inherit" });
+  }
+
+  const chrome = chromiumBinary();
+  assert.ok(chrome, "Chromium is required for layout checks (set CHROMIUM_BIN or install chromium)");
+
+  const { server, port } = await startStaticServer();
+  const profileDir = mkdtempSync(path.join(tmpdir(), "ojuny-install-walkthrough-"));
+  const browser = spawn(
+    chrome,
+    [
+      "--headless=new",
+      "--no-sandbox",
+      "--disable-gpu",
+      "--disable-dev-shm-usage",
+      "--hide-scrollbars",
+      `--user-data-dir=${profileDir}`,
+      "--remote-debugging-port=0",
+      "about:blank",
+    ],
+    { stdio: ["ignore", "ignore", "pipe"] },
+  );
+
+  try {
+    const { port: devtoolsPort } = await waitForDevtools(profileDir);
+    const targets = await (
+      await fetch(`http://127.0.0.1:${devtoolsPort}/json/list`)
+    ).json();
+    const pageTarget =
+      targets.find((target) => target.type === "page") ??
+      targets.find((target) => target.type === "other");
+    assert.ok(pageTarget?.webSocketDebuggerUrl, "Could not find a page target in Chromium");
+
+    const cdp = await createCdpClient(pageTarget.webSocketDebuggerUrl);
+    await cdp.send("Page.enable");
+    await cdp.send("Runtime.enable");
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 1440,
+      height: 1000,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    const loaded = new Promise((resolve) => cdp.on("Page.loadEventFired", resolve));
+    await cdp.send("Page.navigate", { url: `http://127.0.0.1:${port}/install/` });
+    await loaded;
+
+    const result = await cdp.send("Runtime.evaluate", {
+      expression: `(async () => {
+        const wait = async (fn, timeout = 5000) => {
+          const start = Date.now();
+          while (Date.now() - start < timeout) {
+            const value = fn();
+            if (value) return value;
+            await new Promise((resolve) => setTimeout(resolve, 25));
+          }
+          return null;
+        };
+        const click = (selector) => {
+          const element = document.querySelector(selector);
+          if (!element) throw new Error('Missing element: ' + selector);
+          element.click();
+          return element;
+        };
+        const text = (selector) => document.querySelector(selector)?.textContent ?? '';
+        await wait(() => document.querySelector('.ojuny-iw-welcome'));
+        const initialLevel = document.querySelector('[data-iw-level].is-active')?.dataset.iwLevel ?? '';
+        const initialHint = text('[data-iw-level-hint]');
+        click('[data-action="iw-start"]');
+        await wait(() => document.querySelectorAll('[data-action="select-template"]').length === 12);
+        const templateCount = document.querySelectorAll('[data-action="select-template"]').length;
+        const unfinishedCount = document.querySelectorAll('[data-action="select-template"].is-unfinished').length;
+        const consoleUnfinished = document.querySelector('[data-action="select-template"][data-id="console"]')?.classList.contains('is-unfinished') ?? true;
+        const proUnfinished = document.querySelector('[data-action="select-template"][data-id="pro"]')?.classList.contains('is-unfinished') ?? false;
+        click('[data-action="select-template"][data-id="console"]');
+        click('[data-action="continue-template"]');
+        await wait(() => document.querySelectorAll('[data-action="select-method"]').length === 4);
+        const methodCount = document.querySelectorAll('[data-action="select-method"]').length;
+        const liveimgDisabled = document.querySelector('[data-action="select-method"][data-id="liveimg"]')?.disabled ?? false;
+        const liveimgText = text('[data-action="select-method"][data-id="liveimg"]');
+        click('[data-action="select-method"][data-id="attended"]');
+        click('[data-action="continue-method"]');
+        await wait(() => document.querySelector('[data-action="continue-iso"]'));
+        const isoIntro = text('.ojuny-iw-screen-lead');
+        const defaultInstaller = document.querySelector('[data-action="select-installer"].is-selected')?.dataset.id ?? '';
+        const plannedNote = text('.ojuny-iw-callout-muted');
+        const consoleVariantCount = document.querySelectorAll('[data-action="select-variant"]').length;
+        const variantIconCount = document.querySelectorAll('.ojuny-iw-variant-card .ojuny-iw-overlay-svg').length;
+        const discoveryVariantText = document.querySelector('[data-action="select-variant"][data-id="discovery"]')?.textContent ?? '';
+        const normalVariantText = document.querySelector('[data-action="select-variant"][data-id="normal"]')?.textContent ?? '';
+        click('[data-action="select-variant"][data-id="discovery"]');
+        const isoOverlayLabel = document.querySelector('.ojuny-iw-iso-aside .ojuny-iw-graphic-overlay')?.getAttribute('aria-label') ?? '';
+        click('[data-action="continue-iso"]');
+        await wait(() => document.querySelector('[data-step-id="prepare"]'));
+        const stepCountText = text('.ojuny-iw-step-page .ojuny-iw-kicker');
+        const firstStepTitle = text('[data-step-id="prepare"] h2');
+        const firstShotMarker = text('[data-step-id="prepare"] .ojuny-iw-shot-marker');
+        const prepOverlayLabel = document.querySelector('[data-step-id="prepare"] .ojuny-iw-graphic-overlay')?.getAttribute('aria-label') ?? '';
+        const prepOptionCount = document.querySelectorAll('[data-step-id="prepare"] .ojuny-iw-option').length;
+        const prepOptionLink = document.querySelector('[data-step-id="prepare"] .ojuny-iw-option[data-option="appimage"] .ojuny-iw-option-link')?.getAttribute('href') ?? '';
+        const prepMediaWarning = text('[data-step-id="prepare"] .ojuny-iw-step-warning');
+        const prepMediaCommands = Array.from(document.querySelectorAll('[data-step-id="prepare"] .ojuny-iw-command code')).map((node) => node.textContent);
+        const mediaModeText = text('[data-step-id="prepare"] .ojuny-iw-callout-media');
+        click('[data-action="mode"][data-mode="direct"]');
+        await wait(() => text('[data-step-id="prepare"] .ojuny-iw-callout-direct').length > 0);
+        const prepDirectCommands = Array.from(document.querySelectorAll('[data-step-id="prepare"] .ojuny-iw-command code')).map((node) => node.textContent);
+        const prepDirectWarning = text('[data-step-id="prepare"] .ojuny-iw-step-warning');
+        click('[data-action="mode"][data-mode="media"]');
+        await wait(() => text('[data-step-id="prepare"] .ojuny-iw-callout-media').length > 0);
+        const prepNeedsText = text('[data-step-id="prepare"] .ojuny-iw-prep-needs');
+        click('[data-action="next-step"]');
+        await wait(() => document.querySelector('[data-step-id="build"]'));
+        const secondStepTitle = text('[data-step-id="build"] h2');
+        const directHiddenBeforeToggle = document.querySelector('[data-step-id="build"] .ojuny-iw-commands') === null;
+        click('[data-action="mode"][data-mode="direct"]');
+        await wait(() => document.querySelector('[data-step-id="build"] .ojuny-iw-command'));
+        const directCommand = text('[data-step-id="build"] .ojuny-iw-command code');
+        click('[data-iw-level="high"]');
+        await wait(() => document.querySelector('[data-iw-level="high"]').classList.contains('is-active'));
+        const highHint = text('[data-iw-level-hint]');
+        const storedLevel = window.localStorage.getItem('ojuny.install.level.v1');
+        const highBody = text('[data-step-id="build"] .ojuny-iw-step-copy');
+        click('[data-iw-level="low"]');
+        await wait(() => document.querySelector('[data-iw-level="low"]').classList.contains('is-active'));
+        const lowBody = text('[data-step-id="build"] .ojuny-iw-step-copy');
+        click('[data-action="back-step"]');
+        await wait(() => document.querySelector('[data-step-id="prepare"]'));
+        click('[data-action="back-step"]');
+        await wait(() => document.querySelector('[data-action="continue-iso"]'));
+        const backToIso = Boolean(document.querySelector('[data-action="continue-iso"]'));
+        click('[data-action="back"]');
+        await wait(() => document.querySelector('[data-action="continue-method"]'));
+        click('[data-action="back"]');
+        await wait(() => document.querySelector('[data-action="select-template"]'));
+        click('[data-action="select-template"][data-id="mainline"]');
+        click('[data-action="continue-template"]');
+        await wait(() => document.querySelector('[data-action="select-method"]'));
+        click('[data-action="select-method"][data-id="attended"]');
+        click('[data-action="continue-method"]');
+        await wait(() => document.querySelector('[data-action="continue-iso"]'));
+        const mainlineInstaller = document.querySelector('[data-action="select-installer"].is-selected')?.dataset.id ?? '';
+        const mainlineVariants = document.querySelectorAll('[data-action="select-variant"]').length;
+        click('[data-action="continue-iso"]');
+        await wait(() => document.querySelector('[data-step-id="prepare"]'));
+        for (let index = 0; index < 14; index += 1) {
+          const next = document.querySelector('[data-action="next-step"]');
+          if (!next) break;
+          next.click();
+          await new Promise((resolve) => setTimeout(resolve, 20));
+          if (document.querySelector('[data-post-id="post-login"]')) break;
+        }
+        await wait(() => document.querySelector('[data-post-id="post-login"]'));
+        const firstPostTitle = text('[data-post-id="post-login"] h2');
+        const postShot = text('[data-post-id="post-login"] .ojuny-iw-shot-marker');
+        click('[data-action="next-post"]');
+        await wait(() => document.querySelector('[data-post-id="post-git"]'));
+        const gitCommands = text('[data-post-id="post-git"] .ojuny-iw-commands');
+        click('[data-iw-guide]');
+        await wait(() => document.querySelector('.ojuny-iw-welcome'));
+        const resumeLabel = text('[data-action="iw-start"]');
+        click('[data-action="iw-start"]');
+        await wait(() => document.querySelector('[data-post-id="post-git"]'));
+        return {
+          initialLevel,
+          initialHint,
+          stepCountText,
+          templateCount,
+          unfinishedCount,
+          consoleUnfinished,
+          proUnfinished,
+          methodCount,
+          liveimgDisabled,
+          liveimgText,
+          isoIntro,
+          defaultInstaller,
+          plannedNote,
+          consoleVariantCount,
+          variantIconCount,
+          discoveryVariantText,
+          normalVariantText,
+          isoOverlayLabel,
+          firstStepTitle,
+          firstShotMarker,
+          prepOverlayLabel,
+          prepOptionCount,
+          prepOptionLink,
+          prepMediaWarning,
+          prepMediaCommands,
+          prepDirectCommands,
+          prepDirectWarning,
+          prepNeedsText,
+          secondStepTitle,
+          mediaModeText,
+          directHiddenBeforeToggle,
+          directCommand,
+          highHint,
+          storedLevel,
+          highBody,
+          lowBody,
+          backToIso,
+          mainlineInstaller,
+          mainlineVariants,
+          firstPostTitle,
+          postShot,
+          gitCommands,
+          resumeLabel,
+        };
+      })()`,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (result.exceptionDetails) {
+      throw new Error(
+        result.exceptionDetails.exception?.description ??
+          result.exceptionDetails.text ??
+          "Install walkthrough evaluation failed",
+      );
+    }
+    const value = result.result?.value ?? {};
+    assert.equal(value.initialLevel, "low");
+    assert.match(String(value.initialHint), /Plain language/);
+    assert.match(String(value.stepCountText), /Step 1 of 11/);
+    assert.equal(value.templateCount, 12);
+    assert.equal(value.unfinishedCount, 4);
+    assert.equal(value.consoleUnfinished, false);
+    assert.equal(value.proUnfinished, true);
+    assert.equal(value.methodCount, 4);
+    assert.equal(value.liveimgDisabled, false);
+    assert.match(String(value.liveimgText), /live image|liveIMG/i);
+    assert.match(String(value.isoIntro), /Minimal terminal installer/);
+    assert.equal(value.defaultInstaller, "ojuny-minimal-installer");
+    assert.match(String(value.plannedNote), /Console installer is planned/);
+    assert.equal(value.consoleVariantCount, 2);
+    assert.equal(value.variantIconCount, 2);
+    assert.match(String(value.discoveryVariantText), /nix-cache-discovery/);
+    assert.match(String(value.discoveryVariantText), /Use it only when/);
+    assert.doesNotMatch(String(value.normalVariantText), /smallest/);
+    assert.match(String(value.isoOverlayLabel), /Discovery ISO/);
+    assert.match(String(value.firstStepTitle), /Prepare your tools/);
+    assert.match(String(value.firstShotMarker), /<PLACEHOLDER FOR SCREENSHOT: /);
+    assert.match(String(value.prepOverlayLabel), /Discovery ISO/);
+    assert.equal(value.prepOptionCount, 2);
+    assert.match(String(value.prepOptionLink), /\/downloads\/$/);
+    assert.match(String(value.prepMediaWarning), /Choose only one option/);
+    assert.doesNotMatch(String(value.prepMediaWarning), /first command/);
+    assert.ok((value.prepMediaCommands ?? []).some((item) => item.includes("ojuny-media-creator-*.AppImage")));
+    assert.ok((value.prepMediaCommands ?? []).some((item) => item === "nix run github:ojuny-project/ojuny-media-creator"));
+    assert.ok((value.prepDirectCommands ?? []).includes("nix --version"));
+    assert.ok((value.prepDirectCommands ?? []).some((item) => item.includes("experimental-features = nix-command flakes")));
+    assert.match(String(value.prepDirectWarning), /version check fails/);
+    assert.match(String(value.prepNeedsText), /What you need/i);
+    assert.match(String(value.secondStepTitle), /Build the terminal installer image/);
+    assert.match(String(value.mediaModeText), /Media Creator/);
+    assert.equal(value.directHiddenBeforeToggle, true);
+    assert.match(String(value.directCommand), /ojuny-minimal-installer#packages\.x86_64-linux\.ojuny-minimal-iso-discovery/);
+    assert.match(String(value.highHint), /Full sentences/);
+    assert.equal(value.storedLevel, "high");
+    assert.ok(String(value.lowBody).length > String(value.highBody).length);
+    assert.equal(value.backToIso, true);
+    assert.equal(value.mainlineInstaller, "ojuny-installer");
+    assert.equal(value.mainlineVariants, 3);
+    assert.match(String(value.firstPostTitle), /Log in, connect/);
+    assert.match(String(value.postShot), /<PLACEHOLDER FOR SCREENSHOT: /);
+    assert.match(String(value.gitCommands), /git commit -m/);
+    assert.match(String(value.resumeLabel), /Resume where you left off/);
   } finally {
     browser.kill("SIGKILL");
     server.close();

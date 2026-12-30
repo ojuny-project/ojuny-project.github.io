@@ -1,6 +1,6 @@
 ---
 title: ojuny CLI
-description: Quickstart for the ojuny command and where to read the reference.
+description: Command surface, settings integration, output, and limits for ojuny.
 sidebar:
   order: 1
 ---
@@ -8,56 +8,94 @@ sidebar:
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-:::caution
-Ojuny is pre-release. The CLI is incomplete: parts of its designed surface are
-not implemented, and commands may be missing or change. Do not treat a command
-as stable because it appears on this page.
-:::
+`ojuny` wraps the system tools that own a feature: network, Wi-Fi, Bluetooth,
+VPN, audio, media, display, storage, services, Secure Boot, Nix, shell, and
+diagnostics. It does not store configuration or edit Nix files. Persistent
+changes go through `ojuny settings` or the Nix files.
 
-`ojuny` wraps the tools that already own a feature. It does not store
-configuration and does not edit Nix files. Most commands change the running
-session only; a rebuild or a reload may discard the change.
-
-## Quickstart
+## Install
 
 ```sh
-ojuny doctor
-ojuny network status
-ojuny workspace view 2
-ojuny layout set dwindle
-ojuny settings open displays
+nix profile install github:ojuny-project/ojuny-cli#ojuny-cli
+```
+
+The package installs `ojuny`, its manual page, and bash, zsh, and fish
+completions.
+
+## Usage
+
+```sh
+ojuny status
+ojuny wifi list
+ojuny vpn up work
+ojuny settings displays
+ojuny build nixpkgs#hello
+ojuny rebuild
+```
+
+Every command accepts `--help` and `--json`. A bare category runs its default
+command, such as `ojuny vpn` for status and `ojuny keybinds` for the keybind
+viewer. `ojuny settings <page>` opens that page in `nix-settings-gui`;
+`ojuny raw-settings <page>` opens the matching module in `$VISUAL`, `$EDITOR`,
+or `nano`. `ojuny raw-settings --list` prints the page and file table.
+
+## Flake and rebuild
+
+```sh
+ojuny rebuild
+ojuny rebuild boot
 ojuny flake validate
-```
-
-`ojuny doctor` is read-only. It prints the resolved flake and host, the DMS config directory, the backend commands it expects, and the patch state.
-
-The usage line is:
-
-```text
-ojuny [options] <category> <command> [arguments]
-```
-
-`--dry-run` is accepted for commands that support it and prints the actions
-instead of changing state. `--flake <path>` and `--host <name>` select the flake
-and host. `ojuny help <category>` lists the commands in a category.
-
-## Flake commands
-
-```sh
 ojuny flake update <input>
-ojuny flake validate
-ojuny flake build
-ojuny flake activate-boot
-ojuny flake activate-now
+ojuny flake activate
+ojuny flake rollback
 ```
 
-Use `activate-boot` for large updates. It makes the new generation the default
-on the next boot and leaves the running system untouched.
+The flake path resolves from `--flake`, `OJUNY_FLAKE`, the nix-settings-gui
+configuration, then the current git root. Rebuild options follow
+`nixos-rebuild` modes: `switch` is the default, `boot` makes the generation the
+default for the next boot, and `rollback` activates a previous generation.
+`ojuny rebuild` does not reload the desktop; nix-settings-gui owns reload and
+splash behavior when it starts the rebuild.
 
-## Read more
+`ojuny flake activate`, `ojuny flake gc`, `ojuny flake rollback`, and
+`ojuny secureboot` mutations need root. The CLI prints a `sudo` hint.
 
-- [CLI usage in the manual](/ojuny-manual/usage/cli/)
-- `man ojuny`
+## Services and logs
+
+`ojuny service` and `ojuny logs` use `systemctl --user` and `journalctl --user`
+unless run as root. To control a system service, run with `sudo`. Power and
+session commands use `systemctl` and `loginctl`, so polkit may ask for
+authentication.
+
+## Output and diagnostics
+
+- Human output uses aligned tables and color on a TTY. `NO_COLOR` and
+  `CLICOLOR=0` disable color.
+- `--json` prints one document with a stable envelope. `--quiet` prints only the
+  primary value. `--verbose` prints the resolved backend command.
+- `--dry-run` prints the command without running it.
+- Exit codes: `0` success, `2` usage, `3` missing dependency, `4` backend
+  failure, `5` validation failure, `6` conflict.
+- `ojuny status --json` uses schema 2 with `data.network`, `data.audio`, and
+  `data.shell` objects.
+- `ojuny print-system-details` prints a support bundle with flake, host, kernel,
+  session, backend versions, patch state, failed units, and recent journals.
+- `ojuny debug on|off|status|tail|clear` controls debug logging.
+- `ojuny ipc` exposes a Unix socket at `$XDG_RUNTIME_DIR/ojuny/ipc.sock` with
+  `call`, `watch`, and `serve` subcommands.
+
+## Limits
+
+- `ojuny` wraps existing tools and does not implement network, audio, Bluetooth,
+  or display stacks.
+- Desktop commands that use the shell session exit with code 3 when run outside
+  a running Dux Modular Shell session.
+- `ojuny` does not manage Flatpak, Docker, containers, or virtualization. Those
+  belong to optional patches.
+- Command sets and flags can change before release.
+
+## Reference
+
 - [ojuny-cli repository](https://github.com/ojuny-project/ojuny-cli)
-- [Project status](/status/)
+- `man ojuny`
 - [ojuny-patches CLI](/cli/ojuny-patches/)

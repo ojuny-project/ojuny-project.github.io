@@ -1,48 +1,67 @@
 ---
 title: Cluster overview
-description: The multi-node server line and how it relates to Fleet.
+description: The Ojuny Cluster flake, roles, components, and web GUI.
 sidebar:
   order: 1
 type: explanation
 audience: user
 appliesTo: ojuny-cluster
-source: ~/repos/fleet/ojuny-cluster/README.md
+source: ~/repos/fleet/ojuny-cluster/docs/00-flake-contract.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Cluster is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Ojuny Cluster is the multi-node server product. It declares a small workplace cluster in one flake: a controller node, builder nodes, and service nodes, with shared networking, storage, and a single rollout path.
+Ojuny Cluster is a multi-node server template. One flake declares the nodes,
+their roles, and their services, shares, and users. A master node can serve the
+cluster web GUI, run Docker Swarm, replicate the flake repository, and deploy
+the other nodes with deploy-rs.
 
-It sits next to Ojuny Fleet. Fleet manages a set of endpoint machines from a controller; Cluster keeps a set of server nodes in step under one declaration. Both use Nix files as the source of truth and both keep the deployment queue local.
+## Repositories and layout
 
-## Node roles
+The `ojuny-cluster` flake uses flake-parts and import-tree over `modules/`,
+`nodes/`, `users/`, `services/`, and `shares/`. A node lives under
+`nodes/<hostname>/` with `host.nix`, `hardware.nix`, `base-imports.nix`, and
+`imports.nix`.
 
-- **Controller**: holds the cluster declaration, the rollout queue, internal DNS, and the control services.
-- **Builder**: joins the cluster cache and runs Nix builds or CI jobs for the other nodes.
-- **Service**: runs the declared workloads, shares, and web services.
+Flake outputs are `nixosConfigurations.<node>`, `nixosModules.default`,
+`nixosModules.master`, `nixosModules.node`, `deploy.nodes`, `apps`, and
+`checks`.
 
-## What one flake contains
+## Roles
 
-- The list of nodes and their roles.
-- Shared network names, addresses, and the proxy configuration.
-- Shared storage exports and backup targets.
-- The cluster cache and builder wiring.
-- The rollout order and health check endpoints.
+- **Master**: Docker Swarm manager, replicated flake repository, optional
+  cluster web GUI, optional WireGuard entry, DNS, and reverse proxy.
+- **Node**: Docker Swarm worker and cluster services, with the same base server
+  modules as a master.
 
-## Relationship to the rest of Ojuny
+The default node is a `node`. Set `ojuny.cluster.role = "master"` or import
+`nixosModules.master`.
 
-- Every node is a normal Ojuny NixOS system with generated hardware data.
-- `ojuny-cluster` follows the Ojuny template shape, so the standard installer and setup paths work.
-- The controller can reuse the Fleet controller's shared services where both are present, but Cluster does not require Fleet and Fleet does not require Cluster.
+## Components
 
-## Limits
+A node lists component module names in `nodes/<host>/imports.nix`. Components
+are NixOS modules, Docker services, user modules, or share modules:
 
-- No high-availability control plane and no automatic quorum.
-- No Kubernetes compatibility layer.
-- One cluster per repository in the first scope.
+- `services/<name>.nix` declares a service and its NixOS module or Docker
+  image, ports, environment, and volumes.
+- `users/<name>.nix` declares a user module.
+- `shares/<name>.nix` declares a share and its NixOS module.
 
-## Next
+Docker services assigned to one node run as local containers. Docker services
+assigned to multiple nodes become one Swarm service deployed from the leader
+master with replicas and placement labels.
 
-Read [installation](/cluster/docs/installation/), then
-[configuration](/cluster/docs/configuration/) and [operations](/cluster/docs/operations/).
+## Cluster features
+
+- Docker Swarm master initialization and worker join.
+- WireGuard overlay interface `ojuny-cluster`.
+- SOPS secret wiring for cluster secrets.
+- Flake repository replication from the leader master to follower masters.
+- deploy-rs node definitions with magic rollback and automatic rollback.
+- A bespoke browser GUI for editing the cluster flake on a writable working
+  tree or as a service on a master.
+
+The flake also follows the Ojuny template contract, so the standard setup and
+preparation apps work on it. Read [installation](/cluster/docs/installation/)
+and [configuration](/cluster/docs/configuration/).

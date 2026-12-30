@@ -24,7 +24,7 @@ source: ~/repos/homeserver/ojuny-home-server-template/docs/troubleshooting.md
 1. Check that the service page has the service enabled and that the last
    rebuild succeeded.
 2. On the modular server, confirm the source repository is enabled and locked
-   and the module page exists under `modules/server/`.
+   and the module page exists under `modules/00-modules/`.
 3. Check the service unit and its journal on the host.
 4. Check DNS and the Caddy virtual host if the service is reached by name.
 

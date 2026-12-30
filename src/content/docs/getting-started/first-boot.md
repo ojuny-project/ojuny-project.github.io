@@ -23,12 +23,12 @@ ojuny network status
 ```
 
 The annotation-driven settings menu is the primary place to change user-facing
-options. Open it from the application menu. `ojuny settings open <page>` opens a
-Dux Modular Shell runtime page instead:
+options. Open it from the application menu. `ojuny settings <page>` opens that page in
+the settings menu:
 
 ```sh
-ojuny settings open displays
-ojuny settings open network
+ojuny settings displays
+ojuny settings network
 ```
 
 Normal options should never break the system. Advanced options live in a

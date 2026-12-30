@@ -36,22 +36,23 @@ their pages. Media rescan is on by default in the template.
 
 ## Server modules
 
-The modular server installs optional services from module repositories. The
-canonical `ojuny-server-modules` catalogue contains:
+The modular server installs optional services from locked `ojuny-server-modules`
+flake inputs. The canonical catalogue grows with the registry; browse the live
+[Catalogue](/catalogue/) or the repository
+[CATALOGUE.md](https://github.com/ojuny-project/ojuny-server-modules/blob/main/CATALOGUE.md)
+for the current module IDs, versions, dependencies, and descriptions. Modules
+cover services, reusable services such as `nginx`, and meta bundles such as
+`media`.
 
-- Services: `cve`, `databases`, `hydra`, `media-stack`, `media-downloads`,
-  `media-movies`, `media-shows`, `media-music`, `media-jellyfin`,
-  `media-rescan`, `monitoring`, `nextcloud`, `office`, `pihole`.
-- Reusable: `nginx`.
-- Meta: `media`, which installs its member pages.
+Dependencies are resolved automatically during installation. Install a module
+from the Server modules page or with the `server-modules` CLI. The page lands
+under `modules/00-modules/<name>.nix` and is staged with `git add`. The backend
+stays in the locked module input and is not copied into the server repository.
 
-Dependencies are resolved automatically: Nextcloud needs Databases, Office needs
-Nextcloud, the media pages need `media-stack`, and media rescan needs the media
-pages. Install a module from the Server modules page or the CLI; the page lands
-under `modules/server/` and is staged with `git add`.
+Module repositories are added as flake inputs; there is no arbitrary URL field
+in the panel. Updating the input lock updates the available catalogue.
 
 ## Not provided
 
 No AdGuard Home, OnlyOffice, or Samba shares. The modular server has no backup
-pages by design. There is no arbitrary repository URL field; a server-modules
-repository is added as a flake input.
+pages by design.

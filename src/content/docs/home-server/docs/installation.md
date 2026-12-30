@@ -54,7 +54,7 @@ service pages.
 
 ## Installer image
 
-`ojuny-home-server-installer` is draft scope only. Its draft describes attended,
+`ojuny-home-server-installer` contains a design draft only and has no code yet. It describes attended,
 offline, discovery, unattended, and raw image media, a first-run wizard, pool
 creation, and a panel handoff. None of those files exist in the repository yet.
 

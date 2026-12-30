@@ -1,6 +1,6 @@
 ---
 title: Fleet tools
-description: The planned controller, manager, and shared Ojuny tooling.
+description: Current tools state for the unimplemented Fleet repositories.
 sidebar:
   order: 10
 type: reference
@@ -12,49 +12,14 @@ source: ~/repos/fleet/ojuny-fleet-manager/DRAFT.md
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Fleet is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-No Fleet-specific tool exists yet.
+There are no Fleet tools, apps, packages, or flake outputs. The controller and
+manager repositories contain only README and DRAFT files.
 
-## Planned components
+## Shared Ojuny tools
 
-### OFC controller
+The shared tools listed on [Tools](/tools/) exist in their own repositories.
+They are not wired into a Fleet controller or endpoint because Fleet has no
+flakes or modules yet.
 
-The headless NixOS controller template with deployment queue, VPN, cache,
-storage, DNS, proxy, audit, and install media builder.
-
-- [Controller](/fleet/docs/controller/)
-- [Repository](https://github.com/ojuny-project/ojuny-fleet-controller)
-
-### OFM manager
-
-The browser interface for users, groups, endpoints, servers, applications,
-policies, templates, deployments, and logs. It is planned as the enterprise
-version of nix-web-gui over the shared nix-settings-gui backend.
-
-- [Manager](/fleet/docs/manager/)
-- [Repository](https://github.com/ojuny-project/ojuny-fleet-manager)
-
-### Endpoint template
-
-The planned integrated endpoint template shipped inside the controller
-repository.
-
-- [Endpoints](/fleet/docs/endpoints/)
-
-### Deployment engine
-
-The planned deploy-rs and nixos-anywhere orchestration with pre-addressed live
-ISO generation and USB retargeting.
-
-- [Configuration](/fleet/docs/configuration/)
-
-## Shared Ojuny tooling
-
-The shared desktop and command-line tools exist in their own repositories. The
-Fleet draft does not claim that Fleet bundles workstation tools such as
-nix-settings-gui, nix-regedit, nix-shell-gui, or simple-nix-update-gui, and no
-Fleet code wires them.
-
-## Not included
-
-There is no separate endpoint repository, no standalone endpoint tool, no
-Windows management tool, no SSO integration, and no public control plane.
+The [Cluster template](/cluster/) provides its own web GUI, deployment helper,
+template apps, and checks.

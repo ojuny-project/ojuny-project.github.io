@@ -33,8 +33,8 @@ template does not define per-controller dead-zone or profile tables.
 ## Gamepad desktop translation
 
 The template includes `ojuny-console-gamepad-desktop` for desktop-mode input.
-It maps the gamepad to mouse and keyboard events; A sends Escape and B sends
-Enter. It is a helper outside the removed settings frontend.
+It maps the gamepad to mouse and keyboard events; A sends Enter, B sends Escape,
+and Y opens the Steam on-screen keyboard.
 
 ## Phone input
 

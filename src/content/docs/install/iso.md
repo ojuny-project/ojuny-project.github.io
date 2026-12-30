@@ -1,6 +1,6 @@
 ---
 title: Installer ISO
-description: Build or boot the Calamares live ISO and install Ojuny.
+description: Build the Calamares installer ISO or use the Media Creator.
 sidebar:
   order: 1
 ---
@@ -8,40 +8,34 @@ sidebar:
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The Ojuny installer is a Calamares live ISO. It boots the Ojuny desktop from
-`ojuny-desktop`, runs a rebranded Calamares, partitions and mounts the target,
-copies the pinned template, generates the hardware, user, and host modules, and
-finishes with `nixos-install --flake`.
+The Ojuny installer is a Calamares live ISO built from `ojuny-installer`. It
+boots the Ojuny desktop, runs Calamares, partitions and mounts the target,
+copies the template, generates the hardware, user, and host modules, and runs
+`nixos-install --flake`.
 
-It is the normal path for a guided install on a fresh machine. The full
-procedure, including the QEMU test command, is in the manual's
-[attended install chapter](/ojuny-manual/install/attended/).
-
-Status: untested. No attended QEMU run or hardware install has been completed.
+The [Media Creator](/tools/media-creator/) builds and writes the installer
+images from a desktop application. Use the commands below to build directly.
 
 ## Variants
 
-- Main (`.#ojuny-iso`, `nixos/iso.nix`). The standard online installer.
-- Discovery (`.#ojuny-iso-discovery`, `nixos/discovery-iso.nix`). The same
-  attended install, using the local cache discovery daemon.
-- Offline (`.#ojuny-iso-offline`, `nixos/full-iso.nix`). A full-system image
-  that carries the target closure and the flake inputs.
+- `ojuny-iso`: attended online installer.
+- `ojuny-iso-discovery`: attended installer using local cache discovery.
+- `ojuny-iso-offline`: attended full-system image with the default target
+  closure and locked template inputs.
+
+Both `x86_64-linux` and `aarch64-linux` images are available. aarch64 is
+UEFI-only; x86_64 supports UEFI and BIOS.
 
 ## Requirements
 
-- `x86_64-linux` target.
-- 4 GB of RAM minimum.
-- A target disk. Calamares partitions and mounts it.
-- Network access for the main and discovery ISOs. `nixos-install` fetches the
-  template's flake inputs.
-- No network is needed to install from the offline ISO, within its limits.
-
-The offline ISO targets under 8,000,000,000 bytes so an 8 GB USB stick can hold
-it.
+- Nix with flakes enabled.
+- 4 GiB RAM and a 30 GiB target disk.
+- An 8 GB USB key. Offline images are checked against 8,000,000,000 bytes.
+- Network access for online and discovery installs. Offline installs cover the
+  default full system without network; unusual hardware and optional patches may
+  still need network access.
 
 ## Build
-
-From the installer repository:
 
 ```sh
 git clone https://github.com/ojuny-project/ojuny-installer
@@ -49,59 +43,66 @@ cd ojuny-installer
 nix build .#ojuny-iso
 ```
 
-Discovery and offline use their own package names. To build an ISO around a
-modified template:
+Build an explicit architecture with
+`nix build .#packages.aarch64-linux.ojuny-iso`. Discovery and offline use
+`ojuny-iso-discovery` and `ojuny-iso-offline`. Images land in
+`result/iso/*.iso`.
+
+To build around a modified template:
 
 ```sh
-nix build .#ojuny-iso \
-  --override-input ojuny-template path:$HOME/repos/my-template
+nix build .#ojuny-iso --override-input ojuny-template path:$HOME/repos/my-template
 ```
-
-The ISO includes the compiled Ojuny GUI packages from the template's locked
-nixpkgs.
 
 ## Install
 
-The Calamares pages choose the template mode (bundled or prepared), the optional
-git origin, the disk, and the account. Bundled mode uses the template pinned in
-the ISO. Prepared mode clones the repository at the URL, branch, and optional
-token entered on the page, and requires `modules/07-system/00-host.nix` with a
-`nixosConfigurations` entry. A clone or git setup failure stops the install with
-a blocking error.
+Calamares pages cover welcome, template, locale, keyboard, users, git origin,
+partitioning, summary, install, and finish.
+
+- Template mode chooses bundled or custom. Bundled uses the pinned template.
+  Custom clones the repository, branch, and optional token entered on the page.
+  The installer writes the new user, hostname, and hardware into the clone.
+- The account and git origin pages configure the primary user, git repository,
+  and optional credentials.
+- Erase disk, replace partition, and install alongside support ext4, btrfs, xfs,
+  f2fs, and vfat shrink. NTFS resize is not supported. Windows must be installed
+  first; shrink Windows partitions in Windows Disk Management and keep the
+  BitLocker recovery key.
+- LUKS2 root encryption is offered. On BIOS with encrypted boot, the installer
+  generates `/boot/crypto_keyfile.bin` and enables GRUB cryptodisk.
+- Every partition choice offers a swap choice: none, swap without hibernate, or
+  swap with hibernate.
+- A second drive or partition can be used as `/home` in reformat or existing
+  mode. Existing mode accepts ext4, btrfs, xfs, f2fs, or LUKS; vfat and NTFS are
+  rejected.
+- The installer enables the optional rEFInd multiboot helper when another
+  internal ESP or operating system would not be visible to systemd-boot.
+- The installed system enables the recovery UKI by default and adds an
+  `Ojuny Recovery` firmware entry.
 
 ## What the installer writes
 
 - Configuration at `/home/<user>/repos/nix-flake`, initialized as a git
   repository.
-- `modules/07-system/00-hardware.nix` from the target mounts.
-- `modules/07-system/facter.json` from the live hardware report.
-- `modules/01-users/01-user.nix` from the Calamares account page.
-- `modules/07-system/00-host.nix`, which registers
-  `nixosConfigurations.<hostname>` and points the update GUI at the installed
-  flake.
-
-The attended installer does not write a disk module. The unattended installer
-writes its disko layout into the same generated
-`modules/07-system/00-hardware.nix`, including an optional LUKS2 root.
-
-LUKS2 root encryption is supported in the attended partition page. On BIOS with
-an encrypted root or boot partition, the installer generates
-`/boot/crypto_keyfile.bin` and enables GRUB cryptodisk.
+- Generated hardware, bootloader, user, host, and facter modules using the
+  template module contract.
+- A boot order that places `Linux Boot Manager` and `Ojuny Recovery` at the top
+  of the internal entries.
+- The installer runs the template's `seed-home` app when present.
 
 ## Limits
 
-- `x86_64-linux` only.
-- UEFI uses systemd-boot. BIOS uses GRUB.
-- The offline ISO covers the default full system and common install choices.
-  Out-of-tree drivers, unusual hardware modules, and optional patches still
-  need the network.
+- The offline ISO covers the default full system. Out-of-tree drivers, unusual
+  hardware, and optional patches may need the network.
 - The ISO installs the template revision it was built with.
-- There is no support team and no support beyond GitHub issues.
+- The live, discovery, and offline images currently include a temporary debug
+  SSH probe in `nixos/debug.nix`; it is planned for removal before release.
+- Remote setup and remote install scripts are deprecated. Use `nix-connect` for
+  remote deployment.
 
-For a pre-configured automatic install, see the
-[unattended ISO](/install/unattended-iso/).
+## Related
 
-## Next
-
-- [First boot](/getting-started/first-boot/)
-- [Post-install tasks](/install/post-install/)
+- [Unattended ISO](/install/unattended-iso/)
+- [Media Creator](/tools/media-creator/)
+- [Multiboot](/install/multiboot/)
+- [Recovery](/install/recovery/)

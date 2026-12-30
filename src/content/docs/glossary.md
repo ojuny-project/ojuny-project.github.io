@@ -14,26 +14,28 @@ the reference.
 
 ## Project
 
-**Ojuny**: The project and the product family it provides. Capitalize it in
+**Ojuny**: The project and its family of NixOS templates. Capitalize it in
 prose.
 
 **`ojuny`**: The lowercase spelling used in commands, option prefixes, and
 repository names.
 
 **Ghost distribution**: A distribution with no paid infrastructure, no
-permanent maintainer, and no privileged official repository. Ojuny is a ghost
-distribution. A fork can declare a new maintainer and continue without
-permission.
+permanent maintainer, and no privileged official repository. A fork can declare
+a new maintainer and continue without permission.
 
 **Metadistribution**: A distribution that does not own the kernel, package set,
-binary cache, or update channel. It owns the template contract and the product
-composition. Ojuny is a metadistribution over NixOS.
+binary cache, or update channel. It owns the template contract and the template
+family. Ojuny is a metadistribution over NixOS.
 
-**Template**: The flake shape, generated machine files, settings annotations,
-patch switch, and installer interface. The template is the product.
+**Template**: One flake in the Ojuny family, such as Ojuny, Pro, Console,
+Minimal, Home Server, Infrastructure, Obunny, or Cluster. Each template is a
+variant for a specific use, similar to an Ubuntu flavour or a Fedora spin. The
+template shape is the shared contract for generated machine files, settings
+annotations, patch switch, and installer interface.
 
-**Product**: One template in the Ojuny family. The base desktop, Pro, Console,
-Fleet, Minimal, Home Server, and Infrastructure are products.
+**Variant**: A descriptive word for one template in the Ojuny family when
+comparing templates.
 
 **Valid fork**: A fork of a template that installs, boots, and runs under the
 same behavioral contract. A valid fork is a first-class template.
@@ -53,7 +55,7 @@ dependency on SDG.
 **MangoWM**: The upstream Wayland compositor. Ojuny configures it and does not
 fork it.
 
-**Dux Modular Shell**: The desktop shell product, consumed from `duxlabs-dev/dux-shell`.
+**Dux Modular Shell**: The desktop shell, consumed from `duxlabs-dev/dux-shell`.
 DMS is the accepted shorthand after the first mention.
 
 **DMS**: The shorthand and runtime identifier for Dux Modular Shell. It remains in
@@ -143,6 +145,9 @@ copies of them.
 
 **Interactive ISO**: The Calamares live image for trying the desktop and
 installing with a graphical installer.
+
+**Media Creator**: The desktop application for building Ojuny install media, a
+deploytarget ISO, and live USB images, then writing them to USB.
 
 **Unattended ISO**: A generated image for an automatic install, intended for
 advanced users who want a pre-configured deployment.

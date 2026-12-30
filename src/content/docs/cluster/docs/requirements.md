@@ -1,12 +1,12 @@
 ---
 title: Cluster requirements
-description: Hardware, network, storage, and account needs for a cluster.
+description: Hardware, network, accounts, and tooling needs for Ojuny Cluster.
 sidebar:
   order: 5
 type: reference
 audience: user
 appliesTo: ojuny-cluster
-source: ~/repos/fleet/ojuny-cluster/README.md
+source: ~/repos/fleet/ojuny-cluster/docs/00-flake-contract.md
 ---
 
 <!-- unreleased-marker -->
@@ -14,34 +14,39 @@ source: ~/repos/fleet/ojuny-cluster/README.md
 
 ## Nodes
 
-- At least one controller node and one worker node.
-- `x86_64-linux` on every node.
-- UEFI recommended, BIOS supported through GRUB.
-- Enough RAM for the controller services and the role workloads.
-- KVM on nodes that run VM tests or virtual workloads.
+- One or more NixOS machines on `x86_64-linux` or `aarch64-linux`.
+- Nix with `nix-command` and `flakes` enabled and `git` on `PATH`.
+- At least one master for Docker Swarm manager duties, cluster GUI service,
+  replication, and optional overlay entry.
+- Node overlay addresses and hostnames declared in the flake.
+- Enough memory and disk for Docker images, the flake checkout, and chosen
+  services.
+- KVM on a development host for the cluster VM test.
 
 ## Network
 
-- A trusted LAN with stable addresses or internal DNS.
-- SSH access from the administrator to each node during provisioning.
-- A route for the optional access VPN.
-- No public inbound port required by default.
+- LAN or VPN connectivity between masters and nodes.
+- WireGuard UDP port reachable between overlay peers when the overlay is
+  enabled.
+- Docker Swarm ports between managers and workers: `2377` for manager traffic,
+  `7946` for node communication, and `4789` UDP for overlay networks.
+- SSH access for deploy-rs. The default deploy user is `root` and the default
+  port is `22`.
+- No public inbound port is required by default.
 
-## Storage
+## Web GUI
 
-- A system disk per node.
-- Shared storage for artifacts, images, and backups when more than one node serves data.
-- Space for the cluster cache on the builder nodes.
+- Run mode works on a writable checkout without PAM or root.
+- Service mode on a master requires a system account in the configured PAM
+  service and a writable flake path.
+- The default service listens on `0.0.0.0:8787`. Restrict it to the trusted
+  network or change `ojuny.cluster.ui.listenAddress`.
 
-## Accounts and repository
+## Secrets and replication
 
-- A Git remote for the cluster flake.
-- One administrator account and SSH key.
-- A per-node service account only when a workload needs one.
-
-## Limits
-
-- No Windows node support.
-- No high-availability quorum or automatic control-plane failover.
-- No multi-cluster control plane in the first scope.
-- No public multi-tenant hosting.
+- SOPS conversions need an age key file on each node when
+  `ojuny.cluster.secrets.enable` is true.
+- Follower masters need SSH access to the leader for the default flake
+  replication remote.
+- Docker is enabled when `ojuny.cluster.swarm.enable` is true, which is the
+  default.

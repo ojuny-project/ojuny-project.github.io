@@ -13,6 +13,10 @@ const HARD_RULES = new Map([
   ["not-just", '"not just"'],
   ["closing-summary", "closing summary"],
   ["emoji-heading", "emoji in heading"],
+  ["template-term", "product wording"],
+  ["development-heading", "development-only heading"],
+  ["draft-scope", '"draft scope"'],
+  ["contrast-pair", "it is not ... it is contrast"],
 ]);
 
 const RULE_ALIASES = new Map([
@@ -28,6 +32,11 @@ const RULE_ALIASES = new Map([
   ["summary", "closing-summary"],
   ["emoji-heading", "emoji-heading"],
   ["emoji", "emoji-heading"],
+  ["template-term", "template-term"],
+  ["template-name", "template-term"],
+  ["development-heading", "development-heading"],
+  ["draft-scope", "draft-scope"],
+  ["contrast-pair", "contrast-pair"],
 ]);
 
 const VOCABULARY = [
@@ -262,6 +271,31 @@ function analyze(file, source) {
     const index = withoutCode.indexOf(emojiHeadlines[0]);
     recordHard("emoji-heading", emojiHeadlines.length, index);
   }
+
+  const templateTerms = [...proseBlock.matchAll(/\bproducts?\b/gi)];
+  if (!file.endsWith("content/docs/index.mdx")) {
+    recordHard(
+      "template-term",
+      templateTerms.length,
+      templateTerms[0]?.index ?? -1,
+    );
+  }
+
+  const developmentHeadings = headlines.filter((line) =>
+    /^\s*#{1,6}\s+(?:open questions|planned tests|draft scope)\b/i.test(line),
+  );
+  if (developmentHeadings.length > 0) {
+    const index = withoutCode.indexOf(developmentHeadings[0]);
+    recordHard("development-heading", developmentHeadings.length, index);
+  }
+
+  const draftScopeMatches = [...proseBlock.matchAll(/\bdraft scope\b/gi)];
+  recordHard("draft-scope", draftScopeMatches.length, draftScopeMatches[0]?.index ?? -1);
+
+  const contrastMatches = [
+    ...proseBlock.matchAll(/\bis not\b[^.\n]{0,120}\bit is\b/gi),
+  ];
+  recordHard("contrast-pair", contrastMatches.length, contrastMatches[0]?.index ?? -1);
 
   const isnMatches = withoutCode.match(/\bisn['’]t\b/gi) ?? [];
   if (isnMatches.length > 0) {

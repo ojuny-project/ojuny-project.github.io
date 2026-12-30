@@ -58,8 +58,8 @@ There is no release schedule. See the status page for what is tested.
   contract, or a service that the project cannot lose.
 - Do not imply a permanent maintainer or a privileged official repository. A
   valid fork is a first-class template.
-- Do not make bold security claims. Ojuny is secure by default, not a
-  security-focused product.
+- Do not make bold security claims. Ojuny aims for secure defaults without
+  claiming to be a security-focused distribution.
 - Do not claim Ojuny is anti-AI or 100 percent AI-free. The default install is
   AI-free out of the box.
 - Do not claim AI-generated images, videos, animations, or audio.
@@ -76,7 +76,7 @@ There is no release schedule. See the status page for what is tested.
 - AI does not make decisions.
 - AI is used for static, targeted security analysis now; sandboxed penetration
   testing is a future possibility.
-- The rule is not "trust the model"; it is "read the diff."
+- Review the diff before accepting any AI-assisted change.
 - Core Ojuny ships no explicit AI features. The default install is fully
   AI-free out of the box. The development patch includes `opencode`;
   `patch-ojuny-agent` adds the optional agent workflow; `patch-local-llm` adds
@@ -125,9 +125,9 @@ theme preview. `npm run og` regenerates the OpenGraph image. These are manual
 maintenance steps, not part of the normal build.
 
 Pull requests run `npm ci`, `npm run check`, and `npm run build` through GitHub
-Actions. Pushes to `main` deploy `dist/` to GitHub Pages. The component
-repositories currently have no CI workflows; run the checks defined in each
-repository before opening a pull request.
+Actions. Pushes to `main` deploy `dist/` to GitHub Pages. Component repositories
+use shared Ojuny CI workflows and their own flake checks; run the checks defined
+in each repository before opening a pull request.
 
 ## Content
 

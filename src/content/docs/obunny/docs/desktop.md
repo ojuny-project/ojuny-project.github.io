@@ -1,52 +1,62 @@
 ---
 title: Obunny desktop
-description: The kid session, the app shelf, and what stays behind the parent account.
+description: The MangoWM session, bottom bar, app drawer, notifications, and helpers.
 sidebar:
   order: 3
 type: explanation
 audience: user
 appliesTo: obunny-template, obunny-desktop
-source: ~/repos/obunny/obunny-desktop/README.md
+source: ~/repos/obunny/obunny-desktop/DESIGN.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Obunny is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-The Obunny desktop has two faces: the child session that opens after the child signs in, and the parent session that keeps the normal tools.
+The Obunny desktop is one MangoWM session. Its generated configuration uses the
+active Stylix palette for the window manager, bar, drawer, notifications, lock
+screen, power menu, screenshot tool, and clipboard picker.
 
-## Kid session
+## Session
 
-- A large app shelf with friendly icons and readable names.
-- One window at a time by default, so a child can always find the way back.
-- A quiet bar with the clock, the current schedule state, and a sign-out button.
-- No terminal, no package manager, no system settings, and no file manager browsing outside the chosen folders.
-- A wallpaper and palette taken from the family default, with a small set of preset alternatives.
+- Mango uses one tag, monocle layout, no borders or gaps, and reserves the bar
+  area.
+- Default binds: `Super+Tab` toggles overview, `Super+Q` closes the focused
+  window, and `Super+Shift+Escape` quits. No terminal bind is installed.
+- `obunny-config --links-only` links the generated files into `~/.config`
+  before Mango starts.
 
-## Parent session
+## Bottom bar
 
-The parent account is a normal Ojuny session. It keeps the settings GUI, the patch interface, the package manager, and the terminal. Parent tools are never visible to the child account.
+Waybar runs at the bottom of the screen. The left side shows the clock, the
+center contains overview, app drawer, keyboard, power, screenshot, and
+close-application buttons, and the right side has the notification button.
 
-## App shelf
+## App drawer and icons
 
-The shelf is built from the flake's allowlist. Each allowed application gets a tile with its icon and a short label. Enabling an application from the parent page adds it after the next rebuild; removing it takes the tile away without touching saved files.
+`obunny-drawer` runs nwg-drawer against a generated data directory containing
+only the allowlisted application entries, the Dux Icons theme, Adwaita, and
+hicolor. The drawer hides file search. Tile colors come from the application
+category and palette.
 
-The following categories are offered as starters:
+## Notifications and session helpers
 
-- Learning and reading applications.
-- Drawing and music applications.
-- Games from the reviewed set.
-- The family browser with its configured home page.
-
-## Schedules
-
-The schedule page can define a daily window, a weekend window, and a wind-down reminder. When the window ends, the session shows a friendly lock screen and returns to the sign-in screen. The parent account can always unlock the machine.
-
-## Sign-in and recovery
-
-The child signs in from a simple picture list. The parent signs in with a password. If the child session fails to start, the login screen still offers the parent account and the recovery shell.
+- SwayNotificationCenter runs as notification daemon and center. The bar button
+  toggles the center; right click toggles do not disturb.
+- The power menu uses wlogout.
+- The lock screen uses gtklock through `obunny-lock`.
+- Clipboard history uses cliphist, wl-clipboard, wl-clip-persist, and a wofi
+  picker.
+- Screenshots use `obunny-screenshot` with slurp, grim, and satty.
+- The on-screen keyboard runs `obunny-osk` with wvkbd and palette colors.
+- Auto rotation runs `obunny-rotation` with iio-sensor-proxy and wlr-randr.
 
 ## Limits
 
-- The child session is not a web filter on its own. Browser filtering comes from the parent browser policy.
-- Applications not on the shelf cannot be launched from the child session.
-- The shelf does not silently install packages from outside nixpkgs.
+- The session has no terminal, package manager, or system settings application.
+- Only allowlisted applications appear in the drawer.
+- `nix run` starts the compositor, bar, and helpers only. It does not start GDM,
+  portals, per-user system services, or the polkit daemon.
+- Auto rotation requires an accelerometer. The on-screen keyboard depends on
+  compositor input-method support.
+- GDM theming uses the generated dconf profile, GTK theme, and icon theme. It
+  does not replace GNOME Shell.

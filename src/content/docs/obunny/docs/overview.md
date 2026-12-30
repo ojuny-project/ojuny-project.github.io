@@ -1,48 +1,49 @@
 ---
 title: Obunny overview
-description: The family edition of Ojuny for kids, managed by parents.
+description: The desktop session layer for the Ojuny Obunny template.
 sidebar:
   order: 1
 type: explanation
 audience: user
 appliesTo: obunny-template, obunny-desktop, obunny-installer
-source: ~/repos/obunny/obunny-template/README.md
+source: ~/repos/obunny/obunny-desktop/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Obunny is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Ojuny Obunny is the family edition of Ojuny. It gives a child a calm desktop with a single app shelf, and gives the parent a normal Ojuny flake that holds the allowed applications, the session rules, and the update path.
+Ojuny Obunny is the family template. Its desktop layer is the implemented,
+untested `obunny-desktop` flake: a MangoWM session with a bottom bar, an
+allowlisted app drawer, notifications, and session helpers. The
+`obunny-template` and `obunny-installer` repositories contain README files only
+and do not publish flake outputs or install media yet.
 
-The product is split into three repositories, like the other Ojuny variants:
+## Repositories
 
-- `obunny-template` is the forkable NixOS flake, with the generated hardware, host, and user modules.
-- `obunny-desktop` is the desktop layer: the kid session, the app shelf, the wallpaper and theme, and the parent settings pages.
-- `obunny-installer` is the install media that creates the parent and child accounts.
+- `obunny-desktop` provides the session module, generated configuration, theme,
+  runner, and helper packages.
+- `obunny-template` is a placeholder repository with no flake yet.
+- `obunny-installer` is a placeholder repository with no installer or media yet.
 
-The repositories currently contain placeholder README files only. The desktop, installer, options, and account flow described in these pages are extrapolated placeholder scope for the unreleased family product.
+## Desktop
 
-## Who it is for
+- A single MangoWM session with a bottom waybar.
+- An allowlisted app drawer built from the configured application entries.
+- A notification center through SwayNotificationCenter.
+- Power menu, lock screen, screenshots, clipboard history, on-screen keyboard,
+  and accelerometer rotation helpers.
+- Stylix theming with the `cupcake` base16 scheme and a generated Dux Icons
+  theme.
+- GDM login theming when the greeter option is enabled.
 
-Obunny is for a household computer used by children, where a parent remains the administrator. The child sees a simple launcher, the parent keeps the terminal, updates, and package changes behind their own account.
+## Scope
 
-It is not a parental-control service and it has no cloud account. The rules live in the flake on the machine, and the machine keeps working without a network.
+`obunny-desktop` does not manage accounts, installation, parental controls, or
+schedules. Those features have no implementation in the Obunny repositories
+yet. The session has no terminal, package manager, or system settings app, and
+it exposes only applications on its allowlist.
 
-## What it keeps from Ojuny
+## Getting started
 
-- The same template contract and generated module paths as the core.
-- Hardened setup and check apps, so an install works without handing the machine to a vendor.
-- The same patch interface and settings GUI shape for the parent account.
-- The same base16 theming system, with a warm default palette shared by this page and the desktop.
-
-## What it changes
-
-- A kid profile opens into a dedicated session instead of a general desktop.
-- The app shelf is built from a reviewed allowlist, not every installed package.
-- Session and schedule rules are written in Nix and edited from the parent page.
-- The child session exposes no terminal, no system settings, and no remote listener.
-
-## Next
-
-Read [installation](/obunny/docs/installation/) first, then the
-[desktop](/obunny/docs/desktop/) and [configuration](/obunny/docs/configuration/).
+Read [installation](/obunny/docs/installation/) for the module and `nix run`
+paths, and [desktop](/obunny/docs/desktop/) for session components.

@@ -1,48 +1,37 @@
 ---
 title: Pro requirements
-description: The draft assumptions for hardware, firmware, network, and accounts.
+description: Requirements for the Pro desktop layer and current template state.
 sidebar:
   order: 6
 type: reference
 audience: user
-appliesTo: ojuny-pro-installer, ojuny-pro-template
-source: ~/repos/pro/ojuny-pro-installer/DRAFT.md
+appliesTo: ojuny-pro-desktop, ojuny-pro-template, ojuny-pro-installer
+source: ~/repos/pro/ojuny-pro-desktop/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Nothing in the Pro repositories is implemented. These are the assumptions stated
-in the draft scope.
+## Desktop module
 
-## Hardware
+- Nix with flakes enabled.
+- NixOS with GNOME or Home Manager on an existing GNOME system.
+- A Wayland-capable GNOME Shell.
+- Stylix is imported by the modules and enabled by default with the Google Dark
+  scheme.
+- The nested preset runners use `gnome-shell --nested --wayland` on supported
+  versions and `gnome-shell --devkit` on GNOME 49 and newer.
 
-- `x86_64-linux`.
-- A disk with a bootloader mode choice.
-- Support for launching the GNOME session, which is a planned desktop layer.
-- Disk space for an optional offline closure.
+## Home Manager limit
 
-## Firmware and boot
+The Home Manager module installs its session entry under the user profile at
+`$profile/share/wayland-sessions/ojuny-pro-<preset>.desktop`. GDM and LightDM do
+not scan the user profile. Link the entry into `/usr/share/wayland-sessions` or
+use the NixOS module for the normal GDM path.
 
-- UEFI is the expected path for Secure Boot.
-- The installer draft does not fix BIOS versus UEFI behavior beyond the
-  bootloader mode choice.
-- Secure Boot enrollment is offered after install within the documented
-  hardware limits, not automatically.
+## Template and installer
 
-## Security choices at install
-
-- LUKS2 root encryption is offered and recommended.
-- Firewall, SSH, remote desktop, and update policy are reviewed before install.
-- There is no remote management, cloud account, or Fleet enrollment.
-
-## Network
-
-- The online and discovery paths need network access during install.
-- The offline path is intended to carry the full Pro closure.
-- Wi-Fi is not part of the unattended install path.
-
-## Accounts
-
-- One administrator account is created during install.
-- No domain join, SSO, or enrolled endpoint identity is part of the plan.
+`ojuny-pro-template` and `ojuny-pro-installer` contain only README and DRAFT
+files. There are no flake outputs, ISO images, unattended files, or installer
+requirements to run yet. The Pro desktop module does not create accounts, disk
+layouts, or boot configurations.

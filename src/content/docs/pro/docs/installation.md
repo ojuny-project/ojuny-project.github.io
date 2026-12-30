@@ -1,55 +1,73 @@
 ---
 title: Pro installation
-description: Draft install media and flow for the workplace edition.
+description: Install the Pro desktop module or run a preset session.
 sidebar:
   order: 2
 type: how-to
 audience: user
-appliesTo: ojuny-pro-installer, ojuny-pro-template
-source: ~/repos/pro/ojuny-pro-installer/DRAFT.md
+appliesTo: ojuny-pro-template, ojuny-pro-installer, ojuny-pro-desktop
+source: ~/repos/pro/ojuny-pro-desktop/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Pro is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Nothing in this page is implemented. `ojuny-pro-installer` contains only a
-README, a draft, a license, and a gitignore. There is no ISO, installer engine,
-or build output.
+## Run a preset session
 
-## Planned media
+The desktop flake exports runnable nested GNOME sessions with temporary XDG
+directories:
 
-- Attended online ISO.
-- Attended offline ISO with the full Pro closure.
-- Attended discovery ISO using local Ojuny cache peers.
-- Unattended ISO with a declarative answer file.
+```sh
+nix run .#default
+nix run .#windows-like
+nix run .#macos-like
+```
 
-The draft intends to reuse the terminal installer engine and to allow another
-Ojuny template to be installed from the same media.
+From another directory, use the GitHub flake reference:
 
-## Planned install flow
+```sh
+nix run github:ojuny-project/ojuny-pro-desktop#default
+```
 
-1. Choose the template, Pro by default.
-2. Choose the GNOME layout preset: default, Windows-like, or macOS-like.
-3. Choose disk, optional LUKS2 encryption, and bootloader mode.
-4. Create the administrator account and hostname.
-5. Review the security baseline and any disabled control.
-6. Install and reboot into GDM.
+## Add the NixOS module
 
-## Planned security choices
+```nix
+{
+  inputs.ojuny-pro-desktop.url = "github:ojuny-project/ojuny-pro-desktop";
 
-Encryption is recommended rather than silently forced. Secure Boot enrollment
-is offered after install within the documented hardware limits. The summary
-lists firewall, SSH, remote desktop, and update policy. There is no telemetry,
-cloud account, or Fleet enrollment.
+  outputs = { nixpkgs, ojuny-pro-desktop, ... }: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      modules = [
+        ojuny-pro-desktop.nixosModules.default
+        {
+          desktop.ojuny.pro.enable = true;
+          desktop.ojuny.pro.preset = "default";
+        }
+      ];
+    };
+  };
+}
+```
 
-## Limits in the draft
+Rebuild the host after adding the module. The NixOS module enables GNOME, GDM,
+the configured Wayland session, portals, the dconf profile, the allowlisted
+extensions, and the selected applications.
 
-`x86_64-linux` only, no Wi-Fi in unattended installs, no NTFS resizing or
-BitLocker handling, no automatic Secure Boot enrollment, no Fleet enrollment,
-no custom package repository, and no certification or enterprise support claim.
+## Add the Home Manager module
 
-## Open questions
+```nix
+{
+  imports = [ ojuny-pro-desktop.homeManagerModules.default ];
 
-The draft leaves open whether the installer is graphical or terminal, whether
-presets are fixed at install or changeable after first boot, and whether the
-offline image includes a local cache server.
+  desktop.ojuny.pro.enable = true;
+}
+```
+
+Home Manager installs the session entry in the user profile. See
+[requirements](/pro/docs/requirements/) for the display manager limit.
+
+## Template and installer status
+
+`ojuny-pro-template` and `ojuny-pro-installer` do not have flake files or
+install media yet. There is no Pro ISO, setup app, or unattended install path to
+run. Use the desktop module until those repositories are implemented.

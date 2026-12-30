@@ -17,7 +17,7 @@ const docHref = (page: string) => `${base}${slug}/docs/${page}/`;
 const shapesSection = VARIANT_CONTENT[slug]?.sections.find(
   (section) => section.id === "shapes",
 );
-const products = shapesSection?.columns ?? [];
+const templates = shapesSection?.columns ?? [];
 ---
 
 <section
@@ -56,19 +56,19 @@ const products = shapesSection?.columns ?? [];
       </div>
 
       <aside class="hs-line" aria-label="The Home Server line">
-        <p class="hs-line-label">Two products in the line</p>
+        <p class="hs-line-label">Two templates in the line</p>
         <ul class="hs-line-list">
           {
-            products.map((product, index) => (
-              <li data-product={index}>
-                <h2 class="hs-line-name">{product.title}</h2>
-                {product.body && <p>{product.body}</p>}
+            templates.map((template, index) => (
+              <li data-template={index}>
+                <h2 class="hs-line-name">{template.title}</h2>
+                {template.body && <p>{template.body}</p>}
               </li>
             ))
           }
         </ul>
         <a class="hs-line-link" href="#shapes">
-          <span>Compare the two products</span>
+          <span>Compare the two templates</span>
           <span aria-hidden="true">↓</span>
         </a>
       </aside>
@@ -92,7 +92,7 @@ const products = shapesSection?.columns ?? [];
 </section>
 
 <style is:global>
-  /* Home Server: calm print-manual hero with an explicit two-product split. */
+  /* Home Server: calm print-manual hero with an explicit two-template split. */
 
   .ojuny-hero-home,
   .ojuny-landing[data-variant="home-server"] {
@@ -333,7 +333,7 @@ const products = shapesSection?.columns ?? [];
     background: color-mix(in srgb, var(--base0d) 10%, var(--base01));
   }
 
-  .ojuny-hero-home .hs-line-list li[data-product="1"] {
+  .ojuny-hero-home .hs-line-list li[data-template="1"] {
     border-color: color-mix(in srgb, var(--base0c) 36%, var(--base02));
     border-left-color: var(--base0c);
     border-radius: 2px;
@@ -613,7 +613,7 @@ const products = shapesSection?.columns ?? [];
     line-height: 1.65;
   }
 
-  /* The shapes split is the prominent two-product division: an appliance
+  /* The shapes split is the prominent two-template division: an appliance
      panel on the left and a modular, workbench-style panel on the right. */
 
   .ojuny-landing[data-variant="home-server"] .ojuny-landing-columns {

@@ -45,6 +45,8 @@ body:has(.ojuny-variant-hero) .content-panel {
 
 .ojuny-variant-menu {
   position: relative;
+  display: flex;
+  align-items: center;
   flex: 0 1 auto;
   min-width: 0;
   margin-inline-start: 0.75rem;

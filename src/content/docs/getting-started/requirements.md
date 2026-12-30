@@ -10,12 +10,13 @@ sidebar:
 
 ## Supported platform
 
-The template and installer target `x86_64-linux`.
+The main template and installer support `x86_64-linux` and `aarch64-linux`.
+The Minimal installer targets `x86_64-linux`; its template also builds an
+`aarch64-linux` host. The Media Creator builds x86_64 and aarch64 AppImages.
 
 The desktop flake evaluates on the systems exposed by nixpkgs, and the Home
-Manager module is intended to make the desktop usable on other distributions
-that support Nix. The documented and tested release path is NixOS on
-`x86_64-linux`.
+Manager module is intended for other distributions that support Nix. The base
+desktop is tested on NixOS `x86_64-linux`.
 
 The v1 hardware test set is whatever hardware the maintainer can get hands on:
 various laptops from the last 10 years, UEFI and BIOS, Intel and AMD, plus QEMU
@@ -32,8 +33,8 @@ broad hardware support claim.
 | NixOS or Home Manager module | Not stated | Depends on the existing system and package set |
 | Desktop-only `nix run` | Not stated | No published minimum; starts the nested desktop without installing |
 
-The attended install runs are still pending. The 4 GB figures are the installer's
-stated minimums.
+The attended install runs are still pending. The listed memory values are the
+installer minimums and build recommendations.
 
 ## Nix requirements
 
@@ -83,7 +84,7 @@ The discovery variants use the local cache discovery daemon.
 
 An installer install needs:
 
-- A machine that can boot the Ojuny ISO.
+- A machine that can boot the Ojuny ISO on `x86_64-linux` or `aarch64-linux`.
 - A target disk. Calamares partitions the attended target; the unattended ISO
   wipes the configured disk without an interactive installer.
 - At least the memory listed above.
@@ -121,9 +122,9 @@ The setup app wraps the needed tools:
 nix run github:ojuny-project/ojuny-template#setup
 ```
 
-It prompts for the fork URL, clone directory, account details, hardware
-generation, and whether to rebuild. The clone directory defaults to
-`~/repos/nix-flake` and can be changed with `OJUNY_CLONE_DIR`.
+It prompts for the fork URL, branch, and clone location, generates the machine
+modules, and asks whether to rebuild. The clone directory defaults to
+`~/repos/nix-flake`.
 
 ## Desktop-only paths
 

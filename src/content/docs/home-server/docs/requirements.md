@@ -47,6 +47,6 @@ account in the `wheel` group through PAM.
 
 ## Installer
 
-The home server installer repository is draft scope only. Its draft describes an
+The home server installer repository contains a design draft only. It describes an
 appliance with attended, unattended, and raw image media; none of those images
 exists yet.

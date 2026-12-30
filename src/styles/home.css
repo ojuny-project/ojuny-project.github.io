@@ -1237,7 +1237,7 @@ body:has(.ojuny-home-hero) .content-panel {
   line-height: 1.65;
 }
 
-.ojuny-ghost-products {
+.ojuny-ghost-templates {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1252,12 +1252,12 @@ body:has(.ojuny-home-hero) .content-panel {
   text-transform: uppercase;
 }
 
-.ojuny-ghost-products a {
+.ojuny-ghost-templates a {
   color: var(--base0d);
   text-decoration: none;
 }
 
-.ojuny-ghost-products a:hover {
+.ojuny-ghost-templates a:hover {
   color: var(--base0c);
   text-decoration: underline;
   text-underline-offset: 0.18em;

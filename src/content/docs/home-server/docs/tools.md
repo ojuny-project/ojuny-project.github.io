@@ -65,4 +65,4 @@ Both server repositories expose `setup`, `check`, `generate-hw`, `generate-user`
 
 There is no appliance installer, first-run wizard, pool creation, factory
 reset, Samba share management, or backup module in the modular server. The
-`ojuny-home-server-installer` repository is draft scope only.
+`ojuny-home-server-installer` contains a design draft only and has no code yet.

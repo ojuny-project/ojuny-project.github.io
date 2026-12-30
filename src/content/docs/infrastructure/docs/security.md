@@ -43,6 +43,6 @@ only and unsigned; trust is by network membership.
 
 ## Pentest server, draft only
 
-All pentest security boundaries are draft scope: separate VMs, network
+Pentest security controls are not implemented; the design draft describes separate VMs, network
 namespaces, the read-only fetch proxy, the egress-filtered web service, schema
 validation, quarantine, and the escape suite. None of it is implemented.

@@ -44,5 +44,5 @@ source: ~/repos/console/ojuny-console-template/README.md
 
 ## Installer
 
-The console installer repository is draft scope only. Its requirements describe
-an intended product and are not backed by code yet.
+The console installer repository contains a design draft only. Its requirements describe
+a planned installer and are not backed by code yet.

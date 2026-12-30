@@ -1,45 +1,37 @@
 ---
 title: Obunny requirements
-description: Hardware, accounts, and network needs for the family machine.
+description: Requirements for the Obunny desktop module and runner.
 sidebar:
   order: 5
 type: reference
 audience: user
-appliesTo: obunny-template, obunny-installer
-source: ~/repos/obunny/obunny-installer/README.md
+appliesTo: obunny-template, obunny-installer, obunny-desktop
+source: ~/repos/obunny/obunny-desktop/README.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Obunny is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-## Hardware
+## Desktop module
 
-- An `x86_64-linux` machine with a display and a keyboard.
-- UEFI firmware is recommended; BIOS boot works through GRUB.
-- Enough storage for the base system and the enabled applications.
-- A network adapter that works during the install; Wi-Fi can be configured after first boot.
-- A second disk only if you choose to keep family files on separate storage.
+- Nix with flakes enabled.
+- NixOS for the module, or a Wayland session for `nix run`.
+- MangoWM, waybar, SwayNotificationCenter, nwg-drawer, Dux Icons, Stylix,
+  wvkbd, iio-sensor-proxy, gtklock, wlogout, wofi, cliphist, wl-clipboard,
+  wl-clip-persist, grim, slurp, satty, and polkit-gnome from nixpkgs. The module
+  supplies the session packages.
+- A Wayland-capable GPU and display.
+- An accelerometer for auto rotation and a compositor with input-method support
+  for the on-screen keyboard.
 
-## Accounts
+## Runner
 
-- One parent administrator account with a password.
-- One child profile with a display name and a simple sign-in.
-- The child profile does not need a password when the lock-screen flow is used at home, but a password is recommended for portability.
+`nix run` uses temporary XDG directories and starts the compositor, bar, and
+session helpers. It does not start GDM, portal daemons, or per-user system
+services. Use the NixOS module for the full session integration.
 
-## Network
+## Template and installer
 
-- A wired connection during the online install.
-- Access to the Ojuny binary cache or a reachable LAN cache.
-- A browser only when the family browser feature is enabled.
-
-## Not required
-
-- No cloud account and no remote family service.
-- No printer, joystick, or television.
-- No second administrator account.
-
-## Supported profile
-
-- The child session is designed for a single local child profile.
-- A parent can add another parent administrator after install from the parent settings page.
-- Multiple child profiles are outside the first scope.
+`obunny-template` and `obunny-installer` have no flake outputs or installer
+media yet. There are no template, account, or install requirements to meet until
+those repositories are implemented.

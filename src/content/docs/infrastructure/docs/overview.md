@@ -16,7 +16,7 @@ Infrastructure covers two server roles kept apart from the desktop and
 home-server variants: a self-hosted CI server and an automated pentest lab.
 
 The CI server and workflow runner are implemented. The pentest server repository
-contains only a README and a draft scope document; nothing is built there.
+contains only a README and a design draft; no code exists there.
 
 ## CI server
 
@@ -41,7 +41,7 @@ statuses; heavy is advisory.
 
 ## Pentest server
 
-`ojuny-pentest-server` is draft scope only. The draft describes an isolated lab
+`ojuny-pentest-server` is not implemented. The design draft describes an isolated lab
 with a controller, a local AI VM, a mediated tool runner, a disposable target,
 a Nix fetch proxy, a web search service, and verified findings for human triage.
 There is no flake, host profile, or test in the repository yet.

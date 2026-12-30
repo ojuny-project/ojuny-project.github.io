@@ -1,6 +1,6 @@
 ---
 title: Obunny troubleshooting
-description: What to check when the kid session, shelf, or schedule does not behave.
+description: Checks for the Obunny session, drawer, bar, and helpers.
 sidebar:
   order: 6
 type: how-to
@@ -12,37 +12,51 @@ source: ~/repos/obunny/obunny-desktop/README.md
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Obunny is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-## The kid session does not start
+## The session does not start
 
-1. Sign in as the parent at the login screen.
-2. Check that the child profile exists under users and that its session is set to Obunny.
-3. Run a rebuild and watch the evaluation output for a missing application.
-4. If the session still fails, choose the recovery entry and inspect the session journal from the parent account.
+1. Confirm `desktop.obunny.enable = true` and rebuild.
+2. Check that the `obunny` session package is installed and selected in GDM.
+3. Check the Mango and session journal for a missing configured package.
+4. If GDM is not wanted, set `desktop.obunny.greeter.enable = false` and use
+   another display manager that discovers `obunny`.
+5. For `nix run`, confirm the host has a Wayland-capable GPU and display.
 
-## An application is missing from the shelf
+## An application is missing from the drawer
 
-1. Open the parent Apps page and confirm the application or category is enabled.
-2. Check that the package name is correct in the flake.
-3. Rebuild and sign back in as the child. A tile appears only after the rebuild completes.
+1. Add the application entry to `desktop.obunny.apps` with `package`,
+   `desktop`, `icon`, and `category`.
+2. Rebuild and restart the session. The drawer reads only generated allowlisted
+   desktop entries.
+3. Confirm the desktop entry file name under `share/applications` is correct.
 
-## The schedule does not lock
+## The bar or notifications do not appear
 
-1. Confirm the weekday and weekend windows are set; the reminder alone does not lock the session.
-2. Check that `lockOnEnd` is enabled.
-3. Rebuild after editing a schedule. The running session reads the generated schedule at sign-in.
+- Confirm `desktop.obunny.waybar.enable` and
+  `desktop.obunny.notifications.enable` are enabled.
+- Rebuild and restart the session. The bar and SwayNotificationCenter start
+  through Mango `exec_once`.
+- Check that the generated links exist under `~/.config` and that
+  `obunny-config` ran.
 
-## The wrong wallpaper or palette appears
+## Screenshots, clipboard, lock, or keyboard do nothing
 
-- The child session uses the family wallpaper preset selected on the Session page.
-- The base16 scheme is the product default unless the parent changes it from the theme picker.
-- Rebuild, then sign out and back in.
+Enable the matching `desktop.obunny.*` option listed in
+[configuration](/obunny/docs/configuration/), rebuild, and start a new session.
+The on-screen keyboard also needs compositor input-method support.
 
-## A parent page will not save
+## Auto rotation does nothing
 
-- The parent account must own the flake and the settings process.
-- Check that the flake directory is writable by the parent account.
-- Read the validation message; a bad package name or time window fails before the file is written.
+Auto rotation requires an accelerometer, iio-sensor-proxy, and wlr-randr. Check
+that `desktop.obunny.rotation.enable` is on and that outputs are detected with
+`wlr-randr` when `rotation.outputs` is empty.
 
-## Reset the family settings
+## Theme changes do not appear
 
-Keep a copy of the flake before large changes. To start over, restore the parent, child, apps, and schedule declarations from the copy and rebuild.
+- `desktop.obunny.stylix.enable = true` applies the cupcake scheme and generated
+  Dux Icons theme. Set it to `false` to leave host Stylix settings in control.
+- Rebuild, then run `obunny-config` or restart the session.
+
+## Parental controls or schedules are missing
+
+The Obunny desktop does not implement accounts, parental controls, schedules,
+or an installer. Those features have no configuration yet.

@@ -3,13 +3,13 @@
     "slug": "pro",
     "name": "Pro",
     "shortName": "Pro",
-    "tagline": "A workplace machine that stays readable.",
-    "description": "The professional workplace template, with GNOME, reviewed layout presets, and a high security baseline for audio, video, image, and office work.",
+    "tagline": "A GNOME workplace desktop with three layouts.",
+    "description": "The Pro desktop layer: a GNOME session with three layout presets, a reviewed extension allowlist, Google Dark Stylix theming, and secure desktop defaults. The Pro template and installer are in development.",
     "defaultScheme": "google-dark",
     "facts": [
       "GNOME desktop",
-      "high security baseline",
-      "trusted software"
+      "three layout presets",
+      "reviewed extensions"
     ],
     "repos": [
       "ojuny-pro-template",
@@ -40,12 +40,12 @@
     "name": "Fleet",
     "shortName": "Fleet",
     "tagline": "One control plane for every endpoint.",
-    "description": "The centrally managed fleet line for enterprise: a controller, a web manager, and an endpoint template for VPN connectivity, caching, remote deployment, and mass deployment.",
+    "description": "A planned fleet control plane with a controller, web manager, and integrated endpoint template. Both Fleet repositories currently contain README and draft files only.",
     "defaultScheme": "github",
     "facts": [
-      "central management",
-      "VPN and caching",
-      "mass deployment"
+      "not implemented yet",
+      "controller and web manager planned",
+      "integrated endpoint planned"
     ],
     "repos": [
       "ojuny-fleet-controller",
@@ -110,13 +110,13 @@
     "slug": "obunny",
     "name": "Obunny",
     "shortName": "Obunny",
-    "tagline": "A kids desktop parents can actually trust.",
-    "description": "The family edition of Ojuny: a bright, simple kids desktop with parent-managed applications, schedules, and parental control, built on the same readable Ojuny template shape.",
+    "tagline": "A simple desktop session for kids.",
+    "description": "The Obunny desktop layer: a MangoWM session with a bottom bar, allowlisted app drawer, notifications, lock screen, and session helpers, themed with Stylix. The Obunny template and installer are in development.",
     "defaultScheme": "cupcake",
     "facts": [
-      "easy for kids",
-      "parental control",
-      "clean session"
+      "MangoWM session",
+      "allowlisted drawer",
+      "session helpers"
     ],
     "repos": [
       "obunny-template",
@@ -129,12 +129,12 @@
     "name": "Cluster",
     "shortName": "Cluster",
     "tagline": "One declaration for a cluster of machines.",
-    "description": "The self-hosted cluster line for enterprise: many nodes in one flake with a centralized GUI editor and self-deployment from one control node.",
+    "description": "A multi-node server template with master and node roles, Docker Swarm auto-clustering, a WireGuard overlay, SOPS secrets, deploy-rs rollouts, and a cluster web GUI.",
     "defaultScheme": "oxocarbon-dark",
     "facts": [
-      "many nodes, one flake",
-      "centralized GUI editor",
-      "self-deployment"
+      "master and node roles",
+      "Swarm and overlay",
+      "cluster web GUI"
     ],
     "repos": [
       "ojuny-cluster"

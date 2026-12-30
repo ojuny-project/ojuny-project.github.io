@@ -1,57 +1,98 @@
 ---
 title: Cluster installation
-description: Provisioning the controller and adding the first worker nodes.
+description: Prepare a cluster fork, add nodes, and deploy configurations.
 sidebar:
   order: 2
 type: how-to
 audience: user
 appliesTo: ojuny-cluster
-source: ~/repos/fleet/ojuny-cluster/README.md
+source: ~/repos/fleet/ojuny-cluster/docs/00-flake-contract.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Cluster is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-A cluster starts with one controller node and then adds worker nodes one at a time.
-
 ## Before you begin
 
-- One machine for the controller, on the same trusted LAN as the workers.
-- One or more worker machines, or Proxmox virtual machines for the first test.
-- A Git remote for the cluster flake.
-- A stable address or DNS name for the controller.
-- A user account and SSH key for the initial rollout.
+- A fork or clone of `ojuny-cluster`.
+- NixOS nodes with `nix-command` and `flakes` enabled and `git` on `PATH`.
+- A trusted LAN or VPN addresses for the nodes.
+- SSH access for deploy-rs. The default deploy user is `root`.
+- A WireGuard private key file when the overlay is enabled. Use SOPS to provide
+  the key.
+- KVM for the cluster VM tests.
 
-## Install the controller
+## Prepare the repository
 
-1. Fork the `ojuny-cluster` repository.
-2. Run `nix run .#setup` on the controller, enter the fork URL, and choose the branch.
-3. Create the first administrator and generate the hardware module.
-4. Set the controller address and the initial cluster name in the flake.
-5. Rebuild and reboot.
+The flake exposes the standard template apps:
 
-The controller exposes the cluster health page and the internal DNS service after it boots. It has no public listener by default.
+```sh
+nix run .#setup
+nix run .#check
+nix run .#prepare-repo -- --root <path> ...
+nix run .#regenerate-hardware -- --root <path> ...
+```
 
-## Add a worker node
+`setup` clones a fork, lists its branches, generates the host hardware and user
+modules, creates the first system node, and prints the rebuild command. Pass
+`--branch <name>` or set `OJUNY_BRANCH=<name>` to skip the branch prompt.
 
-1. Add a node declaration under the cluster nodes in the flake, with its role and address.
-2. Install the node from the prepared media or boot the existing NixOS machine.
-3. Run the node's setup path so its hardware data is written back to the cluster.
-4. Rebuild the controller to register the node, then roll out the node configuration.
+Run the cluster flake check before deploying:
 
-## Proxmox path
+```sh
+nix run .#check
+nix flake check
+```
 
-The template can build a Proxmox image for a controller or a worker. Use one virtual machine per node and give each node a stable bridge address before the first rollout.
+## Add nodes
 
-## First boot checks
+`ojuny-cluster-scaffold-node <hostname> <overlay-address> <master|node> <system>`
+creates `nodes/<hostname>/` from the node template. `create-new-system` also
+creates a node directory with the same files.
 
-- The controller health page lists every declared node.
-- Each worker reports its generation and role.
-- The internal DNS name of the controller resolves from a worker.
-- The shared cache answers on the cluster network.
+```sh
+nix run .#scaffold-node -- node-b 10.44.0.2 node x86_64-linux
+nix run .#generate-hw -- --force
+nix run .#generate-user -- --force
+```
 
-## Limits
+Set each node's role, address, masters list, and overlay settings in its
+`host.nix` and `base-imports.nix`. Add component module names to the node's
+`imports.nix`.
 
-- The unattended path does not configure Wi-Fi.
-- New nodes need their hardware data in the flake before a rollout can build them.
-- Adding a node while another node is mid-rollout is not recommended.
+## Open the cluster web GUI
+
+Run the GUI against a writable working tree:
+
+```sh
+nix run .# -- --flake .
+```
+
+Run mode prints a one-time token URL to the terminal, uses the invoking working
+directory by default, and refuses a `/nix/store` path. It does not require PAM
+or root. A node can be targeted with `--node <name>`.
+
+The installed service mode runs on a master when `ojuny.cluster.ui.enable = true`
+and `ojuny.cluster.ui.package` is set. It uses PAM login and binds to
+`ojuny.cluster.ui.listenAddress` and `ojuny.cluster.ui.port` (default
+`0.0.0.0:8787`).
+
+## Deploy a node
+
+deploy-rs definitions are exposed at `deploy.nodes.<host>`:
+
+```sh
+nix run .#cluster-deploy -- build <host>
+nix run .#cluster-deploy -- push <host>
+nix run .#cluster-deploy -- confirm <host>
+```
+
+The helper records results in `/var/lib/ojuny-cluster/deploy-history.jsonl`.
+`push` runs deploy-rs with magic rollback enabled by default. `confirm` checks
+SSH reachability on the node overlay address.
+
+## Node provisioning module
+
+`flake.modules.nixos.cluster-provisioning-iso` provides a deploytarget NixOS
+module. It writes `/etc/ojuny-cluster/deploytarget.json` with the node name,
+role, overlay address, and masters list, enables SSH, and includes Git.

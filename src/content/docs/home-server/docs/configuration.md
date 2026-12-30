@@ -42,7 +42,7 @@ rebuild applies saved edits.
 - Server modules.
 
 The modular server has no database, backup, services, media, or Hydra pages in
-the base; those arrive as module pages installed under `modules/server/`.
+the base; those arrive as module pages installed under `modules/00-modules/`.
 
 ## LDAP and authentication
 

@@ -54,8 +54,8 @@ session directory at the profile path.
 
 The host still needs a working Wayland session and the required system
 services. The documented and tested release path is NixOS on `x86_64-linux`.
-Home Manager on other distributions is intended, but it is not the tested
-release path.
+Home Manager on other distributions is intended. The tested release path is
+NixOS on `x86_64-linux`.
 
 ```nix
 {
@@ -100,6 +100,15 @@ with a custom image.
 
 See the [desktop options reference](/configuration/options/) for the full
 surface.
+
+## Other desktop modules
+
+- The Pro desktop module uses `desktop.ojuny.pro.*` and provides GNOME presets.
+  See [Pro installation](/pro/docs/installation/).
+- The Obunny desktop module uses `desktop.obunny.*` and provides the MangoWM
+  Obunny session. See [Obunny installation](/obunny/docs/installation/).
+- Console has its own session module under `desktop.ojuny.console.*`. See
+  [Console installation](/console/docs/installation/).
 
 ## Boundaries
 

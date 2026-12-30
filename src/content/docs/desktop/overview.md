@@ -10,17 +10,16 @@ sidebar:
 
 The Ojuny desktop is a wrapped Wayland session built from
 [MangoWM](https://github.com/mangowm/mango) and
-[Dux Modular Shell 2.0](https://github.com/duxlabs-dev/dux-shell). It is not a copy of
-a dotfiles directory. Every setting is generated from `desktop.ojuny.*` Nix
-options.
+[Dux Modular Shell 2.0](https://github.com/duxlabs-dev/dux-shell). Every
+setting is generated from `desktop.ojuny.*` Nix options.
 
 The code and runtime identifiers still use the shorter `dms` name for the shell. Options live under `desktop.ojuny.dux`.
 
 ## What it feels like
 
-Ojuny is a tiling desktop, but it is not meant to feel like extra effort just
-to use. It should feel intentional, calm, and novel to someone who has not used
-a tiling window manager. The goal is to feel like home within the first day.
+Ojuny is a tiling desktop that keeps common actions accessible without visual
+clutter. It should feel calm and predictable to someone who has not used a
+tiling window manager before.
 
 The style is simple, rounded, and material, with little visual noise and
 unobtrusive animations. The default palette is Everforest Dark Hard.

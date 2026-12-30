@@ -57,9 +57,10 @@ the full flow, including the BitLocker warning, is in the template's
 
 ## Remote deployment
 
-Remote deployment is experimental: enable `ojuny.network.deploy-rs.enable` for
-deploy-rs, disko, nixos-anywhere, git, and OpenSSH, then follow the installer's
-[remote deployment document](https://github.com/ojuny-project/ojuny-installer/blob/main/docs/remote-deployment.md).
+Use `nix-connect` for LAN discovery, install, and remote updates. The old
+remote-setup and remote-install template apps are deprecated. For deploy-rs and
+remote provisioning details, see the
+[ojuny-installer remote deployment document](https://github.com/ojuny-project/ojuny-installer/blob/main/docs/remote-deployment.md).
 
 ## Disk layout and impermanence
 

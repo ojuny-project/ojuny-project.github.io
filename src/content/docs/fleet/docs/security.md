@@ -1,6 +1,6 @@
 ---
 title: Fleet security
-description: Planned accounts, roles, audit, network boundaries, and trust model.
+description: Current security state and intended access boundaries for Fleet.
 sidebar:
   order: 6
 type: reference
@@ -12,46 +12,17 @@ source: ~/repos/fleet/ojuny-fleet-controller/DRAFT.md
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Fleet is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-All security behavior described here is draft scope. No controller, manager, or
-endpoint code exists.
+No Fleet security features are implemented. The repositories contain only README
+and DRAFT files, with no controller, manager, accounts, roles, VPN, cache, or
+audit log.
 
-## Planned accounts and roles
+## Intended scope
 
-Accounts, groups, and roles are declared in Nix and deployed with the controller
-configuration. The draft names administrator, operator, auditor, and read-only
-roles. There is no SSO, LDAP, or Kerberos dependency. Secrets for VPN, cache
-signing, and deployment are stored outside the Nix store.
+The draft describes Nix-declared accounts and roles, role-based access, audit
+logging for writes, builds, deployments, and logins, a VPN path for endpoints,
+default-deny firewall rules, a controller-generated CA, and secrets kept outside
+the Nix store. It also describes a pre-addressed install ISO flow.
 
-## Planned network boundary
-
-- Endpoints connect out to the controller over the VPN.
-- The controller deploys over the VPN address.
-- The design prefers a closed-port setup; any required forwarded port must be
-  documented per deployment.
-- Internal DNS resolves controller services for endpoints.
-- The reverse proxy terminates TLS with a controller-generated CA.
-- The firewall defaults to deny inbound traffic except documented service ports.
-
-## Planned audit
-
-Every write, build, deployment, and login is audited. The manager hides secrets
-from the browser, logs, and diffs, and offers a read-only review mode. Endpoint
-actions require an explicit role.
-
-## Planned manager controls
-
-OFM reuses the `nix-settings-gui` backend and its option-shape limitations. Saves
-are all-or-nothing and rejected saves leave the working tree unchanged. A page
-never edits outside the managed configuration root, and conflicts are never
-merged automatically.
-
-## Trust boundary
-
-Fleet does not manage Ojuny Pro, Console, or Home Server installations. It
-deploys its own integrated endpoint template. There is no Windows endpoint
-management and no public multi-tenant service.
-
-## Open questions
-
-The secrets backend, account declaration and rotation, VPN technology, and
-whether policies evaluate on the controller or endpoint remain unresolved.
+None of those controls exist in code, so there are no security settings to
+configure or verify. Use the [Project status](/status/) page for current
+component states.

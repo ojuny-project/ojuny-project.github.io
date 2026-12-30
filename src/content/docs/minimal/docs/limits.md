@@ -25,7 +25,7 @@ source: ~/repos/minimal/ojuny-minimal-installer/docs/limits.md
 
 - `x86_64-linux` only.
 - Online or discovery only; no offline closure.
-- No unattended product variant or persistent image.
+- No unattended template variant or persistent image.
 - No graphical installer; the UI is a console TUI.
 - No Wi-Fi configuration, Secure Boot enrollment, or automatic Secure Boot key
   handling.

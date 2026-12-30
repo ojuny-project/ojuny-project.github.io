@@ -19,6 +19,7 @@ const shouldRenderSearch =
 const base = import.meta.env.BASE_URL;
 const current = variantForPath(Astro.url.pathname, base);
 
+const installHref = `${base}install/`;
 const docsHref = current
   ? `${base}${current.slug}/docs/overview/`
   : "/getting-started/what-is-ojuny/";
@@ -37,6 +38,7 @@ const patchCreatorHref = `${base}patch-creator/`;
     <SiteTitle />
     <VariantTabs />
     <nav class="ojuny-header-nav" aria-label="Primary">
+      <a class="ojuny-header-install" href={installHref}>Install</a>
       <a href={docsHref}>Docs</a>
       <a href={manualHref}>Manual</a>
       <a href={toolsHref}>Tools</a>

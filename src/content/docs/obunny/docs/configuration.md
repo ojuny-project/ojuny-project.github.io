@@ -1,48 +1,62 @@
 ---
 title: Obunny configuration
-description: The parent settings pages and the options behind them.
+description: The desktop.obunny options and generated session behavior.
 sidebar:
   order: 4
 type: reference
 audience: operator
 appliesTo: obunny-template, obunny-desktop
-source: ~/repos/obunny/obunny-template/README.md
+source: ~/repos/obunny/obunny-desktop/options.md
 ---
 
 <!-- unreleased-marker -->
 > **Unreleased.** Ojuny Obunny is not released. This page is unreviewed, may contain placeholders, and is subject to change without notice.
 
-Every parent setting is a Nix option with an annotated page in the settings GUI. The interface below is the intended shape of the family product.
+All options live under `desktop.obunny.*`. The full list and defaults are in
+`obunny-desktop/options.md`.
 
-## Family page
+## Session and apps
 
-- `ojuny.obunny.parent` chooses the parent administrator account.
-- `ojuny.obunny.child.name` sets the child's display name.
-- `ojuny.obunny.child.avatar` selects a picture from the built-in set.
+- `desktop.obunny.enable` (bool, default `false`) enables the module.
+- `desktop.obunny.apps` is the allowlisted application list. Each entry has
+  `package`, `desktop`, `icon`, and `category`.
+- `desktop.obunny.greeter.enable` (bool, default `true`) enables GDM and its
+  themed login screen.
+- `desktop.obunny.gnomeApps.enable` (bool, default `true`) adds the basic GNOME
+  application set to the allowlist and sets MIME defaults for directories and
+  plain text.
+- `desktop.obunny.stylix.enable` (bool, default `true`) applies the Obunny
+  Stylix defaults and generated Dux Icons theme.
 
-## Apps page
+Application categories are `stop`, `session`, `learn`, `view`, `tools`, `edit`,
+`play`, `other`.
 
-- `ojuny.obunny.apps.learning`, `drawing`, `music`, and `games` enable categories from the reviewed shelf.
-- `ojuny.obunny.apps.packages` adds explicit nixpkgs packages to the shelf.
-- `ojuny.obunny.apps.browser` sets the browser home page and the enabled site categories.
+## Bar, notifications, and drawer
 
-## Schedule page
+- `waybar.enable` starts the bottom bar.
+- `notifications.enable` starts SwayNotificationCenter.
+- `drawer.enable` enables the app drawer.
+- `drawer.columns` sets the drawer icon column count, default `6`.
+- `drawer.iconSize` sets the icon size in pixels, default `64`.
 
-- `ojuny.obunny.schedule.weekday` and `weekend` set the daily window as start and end times.
-- `ojuny.obunny.schedule.windDownMinutes` shows the reminder before the window closes.
-- `ojuny.obunny.schedule.lockOnEnd` returns to the sign-in screen when time is up.
+## Session helpers
 
-## Session page
+- `powerMenu.enable` enables the power menu.
+- `lock.enable` enables the lock screen.
+- `screenshot.enable` enables screenshot capture.
+- `clipboard.enable` enables clipboard history.
+- `osk.enable` enables the on-screen keyboard.
+- `rotation.enable` enables auto rotation and the iio sensor service.
+- `rotation.outputs` lists outputs for rotation; an empty list detects outputs
+  with wlr-randr.
 
-- `ojuny.obunny.session.singleWindow` keeps one application visible at a time.
-- `ojuny.obunny.session.wallpaper` selects a preset from the family wallpaper set.
-- `ojuny.obunny.session.quietBar` controls the clock and sign-out bar.
+## Theme
 
-## Updates and recovery
+With `stylix.enable = true`, the module sets the `cupcake` base16 scheme, light
+polarity, Nunito fonts, and the generated Dux Icons theme. Disabling it leaves
+the host Stylix theme in control.
 
-- `ojuny.updates.*` keeps the normal Ojuny update policy for the parent account.
-- `ojuny.obunny.recovery.enable` adds a recovery menu entry that opens the parent session when the kid session cannot start.
+## Template settings
 
-## Applying changes
-
-Save in the parent settings page or edit the flake, then rebuild. The child session is regenerated from the same declaration, so a shelf change does not depend on mutable per-child settings inside the desktop.
+`obunny-template` has no settings pages or option declarations yet. Edit the
+flake options above directly.
