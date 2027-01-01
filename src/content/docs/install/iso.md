@@ -64,7 +64,7 @@ partitioning, summary, install, and finish.
   The installer writes the new user, hostname, and hardware into the clone.
 - The account and git origin pages configure the primary user, git repository,
   and optional credentials.
-- Erase disk, replace partition, and install alongside support ext4, btrfs, xfs,
+- Erase disk, replace partition, and install alongside support ext4, btrfs,
   f2fs, and vfat shrink. NTFS resize is not supported. Windows must be installed
   first; shrink Windows partitions in Windows Disk Management and keep the
   BitLocker recovery key.

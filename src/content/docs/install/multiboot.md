@@ -32,7 +32,7 @@ Disk Management before starting the installer, and export the BitLocker recovery
 key first when BitLocker is enabled. A forced Linux-side NTFS shrink can leave
 Windows unbootable.
 
-The attended installer can shrink XFS, EXT4, BTRFS, f2fs and vfat partitions
+The attended installer can shrink EXT4, BTRFS, f2fs and vfat partitions
 and install into the freed space. Alongside installs offer the same swap choice
 as the other install modes. It does not resize NTFS. The whole-disk and
 unattended paths erase the disk and are not dual-boot paths.
